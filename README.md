@@ -135,8 +135,6 @@ The first beta focuses on a dependable first launch, reliable everyday play and 
 
 If you try it, the most useful feedback is **which device you used, your Android version, your game locale, what you tried and what happened**. For performance reports, include your playerbot count and whether the client ran on the same device. Please remove personal information from screenshots and logs.
 
-MoPDroid Server is an independent community project. It is unaffiliated with Blizzard Entertainment. Original game files are required and are not supplied with the APK.
-
 ## Getting started
 
 ### 1. Download and install
@@ -194,5 +192,13 @@ When you finish playing, log out of the game and use **Stop server safely** on t
 - [Upstream credits](THANKS.md) · [Original README](UPSTREAM-README.md) · [Licensing and attribution](contrib/android/release/NOTICE.md) · [Third-party notices](LICENSES/README.md)
 
 </details>
+
+### Disclaimer
+
+MoPDroid Server is an independent, community-developed project and is not affiliated with, endorsed by, or sponsored by Blizzard Entertainment.
+
+World of Warcraft, Mists of Pandaria, and related names are the property of their respective rights holders. Third-party names are used solely for identification and compatibility purposes.
+
+Users must provide their own compatible game files. No original Blizzard client assets are included.
 
 <p align="center">◆　<strong>Welcome to Pandaria.</strong>　◆</p>
