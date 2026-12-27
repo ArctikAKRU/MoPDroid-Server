@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/server.webp" width="164" alt="MoPDroid Server jade dragon emblem">
+  <img src="contrib/android/app/src/main/res/drawable-nodpi/mopdroid_server.png" width="164" alt="MoPDroid Server jade dragon emblem">
 </p>
 
 <h1 align="center">MoPDroid Server</h1>
