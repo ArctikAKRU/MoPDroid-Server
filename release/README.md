@@ -89,8 +89,11 @@ Follow the [database policy](../contrib/android/world/PROVENANCE.md) if origin,
 licensing or distribution requirements change. This decision grants no legal clearance.
 
 The existing advisory remains unchanged. The [MS-06 review](MS-06.md)
-documents the two outstanding matters for publication. They concern the
-MariaDB and OpenSSL static combination and the historical StormLib grant.
+records one remaining publication hold for the static combination of
+MariaDB and OpenSSL. Keep the separate worldserver license check in scope.
+The [StormLib 8.10 policy](../doc/ANDROID_LICENSING_AUDIT.md#standing-stormlib-810-policy)
+records a non-blocking historical advisory. Preserve the original evidence
+and notices without asserting explicit historical permission.
 The [project declaration](../contrib/android/release/PROJECT-LICENSE.md)
 and [dated changes](MODIFICATIONS.md) complete the project and artwork
 records. Retain these with the archived source, dependency inputs and notices.

@@ -55,6 +55,11 @@ corresponding source for the deployed version, without charge, through a
 standard download method. Include your changes and build materials. Keep that
 offer visible to players. See section 13 of the [AGPL](../licenses/AGPL-3.0.txt).
 
+The historical StormLib 8.10 question is a non-blocking advisory under
+the [standing distribution policy](../../../doc/ANDROID_LICENSING_AUDIT.md).
+Retain all associated notices and attribution. Explicit redistribution
+permission for this older copy remains unconfirmed.
+
 ## Source of the binaries
 
 The [source record](../../../release/README.md) maps the embedded revision
@@ -63,5 +68,5 @@ that source archive, the seven original archives pinned by
 [the manifest](../sources.json), the licenses, the patches and the
 [build and relink instructions](BUILDING.md) together. The [database policy](../world/PROVENANCE.md)
 records the owner's advisory decision. See [MS-06](../../../release/MS-06.md)
-for the two remaining review items and [modifications](../../../release/MODIFICATIONS.md)
+for the remaining MariaDB hold and the StormLib advisory, and [modifications](../../../release/MODIFICATIONS.md)
 for the changed upstream paths and dates.

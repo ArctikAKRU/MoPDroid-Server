@@ -50,8 +50,9 @@ Igor Pavlov's LZMA, Bob Jenkins' lookup3, Tom St Denis' LibTomCrypt and LibTomMa
 and Ladislav Zezula's compression routines. Their notices are preserved in source.
 The MIT text comes from the [author's project](https://github.com/ladislav-zezula/StormLib/blob/a8a92ccc92f786f56c0c306152de2b7bde53cc45/LICENSE)
 at blob `2cb432d4ec85706acfb1a606bcc010a70b96ed86`. It postdates this version.
-The inherited 8.10 tree had no standalone license. Retain that qualification when
-assessing the grant for this precise copy. The [MS-06 comparison](../release/MS-06.md)
+The inherited 8.10 tree had no standalone license. Preserve this qualification. Under the
+[standing owner policy](../doc/ANDROID_LICENSING_AUDIT.md#standing-stormlib-810-policy),
+this historical scope question is a non-blocking advisory. The [MS-06 comparison](../release/MS-06.md)
 identifies the earliest MIT text, matching translation units and differing sources.
 
 ## Source, relinking and scope

@@ -149,6 +149,34 @@ the source tree the packaged MariaDB was built from. The public source leaves ou
 parts of the base project that nothing here compiles or reads and whose origin is
 not clear; `UPSTREAM-BASE.txt` there lists them.
 
+## Standing StormLib 8.10 policy
+
+On 27 December 2026 the project owner accepted the residual historical
+license uncertainty for the existing vendored StormLib 8.10 copy. This is a
+**non-blocking advisory** for this and future releases using that copy.
+Explicit redistribution permission for this precise historical revision
+has not been independently established. The decision does not confer rights.
+
+Retain the full historical evidence, original copyright and attribution,
+all license texts and the separate MIT notice with its date qualification.
+In routine reviews check their presence and integrity. Do not reopen the
+historical permission question unless material new evidence emerges or
+there is an actual rights-holder objection. If either occurs, preserve the
+evidence and escalate for fresh review. Do not change StormLib or the
+validated extraction tools to address this advisory.
+
+The [author's packaging discussion](https://github.com/ladislav-zezula/StormLib/issues/9)
+and [2013 MIT notice](https://github.com/ladislav-zezula/StormLib/blob/1f2305cc35734a8f3198be4ce6145de1710308b5/LICENSE)
+support permissive intent. The discussion does not expressly cover all
+earlier versions. Preserve the first-party statements separately from the
+[earlier packaging correspondence](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=633931).
+
+Only the historical question has advisory status. Missing or altered notices,
+integrity failures, and other license obligations retain their existing effect.
+The remaining MS-06 work concerns MariaDB's static OpenSSL linkage and
+verification of separate game-server linking terms. A clean technical
+scan alone does not authorize publication.
+
 ## Release review status
 
 The current [decision record](../release/README.md#reproduction-and-distribution-status)
@@ -159,7 +187,7 @@ The host policy change preserves the tested binary and database.
   [database descriptor](../contrib/android/world/world-seed.json).
 - [MS-06](../release/MS-06.md) records the static OpenSSL combination in
   mariadbd, mariadb and mariadb-admin and the separate historical
-  StormLib 8.10 scope question. Both need resolution before publication.
+  StormLib 8.10 advisory. The MariaDB combination still blocks publication.
 - The [project declaration](../contrib/android/release/PROJECT-LICENSE.md)
   covers original project code and the authorized artwork. Preserve the
   [changes by path and date](../release/MODIFICATIONS.md).
