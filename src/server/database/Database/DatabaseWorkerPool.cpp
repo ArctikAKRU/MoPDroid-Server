@@ -118,6 +118,14 @@ DatabaseWorkerPool<T>::DatabaseWorkerPool()
 template <class T>
 DatabaseWorkerPool<T>::~DatabaseWorkerPool()
 {
+    // Fatal exit paths can bypass Close(). Stop the pool's io_context before
+    // destroying connections so worker threads do not block in join().
+    if (_ioContext)
+        _ioContext->stop();
+
+    _connections[IDX_ASYNC].clear();
+    _ioContext.reset();
+    _connections[IDX_SYNCH].clear();
 }
 
 template <class T>

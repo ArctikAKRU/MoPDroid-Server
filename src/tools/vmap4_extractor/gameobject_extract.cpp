@@ -24,6 +24,9 @@
 #include "VMapDefinitions.h"
 #include <algorithm>
 #include <stdio.h>
+#include <string>
+#include <utility>
+#include <vector>
 
 bool ExtractSingleModel(std::string& fname)
 {
@@ -58,27 +61,64 @@ bool ExtractSingleModel(std::string& fname)
     return mdl.ConvertToVMAPModel(output.c_str());
 }
 
-extern HANDLE LocaleMpq;
+typedef std::vector<std::pair<uint32, std::string>> DisplayRows;
 
-void ExtractGameobjectModels(char* input_path)
+// The table the map extractor wrote: it has every update of the client, the one in misc.MPQ has none
+static bool ReadDisplayTable(char const* table, DisplayRows& rows)
 {
-    HANDLE localeFile;
-    char localMPQ[512];
+    FILE* file = fopen(table, "rb");
+    if (!file)
+        return false;
 
-    sprintf(localMPQ, "%smisc.MPQ", input_path);
-    if (FileExists(localMPQ) == false)
-    {   // Use misc.mpq
-        printf(localMPQ, "%s/Data/%s/locale-%s.MPQ", input_path);
-    }
-
-    if (!SFileOpenArchive(localMPQ, 0, MPQ_OPEN_READ_ONLY, &localeFile))
+    char magic[4];
+    uint32 head[4];                                             // rows, fields, bytes of a row, bytes of all strings
+    bool ok = fread(magic, 1, 4, file) == 4 && !memcmp(magic, "WDBC", 4) && fread(head, sizeof(uint32), 4, file) == 4 &&
+        head[1] >= 2 && head[1] <= 256 && head[2] == head[1] * 4 && head[0] <= 0x1000000 && head[3] && head[3] <= 0x10000000;
+    std::vector<uint32> cells;
+    std::vector<char> strings;
+    if (ok)
     {
-        exit(1);
+        cells.resize(size_t(head[0]) * head[1]);
+        strings.resize(head[3]);
+        ok = fread(cells.data(), sizeof(uint32), cells.size(), file) == cells.size() &&
+            fread(strings.data(), 1, strings.size(), file) == strings.size() && !strings.back();
     }
+    fclose(file);
 
+    for (size_t row = 0; ok && row < head[0]; ++row)
+    {
+        uint32 name = cells[row * head[1] + 1];
+        ok = name < strings.size();
+        if (ok)
+            rows.emplace_back(cells[row * head[1]], &strings[name]);
+    }
+    return ok;
+}
+
+static bool ReadArchivedDisplayTable(char const* input_path, DisplayRows& rows)
+{
+    HANDLE archive;
+    std::string name = std::string(input_path) + "misc.MPQ";
+    if (!SFileOpenArchive(name.c_str(), 0, MPQ_OPEN_READ_ONLY, &archive))
+        return false;
+
+    bool ok;
+    {
+        DBCFile dbc(archive, "DBFilesClient\\GameObjectDisplayInfo.dbc");
+        ok = dbc.open();
+        if (ok)
+            for (DBCFile::Iterator it = dbc.begin(); it != dbc.end(); ++it)
+                rows.emplace_back(it->getUInt(0), it->getString(1));
+    }
+    SFileCloseArchive(archive);
+    return ok;
+}
+
+void ExtractGameobjectModels(char const* input_path, char const* table)
+{
     printf("Extracting GameObject models...");
-    DBCFile dbc(localeFile, "DBFilesClient\\GameObjectDisplayInfo.dbc");
-    if (!dbc.open())
+    DisplayRows rows;
+    if (!(*table ? ReadDisplayTable(table, rows) : ReadArchivedDisplayTable(input_path, rows)))
     {
         printf("Fatal error: Invalid GameObjectDisplayInfo.dbc file format!\n");
         exit(1);
@@ -93,14 +133,14 @@ void ExtractGameobjectModels(char* input_path)
     if (!model_list)
     {
         printf("Fatal error: Could not open file %s\n", modelListPath.c_str());
-        return;
+        exit(1);
     }
 
     fwrite(VMAP::RAW_VMAP_MAGIC, 1, 8, model_list);
 
-    for (DBCFile::Iterator it = dbc.begin(); it != dbc.end(); ++it)
+    for (std::pair<uint32, std::string> const& row : rows)
     {
-        path = it->getString(1);
+        path = row.second;
 
         if (path.length() < 4)
             continue;
@@ -129,7 +169,7 @@ void ExtractGameobjectModels(char* input_path)
 
         if (result)
         {
-            uint32 displayId = it->getUInt(0);
+            uint32 displayId = row.first;
             uint32 path_length = strlen(name);
             fwrite(&displayId, sizeof(uint32), 1, model_list);
             fwrite(&isWmo, sizeof(uint8), 1, model_list);
@@ -138,7 +178,7 @@ void ExtractGameobjectModels(char* input_path)
         }
     }
 
-    fclose(model_list);
+    CloseWritten(model_list, modelListPath.c_str());
 
     printf("Done!\n");
 }

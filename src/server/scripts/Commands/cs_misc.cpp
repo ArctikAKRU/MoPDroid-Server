@@ -2763,7 +2763,7 @@ public:
         }
 
         // Send hisrory row
-        handler->PSendSysMessage(title.c_str());
+        handler->PSendSysMessage("%s", title.c_str());
         handler->PSendSysMessage(LANG_MUTELIST_ROW_INFO, muteTime, mutedBy.c_str(), muteReason.c_str());
         // Little magic for correct active mute
         if (activeMuteTimer && currName != "" && currAcc != "" && (!showCurrAcc || currAcc == muteAcc))

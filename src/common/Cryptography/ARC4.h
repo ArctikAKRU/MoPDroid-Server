@@ -20,7 +20,6 @@
 
 #include "Define.h"
 #include <array>
-#include <openssl/evp.h>
 
 namespace Trinity::Crypto
 {
@@ -38,10 +37,10 @@ namespace Trinity::Crypto
             template <typename Container>
             void UpdateData(Container& c) { UpdateData(std::data(c), std::size(c)); }
         private:
-#if OPENSSL_VERSION_NUMBER >= 0x30000000L
-            EVP_CIPHER* _cipher;
-#endif
-            EVP_CIPHER_CTX* _ctx;
+            std::array<uint8, 256> _state;
+            uint8 _x;
+            uint8 _y;
+            bool _initialized;
     };
 }
 

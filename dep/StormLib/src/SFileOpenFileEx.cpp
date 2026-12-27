@@ -64,6 +64,7 @@ bool OpenPatchedFile(HANDLE hMpq, const char * szFileName, DWORD dwReserved, HAN
     TMPQFile * hf = NULL;
     HANDLE hPatchFile;
     char szPatchFileName[MAX_PATH];
+    bool bOrphanPatch = false;
 
     // Keep this flag here for future updates
     dwReserved = dwReserved;
@@ -83,6 +84,7 @@ bool OpenPatchedFile(HANDLE hMpq, const char * szFileName, DWORD dwReserved, HAN
                 break;
             }
 
+            bOrphanPatch = true;
             SFileCloseFile((HANDLE)hfBase);
         }
 
@@ -90,10 +92,11 @@ bool OpenPatchedFile(HANDLE hMpq, const char * szFileName, DWORD dwReserved, HAN
         ha = ha->haPatch;
     }
 
-    // If we couldn't find the file in any of the patches, it doesn't exist
+    // If we couldn't find the file in any of the patches, it doesn't exist.
+    // An incremental patch without any base file is corruption, not absence.
     if(hf == NULL)
     {
-        SetLastError(ERROR_FILE_NOT_FOUND);
+        SetLastError(bOrphanPatch ? ERROR_BASE_FILE_MISSING : ERROR_FILE_NOT_FOUND);
         return false;
     }
 

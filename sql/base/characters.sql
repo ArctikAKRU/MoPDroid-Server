@@ -13,7 +13,6 @@ CREATE TABLE `account_achievement` (
 
 /*Data for the table `account_achievement` */
 
-insert into `account_achievement`(`account`,`guid`,`achievement`,`date`) values (1,2,6,1636074805),(1,2,7,1636074805),(1,2,8,1636074805),(1,2,9,1636074805),(1,2,10,1636074805),(1,2,11,1636074805),(1,2,12,1636074805),(1,2,13,1636074805),(1,2,457,1636074805),(1,2,458,1636074805),(1,2,964,1636075822),(1,2,1017,1636076370),(1,2,4826,1636074805),(1,2,4999,1636074805),(1,2,5008,1636074805),(1,2,6193,1636074805),(1,2,6524,1636074805),(1,2,6751,1636074805);
 
 /*Table structure for table `account_achievement_progress` */
 
@@ -29,7 +28,6 @@ CREATE TABLE `account_achievement_progress` (
 
 /*Data for the table `account_achievement_progress` */
 
-insert into `account_achievement_progress`(`account`,`criteria`,`counter`,`date`) values (1,4093,2661,1636075857),(1,5018,1,1636071648),(1,5221,90,1636074805),(1,19598,6,1636076372),(1,19661,1,1636067185),(1,20677,90,1636074805),(1,20678,1,1636067185),(1,21256,10,1636076370),(2,5218,1,1636072288),(2,20678,1,1636072288);
 
 /*Table structure for table `account_battle_pet` */
 
@@ -55,7 +53,6 @@ CREATE TABLE `account_battle_pet` (
 
 /*Data for the table `account_battle_pet` */
 
-insert  into `account_battle_pet`(`id`,`accountId`,`species`,`nickname`,`timestamp`,`level`,`xp`,`health`,`maxHealth`,`power`,`speed`,`quality`,`breed`,`flags`) values (2,1,792,'',0,1,0,109,155,11,15,3,3,0),(3,1,75,'',0,1,0,145,145,10,12,2,5,0),(4,1,55,'',0,1,0,158,158,9,11,3,3,0),(5,1,70,'',0,1,0,148,148,9,12,2,5,0),(6,1,142,'',0,1,0,148,148,10,11,2,5,0),(7,1,629,'',0,1,0,154,154,10,9,2,3,0);
 
 /*Table structure for table `account_battle_pet_slots` */
 
@@ -72,7 +69,6 @@ CREATE TABLE `account_battle_pet_slots` (
 
 /*Data for the table `account_battle_pet_slots` */
 
-insert  into `account_battle_pet_slots`(`accountId`,`slot1`,`slot2`,`slot3`,`flags`) values (1,2,0,0,1);
 
 /*Table structure for table `account_data` */
 
@@ -88,7 +84,6 @@ CREATE TABLE `account_data` (
 
 /*Data for the table `account_data` */
 
-insert  into `account_data`(`accountId`,`type`,`time`,`data`) values (1,0,1636075368,'SET flaggedTutorials \"v##E##:##9##I##D##0##J##V##`##K##%##8##[##)##(##+##;##Y##,##C##>##?##A##B\"\r\nSET cameraDistanceMaxFactor \"1\"\r\nSET talentFrameShown \"1\"\r\nSET petJournalTab \"2\"\r\n'),(1,4,1636075370,'VER 3 0000000000000002 \"damage \" \"INV_MISC_QUESTIONMARK\"\r\n.damage 1000000\r\nEND\r\nVER 3 0000000000000001 \"gmfly\" \"ABILITY_RACIAL_ROCKETJUMP\"\r\n.gm fly on\r\n.mod speed 5\r\nEND\r\n');
 
 /*Table structure for table `account_instance_times` */
 
@@ -117,7 +112,6 @@ CREATE TABLE `account_spell` (
 
 /*Data for the table `account_spell` */
 
-insert  into `account_spell`(`account`,`spell`,`active`,`disabled`) values (1,10688,1,0),(1,10709,1,0),(1,10714,1,0),(1,36027,1,0),(1,119467,1,0),(1,123212,1,0),(1,127816,1,0);
 
 /*Table structure for table `account_tutorial` */
 
@@ -138,7 +132,6 @@ CREATE TABLE `account_tutorial` (
 
 /*Data for the table `account_tutorial` */
 
-insert  into `account_tutorial`(`accountId`,`tut0`,`tut1`,`tut2`,`tut3`,`tut4`,`tut5`,`tut6`,`tut7`) values (1,3975156147,279183587,0,0,0,0,0,0),(2,1,0,0,0,0,0,0,0);
 
 /*Table structure for table `addons` */
 
@@ -331,7 +324,6 @@ CREATE TABLE `character_account_data` (
 
 /*Data for the table `character_account_data` */
 
-insert  into `character_account_data`(`guid`,`type`,`time`,`data`) values (1,1,1636074633,'SET autoQuestPopUps \"v\"\r\nSET trackedQuests \"v&Nt\"\r\nSET trackedAchievements \"v\"\r\nSET cameraSavedDistance \"15.000000\"\r\nSET cameraSavedPitch \"28.769939\"\r\nSET minimapTrackedInfov2 \"229384\"\r\nSET minimapShapeshiftTracking \"v\"\r\nSET reputationsCollapsed \"v##$\"\r\nSET activeCUFProfile \"Principal\"\r\nSET EJLootClass \"10\"\r\n'),(1,7,1636070465,'VERSION 5\n\nADDEDVERSION 19\n\nCHANNELS\nEND\n\nZONECHANNELS 35651587\n\nCOLORS\n\nSYSTEM 255 255 0 N\nSAY 255 255 255 N\nPARTY 170 170 255 N\nRAID 255 127 0 N\nGUILD 64 255 64 N\nOFFICER 64 192 64 N\nYELL 255 64 64 N\nWHISPER 255 128 255 N\nWHISPER_FOREIGN 255 128 255 N\nWHISPER_INFORM 255 128 255 N\nEMOTE 255 128 64 N\nTEXT_EMOTE 255 128 64 N\nMONSTER_SAY 255 255 159 N\nMONSTER_PARTY 170 170 255 N\nMONSTER_YELL 255 64 64 N\nMONSTER_WHISPER 255 181 235 N\nMONSTER_EMOTE 255 128 64 N\nCHANNEL 255 192 192 N\nCHANNEL_JOIN 192 128 128 N\nCHANNEL_LEAVE 192 128 128 N\nCHANNEL_LIST 192 128 128 N\nCHANNEL_NOTICE 192 192 192 N\nCHANNEL_NOTICE_USER 192 192 192 N\nAFK 255 128 255 N\nDND 255 128 255 N\nIGNORED 255 0 0 N\nSKILL 85 85 255 N\nLOOT 0 170 0 N\nMONEY 255 255 0 N\nOPENING 128 128 255 N\nTRADESKILLS 255 255 255 N\nPET_INFO 128 128 255 N\nCOMBAT_MISC_INFO 128 128 255 N\nCOMBAT_XP_GAIN 111 111 255 N\nCOMBAT_HONOR_GAIN 224 202 10 N\nCOMBAT_FACTION_CHANGE 128 128 255 N\nBG_SYSTEM_NEUTRAL 255 120 10 N\nBG_SYSTEM_ALLIANCE 0 174 239 N\nBG_SYSTEM_HORDE 255 0 0 N\nRAID_LEADER 255 72 9 N\nRAID_WARNING 255 72 0 N\nRAID_BOSS_EMOTE 255 221 0 N\nRAID_BOSS_WHISPER 255 221 0 N\nFILTERED 255 0 0 N\nRESTRICTED 255 0 0 N\nBATTLENET 255 255 255 N\nACHIEVEMENT 255 255 0 N\nGUILD_ACHIEVEMENT 64 255 64 N\nARENA_POINTS 255 255 255 N\nPARTY_LEADER 118 200 255 N\nTARGETICONS 255 255 0 N\nBN_WHISPER 0 255 246 N\nBN_WHISPER_INFORM 0 255 246 N\nBN_CONVERSATION 0 177 240 N\nBN_CONVERSATION_NOTICE 0 177 240 N\nBN_CONVERSATION_LIST 0 177 240 N\nBN_INLINE_TOAST_ALERT 130 197 255 N\nBN_INLINE_TOAST_BROADCAST 130 197 255 N\nBN_INLINE_TOAST_BROADCAST_INFORM 130 197 255 N\nBN_INLINE_TOAST_CONVERSATION 130 197 255 N\nBN_WHISPER_PLAYER_OFFLINE 255 255 0 N\nCOMBAT_GUILD_XP_GAIN 111 111 255 N\nCURRENCY 0 170 0 N\nQUEST_BOSS_EMOTE 255 128 64 N\nPET_BATTLE_COMBAT_LOG 231 222 171 N\nPET_BATTLE_INFO 225 222 93 N\nINSTANCE_CHAT 255 127 0 N\nINSTANCE_CHAT_LEADER 255 72 9 N\nCHANNEL1 255 192 192 N\nCHANNEL2 255 192 192 N\nCHANNEL3 255 192 192 N\nCHANNEL4 255 192 192 N\nCHANNEL5 255 192 192 N\nCHANNEL6 255 192 192 N\nCHANNEL7 255 192 192 N\nCHANNEL8 255 192 192 N\nCHANNEL9 255 192 192 N\nCHANNEL10 255 192 192 N\nEND\n\nWINDOW 1\nNAME General\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 1\nSHOWN 1\nMESSAGES\nSYSTEM\nSYSTEM_NOMENU\nSAY\nEMOTE\nYELL\nWHISPER\nPARTY\nPARTY_LEADER\nRAID\nRAID_LEADER\nRAID_WARNING\nGUILD\nOFFICER\nMONSTER_SAY\nMONSTER_YELL\nMONSTER_EMOTE\nMONSTER_WHISPER\nMONSTER_BOSS_EMOTE\nMONSTER_BOSS_WHISPER\nERRORS\nAFK\nDND\nIGNORED\nBG_HORDE\nBG_ALLIANCE\nBG_NEUTRAL\nCOMBAT_FACTION_CHANGE\nSKILL\nLOOT\nMONEY\nCHANNEL\nACHIEVEMENT\nGUILD_ACHIEVEMENT\nBN_WHISPER\nBN_WHISPER_INFORM\nBN_CONVERSATION\nBN_INLINE_TOAST_ALERT\nCURRENCY\nBN_WHISPER_PLAYER_OFFLINE\nPET_BATTLE_INFO\nINSTANCE_CHAT\nINSTANCE_CHAT_LEADER\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 2097155\n\nEND\n\nWINDOW 2\nNAME Registro de combate\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 2\nSHOWN 0\nMESSAGES\nOPENING\nTRADESKILLS\nPET_INFO\nCOMBAT_XP_GAIN\nCOMBAT_HONOR_GAIN\nCOMBAT_MISC_INFO\nCOMBAT_GUILD_XP_GAIN\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 3\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 4\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 5\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 6\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 7\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 8\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 9\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 10\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\n'),(2,1,1636075369,'SET autoQuestPopUps \"v##$\"\r\nSET trackedQuests \"v&AX&aZ&P%&b/\"\r\nSET trackedAchievements \"v\"\r\nSET cameraSavedDistance \"14.990666\"\r\nSET cameraSavedPetBattleDistance \"10.001\"\r\nSET cameraSavedPitch \"9.215609\"\r\nSET minimapTrackedInfov2 \"229384\"\r\nSET minimapShapeshiftTracking \"v\"\r\nSET reputationsCollapsed \"v##$\"\r\nSET activeCUFProfile \"Principal\"\r\nSET closedInfoFrames \"@A\"\r\nSET EJLootClass \"4\"\r\n'),(2,7,1636074764,'VERSION 5\n\nADDEDVERSION 19\n\nCHANNELS\nEND\n\nZONECHANNELS 35651587\n\nCOLORS\n\nSYSTEM 255 255 0 N\nSAY 255 255 255 N\nPARTY 170 170 255 N\nRAID 255 127 0 N\nGUILD 64 255 64 N\nOFFICER 64 192 64 N\nYELL 255 64 64 N\nWHISPER 255 128 255 N\nWHISPER_FOREIGN 255 128 255 N\nWHISPER_INFORM 255 128 255 N\nEMOTE 255 128 64 N\nTEXT_EMOTE 255 128 64 N\nMONSTER_SAY 255 255 159 N\nMONSTER_PARTY 170 170 255 N\nMONSTER_YELL 255 64 64 N\nMONSTER_WHISPER 255 181 235 N\nMONSTER_EMOTE 255 128 64 N\nCHANNEL 255 192 192 N\nCHANNEL_JOIN 192 128 128 N\nCHANNEL_LEAVE 192 128 128 N\nCHANNEL_LIST 192 128 128 N\nCHANNEL_NOTICE 192 192 192 N\nCHANNEL_NOTICE_USER 192 192 192 N\nAFK 255 128 255 N\nDND 255 128 255 N\nIGNORED 255 0 0 N\nSKILL 85 85 255 N\nLOOT 0 170 0 N\nMONEY 255 255 0 N\nOPENING 128 128 255 N\nTRADESKILLS 255 255 255 N\nPET_INFO 128 128 255 N\nCOMBAT_MISC_INFO 128 128 255 N\nCOMBAT_XP_GAIN 111 111 255 N\nCOMBAT_HONOR_GAIN 224 202 10 N\nCOMBAT_FACTION_CHANGE 128 128 255 N\nBG_SYSTEM_NEUTRAL 255 120 10 N\nBG_SYSTEM_ALLIANCE 0 174 239 N\nBG_SYSTEM_HORDE 255 0 0 N\nRAID_LEADER 255 72 9 N\nRAID_WARNING 255 72 0 N\nRAID_BOSS_EMOTE 255 221 0 N\nRAID_BOSS_WHISPER 255 221 0 N\nFILTERED 255 0 0 N\nRESTRICTED 255 0 0 N\nBATTLENET 255 255 255 N\nACHIEVEMENT 255 255 0 N\nGUILD_ACHIEVEMENT 64 255 64 N\nARENA_POINTS 255 255 255 N\nPARTY_LEADER 118 200 255 N\nTARGETICONS 255 255 0 N\nBN_WHISPER 0 255 246 N\nBN_WHISPER_INFORM 0 255 246 N\nBN_CONVERSATION 0 177 240 N\nBN_CONVERSATION_NOTICE 0 177 240 N\nBN_CONVERSATION_LIST 0 177 240 N\nBN_INLINE_TOAST_ALERT 130 197 255 N\nBN_INLINE_TOAST_BROADCAST 130 197 255 N\nBN_INLINE_TOAST_BROADCAST_INFORM 130 197 255 N\nBN_INLINE_TOAST_CONVERSATION 130 197 255 N\nBN_WHISPER_PLAYER_OFFLINE 255 255 0 N\nCOMBAT_GUILD_XP_GAIN 111 111 255 N\nCURRENCY 0 170 0 N\nQUEST_BOSS_EMOTE 255 128 64 N\nPET_BATTLE_COMBAT_LOG 231 222 171 N\nPET_BATTLE_INFO 225 222 93 N\nINSTANCE_CHAT 255 127 0 N\nINSTANCE_CHAT_LEADER 255 72 9 N\nCHANNEL1 255 192 192 N\nCHANNEL2 255 192 192 N\nCHANNEL3 255 192 192 N\nCHANNEL4 255 192 192 N\nCHANNEL5 255 192 192 N\nCHANNEL6 255 192 192 N\nCHANNEL7 255 192 192 N\nCHANNEL8 255 192 192 N\nCHANNEL9 255 192 192 N\nCHANNEL10 255 192 192 N\nEND\n\nWINDOW 1\nNAME General\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 1\nSHOWN 1\nMESSAGES\nSYSTEM\nSYSTEM_NOMENU\nSAY\nEMOTE\nYELL\nWHISPER\nPARTY\nPARTY_LEADER\nRAID\nRAID_LEADER\nRAID_WARNING\nGUILD\nOFFICER\nMONSTER_SAY\nMONSTER_YELL\nMONSTER_EMOTE\nMONSTER_WHISPER\nMONSTER_BOSS_EMOTE\nMONSTER_BOSS_WHISPER\nERRORS\nAFK\nDND\nIGNORED\nBG_HORDE\nBG_ALLIANCE\nBG_NEUTRAL\nCOMBAT_FACTION_CHANGE\nSKILL\nLOOT\nMONEY\nCHANNEL\nACHIEVEMENT\nGUILD_ACHIEVEMENT\nBN_WHISPER\nBN_WHISPER_INFORM\nBN_CONVERSATION\nBN_INLINE_TOAST_ALERT\nCURRENCY\nBN_WHISPER_PLAYER_OFFLINE\nPET_BATTLE_INFO\nINSTANCE_CHAT\nINSTANCE_CHAT_LEADER\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 35651587\n\nEND\n\nWINDOW 2\nNAME Registro de combate\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 2\nSHOWN 0\nMESSAGES\nOPENING\nTRADESKILLS\nPET_INFO\nCOMBAT_XP_GAIN\nCOMBAT_HONOR_GAIN\nCOMBAT_MISC_INFO\nCOMBAT_GUILD_XP_GAIN\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 3\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 4\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 5\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 6\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 7\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 8\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 9\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\nWINDOW 10\nSIZE 0\nCOLOR 0 0 0 40\nLOCKED 1\nUNINTERACTABLE 0\nDOCKED 0\nSHOWN 0\nMESSAGES\nEND\n\nCHANNELS\nEND\n\nZONECHANNELS 0\n\nEND\n\n');
 
 /*Table structure for table `character_achievement` */
 
@@ -346,7 +338,6 @@ CREATE TABLE `character_achievement` (
 
 /*Data for the table `character_achievement` */
 
-insert  into `character_achievement`(`guid`,`achievement`,`date`) values (2,6,1636074805),(2,7,1636074805),(2,8,1636074805),(2,9,1636074805),(2,10,1636074805),(2,11,1636074805),(2,12,1636074805),(2,13,1636074805),(2,457,1636074805),(2,458,1636074805),(2,964,1636075822),(2,4826,1636074805),(2,4999,1636074805),(2,5008,1636074805),(2,6193,1636074805),(2,6524,1636074805),(2,6751,1636074805);
 
 /*Table structure for table `character_achievement_progress` */
 
@@ -362,7 +353,6 @@ CREATE TABLE `character_achievement_progress` (
 
 /*Data for the table `character_achievement_progress` */
 
-insert  into `character_achievement_progress`(`guid`,`criteria`,`counter`,`date`) values (1,167,1,1636067185),(1,641,1,1636067185),(1,655,1,1636067185),(1,656,1,1636067185),(1,657,1,1636067185),(1,753,1,1636067185),(1,2020,200,1636067185),(1,3631,1,1636074664),(1,4092,2,1636074664),(1,4224,2,1636074664),(1,5212,1,1636067185),(1,5301,1,1636067185),(1,19395,3000,1636067185),(1,19661,1,1636067185),(1,20735,16,1636074632),(2,167,1,1636067262),(2,641,1,1636067262),(2,651,1,1636067262),(2,652,1,1636067262),(2,653,1,1636067262),(2,654,1,1636067262),(2,655,1,1636067262),(2,753,1,1636067262),(2,829,1,1636076565),(2,831,1,1636074980),(2,832,1,1636074971),(2,2020,200,1636067262),(2,2072,7910,1636075822),(2,3631,6,1636075663),(2,4092,225400,1636075663),(2,4093,2661,1636075857),(2,4224,228061,1636075857),(2,4788,6,1636076372),(2,4944,253,1636076020),(2,4946,252,1636076020),(2,4948,12,1636075973),(2,4951,63,1636076020),(2,4953,120,1636075540),(2,4955,1,1636075936),(2,4956,56,1636075540),(2,5212,90,1636074805),(2,5221,90,1636074805),(2,5289,1,1636075739),(2,5301,8,1636067262),(2,5313,3100,1636067262),(2,5314,3100,1636067262),(2,5315,3100,1636067262),(2,5316,500,1636067262),(2,5317,400,1636067262),(2,5344,1,1636075978),(2,5373,1000000,1636075849),(2,5529,256,1636076067),(2,6142,1,1636075978),(2,16825,3100,1636067262),(2,19395,3000,1636067262),(2,19480,3100,1636067262),(2,20090,1,1636076265),(2,20091,1,1636076101),(2,20094,1,1636076258),(2,20097,1,1636076274),(2,20100,1,1636076114),(2,20101,1,1636076135),(2,20735,6,1636075368),(2,22165,1,1636075017),(2,22927,3000,1636067262),(2,23936,1,1636075936),(2,23942,1,1636075882),(2,23943,1,1636075860),(2,23947,1,1636076020),(2,23948,4,1636075860),(2,23949,1,1636075881),(2,23967,1,1636075851),(2,23990,1,1636075973),(3,167,1,1636071648),(3,653,1,1636071648),(3,657,1,1636071648),(3,753,1,1636071648),(3,757,5,1636071648),(3,2020,200,1636071648),(3,4742,3000,1636071648),(3,5018,1,1636071648),(3,5212,1,1636071648),(3,5301,8,1636071648),(3,5328,3100,1636071648),(3,5329,3100,1636071648),(3,5330,3100,1636071648),(3,5331,3100,1636071648),(3,5332,3000,1636071648),(3,16826,3000,1636071648),(3,19395,3000,1636071648),(3,19481,3000,1636071648),(3,20735,1,1636071648),(3,22926,3000,1636071648),(4,167,1,1636071976),(4,641,1,1636071976),(4,655,1,1636071976),(4,656,1,1636071976),(4,657,1,1636071976),(4,753,1,1636071976),(4,2020,200,1636071976),(4,5212,1,1636071976),(4,5238,1,1636071976),(4,5301,8,1636071976),(4,5313,500,1636071976),(4,5314,500,1636071976),(4,5315,500,1636071976),(4,5316,4000,1636071976),(4,5317,3100,1636071976),(4,16825,3100,1636071976),(4,19395,3000,1636071976),(4,19480,3100,1636071976),(4,19661,1,1636071976),(4,20735,1,1636071976),(4,22927,3000,1636071976),(5,167,1,1636072288),(5,641,1,1636072288),(5,651,1,1636072288),(5,652,1,1636072288),(5,653,1,1636072288),(5,654,1,1636072288),(5,656,1,1636072288),(5,657,1,1636072288),(5,753,1,1636072288),(5,754,1,1636072288),(5,755,1,1636072288),(5,2020,200,1636072288),(5,5212,1,1636072288),(5,5218,1,1636072288),(5,5301,1,1636072288),(5,19395,3000,1636072288),(5,20735,1,1636072288);
 
 /*Table structure for table `character_action` */
 
@@ -379,7 +369,6 @@ CREATE TABLE `character_action` (
 
 /*Data for the table `character_action` */
 
-insert  into `character_action`(`guid`,`spec`,`button`,`action`,`type`) values (1,0,72,100780,0),(1,0,81,107079,0),(2,0,0,2,64),(2,0,1,1,64),(2,0,2,5277,0),(2,0,3,5171,0),(2,0,4,73651,0),(2,0,5,1766,0),(2,0,6,1776,0),(2,0,7,1804,0),(2,0,8,2983,0),(2,0,9,69070,0),(2,0,10,69041,0),(2,0,11,1725,0),(2,0,72,8676,0),(2,0,73,6770,0),(2,0,74,921,0),(2,0,75,1833,0),(2,0,76,703,0),(2,0,77,114018,0),(2,0,78,114842,0),(2,0,79,1842,0),(3,0,0,44614,0),(4,0,72,100780,0),(4,0,81,20577,0),(5,0,0,3044,0),(5,0,9,107079,0),(5,0,10,9,48),(5,0,11,982,0);
 
 /*Table structure for table `character_arena_stats` */
 
@@ -415,7 +404,6 @@ CREATE TABLE `character_aura` (
 
 /*Data for the table `character_aura` */
 
-insert  into `character_aura`(`guid`,`slot`,`caster_guid`,`item_guid`,`spell`,`effect_mask`,`recalculate_mask`,`stackcount`,`maxduration`,`remaintime`,`remaincharges`) values (1,2,504403158265495553,0,59074,1,1,1,-1,-1,0),(1,3,504403158265495553,0,59087,1,1,1,-1,-1,0),(1,4,504403158265495553,0,100709,1,1,1,-1,-1,0),(1,6,504403158265495553,0,108561,3,3,1,-1,-1,0),(1,255,504403158265495553,0,300010,1,1,1,-1,-1,0),(2,1,504403158265495554,0,122026,1,1,1,-1,-1,0),(4,4,504403158265495556,0,49416,1,1,1,-1,-1,0),(4,3,504403158265495556,0,108561,3,3,1,-1,-1,0),(5,2,504403158265495557,0,59074,1,1,1,-1,-1,0),(5,4,504403158265495557,0,59087,1,1,1,-1,-1,0),(5,3,504403158265495557,0,100709,1,1,1,-1,-1,0),(5,255,504403158265495557,0,300010,1,1,1,-1,-1,0);
 
 /*Table structure for table `character_aura_effect` */
 
@@ -432,7 +420,6 @@ CREATE TABLE `character_aura_effect` (
 
 /*Data for the table `character_aura_effect` */
 
-insert  into `character_aura_effect`(`guid`,`slot`,`effect`,`base_amount`,`amount`) values (1,2,0,0,0),(1,3,0,0,0),(1,4,0,1000,1000),(1,6,0,108557,108557),(1,6,1,0,0),(1,255,0,0,0),(2,1,0,0,0),(4,3,0,108557,108557),(4,3,1,0,0),(4,4,0,1000,1000),(5,2,0,0,0),(5,3,0,1000,1000),(5,4,0,0,0),(5,255,0,0,0);
 
 /*Table structure for table `character_banned` */
 
@@ -472,7 +459,6 @@ CREATE TABLE `character_battleground_data` (
 
 /*Data for the table `character_battleground_data` */
 
-insert  into `character_battleground_data`(`guid`,`instanceId`,`team`,`joinX`,`joinY`,`joinZ`,`joinO`,`joinMapId`,`taxiStart`,`taxiEnd`,`taxiPathPoint`,`mountSpell`) values (1,0,0,0,0,0,0,65535,0,0,0,0),(2,0,0,0,0,0,0,65535,0,0,0,0),(3,0,0,0,0,0,0,65535,0,0,0,0),(4,0,0,0,0,0,0,65535,0,0,0,0),(5,0,0,0,0,0,0,65535,0,0,0,0);
 
 /*Table structure for table `character_battleground_random` */
 
@@ -562,7 +548,6 @@ CREATE TABLE `character_cuf_profiles` (
 
 /*Data for the table `character_cuf_profiles` */
 
-insert  into `character_cuf_profiles`(`guid`,`id`,`name`,`frameHeight`,`frameWidth`,`sortBy`,`healthText`,`boolOptions`,`unk146`,`unk147`,`unk148`,`unk150`,`unk152`,`unk154`) values (1,0,'Principal',36,72,0,0,117441180,0,0,0,0,0,0),(2,0,'Principal',36,72,0,0,117441180,0,0,0,0,0,0),(5,0,'Principal',36,72,0,0,117441180,0,0,0,0,0,0);
 
 /*Table structure for table `character_currency` */
 
@@ -580,7 +565,6 @@ CREATE TABLE `character_currency` (
 
 /*Data for the table `character_currency` */
 
-insert  into `character_currency`(`guid`,`currency`,`total_count`,`week_count`,`season_count`,`flags`) values (1,392,0,0,12154,254),(1,395,0,0,12154,254),(2,392,0,0,12154,254),(2,395,0,0,12154,254),(3,390,0,0,61899,254),(3,392,0,0,61899,254),(3,395,0,0,61899,254),(4,390,0,0,61899,254),(4,392,0,0,61899,254),(4,395,0,0,61899,254),(5,390,0,0,36836,254),(5,392,0,0,36836,254),(5,395,0,0,36836,254);
 
 /*Table structure for table `character_declinedname` */
 
@@ -681,7 +665,6 @@ CREATE TABLE `character_glyphs` (
 
 /*Data for the table `character_glyphs` */
 
-insert  into `character_glyphs`(`guid`,`spec`,`glyph1`,`glyph2`,`glyph3`,`glyph4`,`glyph5`,`glyph6`) values (1,0,0,0,0,0,0,0),(2,0,0,0,0,0,0,0),(3,0,0,0,0,0,0,0),(4,0,0,0,0,0,0,0),(5,0,0,0,0,0,0,0);
 
 /*Table structure for table `character_homebind` */
 
@@ -699,7 +682,6 @@ CREATE TABLE `character_homebind` (
 
 /*Data for the table `character_homebind` */
 
-insert  into `character_homebind`(`guid`,`mapId`,`zoneId`,`posX`,`posY`,`posZ`) values (1,860,5834,1470.97,3466.06,181.64),(2,648,4765,-8423.81,1361.3,104.671),(3,654,4756,-1451.53,1403.35,35.5561),(4,0,5692,1699.85,1706.56,135.928),(5,860,5834,1470.97,3466.06,181.64);
 
 /*Table structure for table `character_instance` */
 
@@ -731,7 +713,6 @@ CREATE TABLE `character_inventory` (
 
 /*Data for the table `character_inventory` */
 
-insert  into `character_inventory`(`guid`,`bag`,`slot`,`item`) values (1,0,4,4),(1,0,5,2),(1,0,6,6),(1,0,8,12),(1,0,15,59),(1,0,23,8),(1,0,24,10),(2,0,4,14),(2,0,6,16),(2,0,7,18),(2,0,15,62),(2,0,16,24),(2,0,23,22),(2,0,24,20),(2,0,25,63),(2,0,27,65),(3,0,4,26),(3,0,6,28),(3,0,7,30),(3,0,15,32),(3,0,23,34),(4,0,4,36),(4,0,5,44),(4,0,6,38),(4,0,8,40),(4,0,15,42),(4,0,23,46),(5,0,4,50),(5,0,5,48),(5,0,6,52),(5,0,8,56),(5,0,23,54),(5,0,24,58);
 
 /*Table structure for table `character_loot_lockout` */
 
@@ -775,7 +756,6 @@ CREATE TABLE `character_pet` (
 
 /*Data for the table `character_pet` */
 
-insert  into `character_pet`(`id`,`entry`,`owner`,`modelid`,`CreatedBySpell`,`PetType`,`level`,`exp`,`Reactstate`,`name`,`renamed`,`slot`,`curhealth`,`curmana`,`savetime`,`abdata`,`specialization`) values (3,57239,5,42656,107924,1,1,0,0,'Turtle',0,0,86,0,1636072289,'7 2 7 1 7 0 129 2649 129 17253 1 0 1 0 6 3 6 1 6 0 ',0);
 
 /*Table structure for table `character_pet_current` */
 
@@ -789,7 +769,6 @@ CREATE TABLE `character_pet_current` (
 
 /*Data for the table `character_pet_current` */
 
-insert  into `character_pet_current`(`owner`,`pet_id`) values (5,3);
 
 /*Table structure for table `character_pet_declinedname` */
 
@@ -824,7 +803,6 @@ CREATE TABLE `character_queststatus` (
 
 /*Data for the table `character_queststatus` */
 
-insert  into `character_queststatus`(`guid`,`quest`,`status`,`explored`,`timer`) values (1,30027,1,0,1636074755),(2,28790,1,0,1636074826),(2,30134,1,0,1636076370),(2,31768,3,0,1636075746),(2,31818,3,0,1636076696),(5,30041,1,0,1636072289);
 
 /*Table structure for table `character_queststatus_daily` */
 
@@ -877,7 +855,6 @@ CREATE TABLE `character_queststatus_rewarded` (
 
 /*Data for the table `character_queststatus_rewarded` */
 
-insert  into `character_queststatus_rewarded`(`guid`,`quest`,`active`) values (1,30039,1),(2,28607,1),(2,29612,1),(2,29690,1),(2,31765,1),(2,31766,1),(2,31853,1);
 
 /*Table structure for table `character_queststatus_seasonal` */
 
@@ -920,7 +897,6 @@ CREATE TABLE `character_reputation` (
 
 /*Data for the table `character_reputation` */
 
-insert  into `character_reputation`(`guid`,`faction`,`standing`,`flags`) values (1,21,0,64),(1,46,0,4),(1,47,0,0),(1,54,0,0),(1,59,0,16),(1,67,0,0),(1,68,0,0),(1,69,0,0),(1,70,0,2),(1,72,0,0),(1,76,0,0),(1,81,0,0),(1,83,0,0),(1,86,0,0),(1,87,0,2),(1,92,0,2),(1,93,0,2),(1,169,0,12),(1,270,0,16),(1,289,0,4),(1,349,0,0),(1,369,0,64),(1,469,0,0),(1,470,0,64),(1,471,0,0),(1,509,0,0),(1,510,0,0),(1,529,0,0),(1,530,0,0),(1,549,0,0),(1,550,0,0),(1,551,0,0),(1,569,0,0),(1,570,0,0),(1,571,0,0),(1,574,0,4),(1,576,0,0),(1,577,0,64),(1,589,0,0),(1,609,0,0),(1,729,0,0),(1,730,0,0),(1,749,0,0),(1,809,0,16),(1,889,0,0),(1,890,0,0),(1,891,0,0),(1,892,0,0),(1,909,0,16),(1,910,0,2),(1,911,0,0),(1,922,0,0),(1,930,0,0),(1,932,0,80),(1,933,0,16),(1,934,0,80),(1,935,0,16),(1,936,0,28),(1,941,0,0),(1,942,0,16),(1,946,0,0),(1,947,0,0),(1,948,0,8),(1,949,0,24),(1,952,0,0),(1,953,0,4),(1,967,0,16),(1,970,0,0),(1,978,0,0),(1,980,0,24),(1,989,0,16),(1,990,0,16),(1,1005,0,0),(1,1011,0,0),(1,1012,0,16),(1,1015,0,0),(1,1031,0,0),(1,1037,0,0),(1,1038,0,16),(1,1050,0,0),(1,1052,0,0),(1,1064,0,0),(1,1067,0,0),(1,1068,0,0),(1,1073,0,16),(1,1077,0,16),(1,1082,0,0),(1,1085,0,0),(1,1090,0,16),(1,1091,0,0),(1,1094,0,0),(1,1097,0,12),(1,1098,0,16),(1,1104,0,16),(1,1105,0,16),(1,1106,0,16),(1,1117,0,12),(1,1118,0,12),(1,1119,0,2),(1,1124,0,0),(1,1126,0,0),(1,1133,0,0),(1,1134,0,0),(1,1135,0,16),(1,1136,0,4),(1,1137,0,0),(1,1138,0,0),(1,1154,0,4),(1,1155,0,4),(1,1156,0,16),(1,1158,0,16),(1,1162,0,8),(1,1163,0,0),(1,1168,0,0),(1,1169,0,0),(1,1171,0,0),(1,1172,0,0),(1,1173,0,0),(1,1174,0,0),(1,1177,0,0),(1,1178,0,0),(1,1204,0,16),(1,1216,10,81),(1,1228,0,0),(1,1242,0,0),(1,1245,0,8),(1,1269,0,16),(1,1270,0,0),(1,1271,0,16),(1,1272,0,0),(1,1273,0,16),(1,1275,0,16),(1,1276,0,16),(1,1277,0,16),(1,1278,0,16),(1,1279,0,16),(1,1280,0,16),(1,1281,0,16),(1,1282,0,16),(1,1283,0,16),(1,1302,0,0),(1,1337,0,16),(1,1341,0,16),(1,1345,0,16),(1,1351,0,0),(1,1352,0,0),(1,1353,0,0),(1,1357,0,4),(1,1358,0,16),(1,1359,0,0),(1,1374,0,0),(1,1375,0,0),(1,1376,0,0),(1,1387,0,0),(1,1388,0,0),(1,1416,0,0),(1,1419,0,0),(1,1433,0,20),(1,1435,0,16),(1,1440,0,16),(1,1492,0,16),(2,21,0,64),(2,46,0,4),(2,47,0,6),(2,54,0,6),(2,59,0,16),(2,67,0,25),(2,68,0,17),(2,69,0,6),(2,70,0,2),(2,72,0,6),(2,76,0,17),(2,81,0,17),(2,83,0,0),(2,86,0,0),(2,87,0,2),(2,92,0,2),(2,93,0,2),(2,169,0,12),(2,270,0,16),(2,289,0,4),(2,349,0,0),(2,369,0,64),(2,469,0,14),(2,470,0,64),(2,471,0,0),(2,509,0,2),(2,510,0,16),(2,529,0,0),(2,530,0,17),(2,549,0,0),(2,550,0,0),(2,551,0,0),(2,569,0,0),(2,570,0,0),(2,571,0,0),(2,574,0,4),(2,576,0,0),(2,577,0,64),(2,589,0,6),(2,609,0,0),(2,729,0,16),(2,730,0,6),(2,749,0,0),(2,809,0,16),(2,889,0,16),(2,890,0,6),(2,891,0,14),(2,892,0,24),(2,909,0,16),(2,910,0,2),(2,911,0,17),(2,922,0,16),(2,930,0,6),(2,932,0,80),(2,933,0,16),(2,934,0,80),(2,935,0,16),(2,936,0,28),(2,941,0,16),(2,942,0,16),(2,946,0,2),(2,947,0,16),(2,948,0,8),(2,949,0,24),(2,952,0,0),(2,953,0,4),(2,967,0,16),(2,970,0,0),(2,978,0,2),(2,980,0,24),(2,989,0,16),(2,990,0,16),(2,1005,0,20),(2,1011,0,16),(2,1012,0,16),(2,1015,0,2),(2,1031,0,16),(2,1037,0,0),(2,1038,0,16),(2,1050,0,6),(2,1052,0,152),(2,1064,0,16),(2,1067,0,16),(2,1068,0,6),(2,1073,0,16),(2,1077,0,16),(2,1082,0,0),(2,1085,0,16),(2,1090,0,16),(2,1091,0,16),(2,1094,0,6),(2,1097,0,12),(2,1098,0,16),(2,1104,0,16),(2,1105,0,16),(2,1106,0,16),(2,1117,0,12),(2,1118,0,12),(2,1119,0,2),(2,1124,0,16),(2,1126,0,2),(2,1133,0,17),(2,1134,0,6),(2,1135,0,16),(2,1136,0,4),(2,1137,0,4),(2,1138,0,0),(2,1154,0,4),(2,1155,0,4),(2,1156,0,16),(2,1158,0,16),(2,1162,0,8),(2,1163,0,0),(2,1168,0,16),(2,1169,0,28),(2,1171,0,66),(2,1172,0,16),(2,1173,0,16),(2,1174,0,6),(2,1177,0,6),(2,1178,0,16),(2,1204,0,16),(2,1216,0,0),(2,1228,0,2),(2,1242,0,2),(2,1245,0,8),(2,1269,0,16),(2,1270,0,16),(2,1271,0,17),(2,1272,0,152),(2,1273,0,16),(2,1275,0,16),(2,1276,0,16),(2,1277,0,16),(2,1278,0,16),(2,1279,0,16),(2,1280,0,16),(2,1281,0,16),(2,1282,0,16),(2,1283,0,16),(2,1302,0,152),(2,1337,0,16),(2,1341,0,16),(2,1345,0,16),(2,1351,0,0),(2,1352,0,17),(2,1353,0,6),(2,1357,0,4),(2,1358,0,16),(2,1359,0,16),(2,1374,0,16),(2,1375,0,144),(2,1376,0,2),(2,1387,0,2),(2,1388,0,144),(2,1416,0,0),(2,1419,0,0),(2,1433,0,20),(2,1435,0,16),(2,1440,0,16),(2,1492,0,16),(3,21,0,64),(3,46,0,4),(3,47,0,17),(3,54,0,17),(3,59,0,16),(3,67,0,14),(3,68,0,6),(3,69,0,17),(3,70,0,2),(3,72,0,17),(3,76,0,6),(3,81,0,6),(3,83,0,0),(3,86,0,0),(3,87,0,2),(3,92,0,2),(3,93,0,2),(3,169,0,12),(3,270,0,16),(3,289,0,4),(3,349,0,0),(3,369,0,64),(3,469,0,25),(3,470,0,64),(3,471,0,0),(3,509,0,16),(3,510,0,2),(3,529,0,0),(3,530,0,6),(3,549,0,0),(3,550,0,0),(3,551,0,0),(3,569,0,0),(3,570,0,0),(3,571,0,0),(3,574,0,4),(3,576,0,0),(3,577,0,64),(3,589,0,0),(3,609,0,0),(3,729,0,6),(3,730,0,16),(3,749,0,0),(3,809,0,16),(3,889,0,6),(3,890,0,16),(3,891,0,24),(3,892,0,14),(3,909,0,16),(3,910,0,0),(3,911,0,6),(3,922,0,6),(3,930,0,17),(3,932,0,80),(3,933,0,16),(3,934,0,80),(3,935,0,16),(3,936,0,28),(3,941,0,6),(3,942,0,16),(3,946,0,16),(3,947,0,0),(3,948,0,0),(3,949,0,24),(3,952,0,0),(3,953,0,4),(3,967,0,16),(3,970,0,0),(3,978,0,16),(3,980,0,24),(3,989,0,16),(3,990,0,16),(3,1005,0,20),(3,1011,0,16),(3,1012,0,16),(3,1015,0,2),(3,1031,0,16),(3,1037,0,136),(3,1038,0,16),(3,1050,0,16),(3,1052,0,0),(3,1064,0,6),(3,1067,0,0),(3,1068,0,16),(3,1073,0,16),(3,1077,0,16),(3,1082,0,0),(3,1085,0,6),(3,1090,0,16),(3,1091,0,16),(3,1094,0,16),(3,1097,0,12),(3,1098,0,16),(3,1104,0,16),(3,1105,0,16),(3,1106,0,16),(3,1117,0,12),(3,1118,0,12),(3,1119,0,0),(3,1124,0,6),(3,1126,0,16),(3,1133,0,6),(3,1134,0,17),(3,1135,0,16),(3,1136,0,4),(3,1137,0,4),(3,1138,0,0),(3,1154,0,4),(3,1155,0,4),(3,1156,0,16),(3,1158,0,16),(3,1162,0,8),(3,1163,0,0),(3,1168,0,16),(3,1169,0,28),(3,1171,0,64),(3,1172,0,0),(3,1173,0,16),(3,1174,0,16),(3,1177,0,0),(3,1178,0,6),(3,1204,0,16),(3,1216,0,0),(3,1228,0,2),(3,1242,0,16),(3,1245,0,8),(3,1269,0,16),(3,1270,0,16),(3,1271,0,16),(3,1272,0,152),(3,1273,0,16),(3,1275,0,16),(3,1276,0,16),(3,1277,0,16),(3,1278,0,16),(3,1279,0,16),(3,1280,0,16),(3,1281,0,16),(3,1282,0,16),(3,1283,0,16),(3,1302,0,152),(3,1337,0,16),(3,1341,0,16),(3,1345,0,16),(3,1351,0,0),(3,1352,0,6),(3,1353,0,17),(3,1357,0,4),(3,1358,0,16),(3,1359,0,16),(3,1374,0,0),(3,1375,0,2),(3,1376,0,144),(3,1387,0,144),(3,1388,0,2),(3,1416,0,0),(3,1419,0,16),(3,1433,0,20),(3,1435,0,16),(3,1440,0,16),(3,1492,0,16),(4,21,0,64),(4,46,0,4),(4,47,0,6),(4,54,0,6),(4,59,0,16),(4,67,0,25),(4,68,0,17),(4,69,0,6),(4,70,0,2),(4,72,0,6),(4,76,0,17),(4,81,0,17),(4,83,0,4),(4,86,0,4),(4,87,0,2),(4,92,0,2),(4,93,0,2),(4,169,0,12),(4,270,0,16),(4,289,0,4),(4,349,0,0),(4,369,0,64),(4,469,0,14),(4,470,0,64),(4,471,0,22),(4,509,0,2),(4,510,0,16),(4,529,0,0),(4,530,0,17),(4,549,0,4),(4,550,0,4),(4,551,0,4),(4,569,0,4),(4,570,0,4),(4,571,0,4),(4,574,0,4),(4,576,0,0),(4,577,0,64),(4,589,0,6),(4,609,0,0),(4,729,0,16),(4,730,0,6),(4,749,0,0),(4,809,0,16),(4,889,0,16),(4,890,0,6),(4,891,0,14),(4,892,0,24),(4,909,0,16),(4,910,0,0),(4,911,0,17),(4,922,0,16),(4,930,0,6),(4,932,0,80),(4,933,0,16),(4,934,0,80),(4,935,0,16),(4,936,0,28),(4,941,0,16),(4,942,0,16),(4,946,0,0),(4,947,0,16),(4,948,0,8),(4,949,0,24),(4,952,0,0),(4,953,0,4),(4,967,0,16),(4,970,0,0),(4,978,0,0),(4,980,0,24),(4,989,0,16),(4,990,0,16),(4,1005,0,0),(4,1011,0,16),(4,1012,0,16),(4,1015,0,2),(4,1031,0,16),(4,1037,0,6),(4,1038,0,16),(4,1050,0,6),(4,1052,0,152),(4,1064,0,16),(4,1067,0,16),(4,1068,0,6),(4,1073,0,16),(4,1077,0,16),(4,1082,0,2),(4,1085,0,16),(4,1090,0,16),(4,1091,0,16),(4,1094,0,6),(4,1097,0,12),(4,1098,0,16),(4,1104,0,16),(4,1105,0,16),(4,1106,0,16),(4,1117,0,12),(4,1118,0,12),(4,1119,0,0),(4,1124,0,16),(4,1126,0,0),(4,1133,0,17),(4,1134,0,6),(4,1135,0,16),(4,1136,0,4),(4,1137,0,0),(4,1138,0,0),(4,1154,0,4),(4,1155,0,4),(4,1156,0,16),(4,1158,0,16),(4,1162,0,8),(4,1163,0,0),(4,1168,0,16),(4,1169,0,28),(4,1171,0,64),(4,1172,0,16),(4,1173,0,16),(4,1174,0,4),(4,1177,0,6),(4,1178,0,16),(4,1204,0,16),(4,1216,0,0),(4,1228,0,2),(4,1242,0,2),(4,1245,0,8),(4,1269,0,16),(4,1270,0,16),(4,1271,0,16),(4,1272,0,152),(4,1273,0,16),(4,1275,0,16),(4,1276,0,16),(4,1277,0,16),(4,1278,0,16),(4,1279,0,16),(4,1280,0,16),(4,1281,0,16),(4,1282,0,16),(4,1283,0,16),(4,1302,0,152),(4,1337,0,16),(4,1341,0,16),(4,1345,0,16),(4,1351,0,0),(4,1352,0,17),(4,1353,0,6),(4,1357,0,4),(4,1358,0,16),(4,1359,0,16),(4,1374,0,16),(4,1375,0,144),(4,1376,0,2),(4,1387,0,2),(4,1388,0,144),(4,1416,0,0),(4,1419,0,0),(4,1433,0,20),(4,1435,0,16),(4,1440,0,16),(4,1492,0,16),(5,21,0,64),(5,46,0,4),(5,47,0,0),(5,54,0,0),(5,59,0,16),(5,67,0,0),(5,68,0,0),(5,69,0,0),(5,70,0,2),(5,72,0,0),(5,76,0,0),(5,81,0,0),(5,83,0,0),(5,86,0,0),(5,87,0,2),(5,92,0,2),(5,93,0,2),(5,169,0,12),(5,270,0,16),(5,289,0,4),(5,349,0,0),(5,369,0,64),(5,469,0,0),(5,470,0,64),(5,471,0,0),(5,509,0,0),(5,510,0,0),(5,529,0,0),(5,530,0,0),(5,549,0,0),(5,550,0,0),(5,551,0,0),(5,569,0,0),(5,570,0,0),(5,571,0,0),(5,574,0,4),(5,576,0,0),(5,577,0,64),(5,589,0,0),(5,609,0,0),(5,729,0,0),(5,730,0,0),(5,749,0,0),(5,809,0,16),(5,889,0,0),(5,890,0,0),(5,891,0,0),(5,892,0,0),(5,909,0,16),(5,910,0,0),(5,911,0,0),(5,922,0,0),(5,930,0,0),(5,932,0,80),(5,933,0,16),(5,934,0,80),(5,935,0,16),(5,936,0,28),(5,941,0,0),(5,942,0,16),(5,946,0,0),(5,947,0,0),(5,948,0,8),(5,949,0,24),(5,952,0,0),(5,953,0,4),(5,967,0,16),(5,970,0,0),(5,978,0,0),(5,980,0,24),(5,989,0,16),(5,990,0,16),(5,1005,0,20),(5,1011,0,0),(5,1012,0,16),(5,1015,0,0),(5,1031,0,0),(5,1037,0,0),(5,1038,0,16),(5,1050,0,0),(5,1052,0,0),(5,1064,0,0),(5,1067,0,0),(5,1068,0,0),(5,1073,0,16),(5,1077,0,16),(5,1082,0,0),(5,1085,0,0),(5,1090,0,16),(5,1091,0,0),(5,1094,0,0),(5,1097,0,12),(5,1098,0,16),(5,1104,0,16),(5,1105,0,16),(5,1106,0,16),(5,1117,0,12),(5,1118,0,12),(5,1119,0,0),(5,1124,0,0),(5,1126,0,0),(5,1133,0,0),(5,1134,0,0),(5,1135,0,16),(5,1136,0,4),(5,1137,0,4),(5,1138,0,0),(5,1154,0,4),(5,1155,0,4),(5,1156,0,16),(5,1158,0,16),(5,1162,0,8),(5,1163,0,0),(5,1168,0,0),(5,1169,0,0),(5,1171,0,0),(5,1172,0,0),(5,1173,0,0),(5,1174,0,0),(5,1177,0,0),(5,1178,0,0),(5,1204,0,16),(5,1216,0,81),(5,1228,0,0),(5,1242,0,0),(5,1245,0,8),(5,1269,0,16),(5,1270,0,0),(5,1271,0,16),(5,1272,0,0),(5,1273,0,16),(5,1275,0,16),(5,1276,0,16),(5,1277,0,16),(5,1278,0,16),(5,1279,0,16),(5,1280,0,16),(5,1281,0,16),(5,1282,0,16),(5,1283,0,16),(5,1302,0,0),(5,1337,0,16),(5,1341,0,16),(5,1345,0,16),(5,1351,0,0),(5,1352,0,0),(5,1353,0,0),(5,1357,0,4),(5,1358,0,16),(5,1359,0,0),(5,1374,0,0),(5,1375,0,0),(5,1376,0,0),(5,1387,0,0),(5,1388,0,0),(5,1416,0,0),(5,1419,0,0),(5,1433,0,20),(5,1435,0,16),(5,1440,0,16),(5,1492,0,16);
 
 /*Table structure for table `character_research_digsites` */
 
@@ -996,7 +972,6 @@ CREATE TABLE `character_skills` (
 
 /*Data for the table `character_skills` */
 
-insert  into `character_skills`(`guid`,`skill`,`value`,`max`) values (1,43,1,5),(1,44,1,5),(1,54,1,5),(1,95,1,5),(1,136,1,5),(1,162,1,5),(1,183,1,1),(1,229,1,5),(1,414,1,1),(1,415,1,1),(1,473,1,5),(1,777,1,1),(1,810,1,1),(1,829,1,1),(1,899,1,1),(1,905,300,300),(1,934,1,1),(2,43,1,5),(2,44,1,5),(2,45,1,5),(2,46,1,5),(2,54,1,5),(2,95,1,5),(2,109,300,300),(2,118,5,5),(2,162,1,5),(2,173,1,5),(2,183,1,1),(2,226,1,5),(2,414,1,1),(2,415,1,1),(2,473,1,5),(2,777,1,1),(2,790,1,1),(2,792,300,300),(2,810,1,1),(2,921,1,1),(2,934,1,1),(3,43,1,5),(3,95,1,5),(3,98,300,300),(3,136,1,5),(3,162,1,5),(3,173,1,5),(3,183,1,1),(3,228,5,5),(3,415,1,1),(3,777,1,1),(3,789,1,1),(3,810,1,1),(3,904,1,1),(3,934,1,1),(4,43,1,5),(4,44,1,5),(4,54,1,5),(4,95,1,5),(4,109,300,300),(4,136,1,5),(4,162,1,5),(4,183,1,1),(4,220,1,1),(4,229,1,5),(4,414,1,1),(4,415,1,1),(4,473,1,5),(4,673,300,300),(4,777,1,1),(4,810,1,1),(4,829,1,1),(4,934,1,1),(5,43,1,5),(5,44,1,5),(5,45,1,5),(5,46,1,5),(5,55,1,5),(5,95,1,5),(5,118,5,5),(5,136,1,5),(5,162,1,5),(5,172,1,5),(5,173,1,5),(5,183,1,1),(5,226,1,5),(5,229,1,5),(5,414,1,1),(5,415,1,1),(5,473,1,5),(5,777,1,1),(5,795,1,1),(5,810,1,1),(5,899,1,1),(5,905,300,300),(5,934,1,1);
 
 /*Table structure for table `character_social` */
 
@@ -1027,7 +1002,6 @@ CREATE TABLE `character_spell` (
 
 /*Data for the table `character_spell` */
 
-insert  into `character_spell`(`guid`,`spell`,`active`,`disabled`) values (2,122026,1,0),(2,125439,1,0);
 
 /*Table structure for table `character_spell_charges` */
 
@@ -1220,7 +1194,6 @@ CREATE TABLE `characters` (
 
 /*Data for the table `characters` */
 
-insert into `characters`(`guid`,`account`,`name`,`slot`,`race`,`class`,`gender`,`level`,`xp`,`money`,`playerBytes`,`playerBytes2`,`playerFlags`,`position_x`,`position_y`,`position_z`,`map`,`instance_id`,`instance_mode_mask`,`orientation`,`taximask`,`online`,`cinematic`,`totaltime`,`leveltime`,`logout_time`,`is_logout_resting`,`rest_bonus`,`resettalents_cost`,`resettalents_time`,`talentTree`,`trans_x`,`trans_y`,`trans_z`,`trans_o`,`transguid`,`extra_flags`,`stable_slots`,`at_login`,`zone`,`death_expire_time`,`taxi_path`,`totalKills`,`todayKills`,`yesterdayKills`,`chosenTitle`,`watchedFaction`,`drunk`,`health`,`power1`,`power2`,`power3`,`power4`,`power5`,`latency`,`speccount`,`activespec`,`exploredZones`,`equipmentCache`,`knownTitles`,`actionBars`,`grantableLevels`,`deleteInfos_Account`,`deleteInfos_Name`,`deleteDate`,`lootspec`,`project_transfer`,`project_original_cloned`,`project_original_migrated`,`project_original_realm_id`,`project_original_guid`,`project_clone_created`,`project_clone_realm_id`,`project_clone_guid`,`project_migrant_created`,`project_migrant_realm_id`,`project_migrant_guid`,`last_login`,`taxi_path_point`) values (1,1,'Testeo',0,24,10,1,1,10,2,84546051,33554435,0,1448.53,3471.42,176.992,860,0,49,3.42536,'34 0 0 2 0 0 1 0 0 0 0 32 8 0 0 128 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 128 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 16 0 0 0 140 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,1,128,128,1636074755,0,1.28374,0,0,'0 0 ',0,0,0,0,0,0,0,0,5736,0,'',0,0,0,0,4294967295,0,133,50,100,0,0,0,193,1,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1024 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 72019 0 77509 0 72020 0 0 0 77526 0 0 0 0 0 0 0 0 0 0 0 0 0 73209 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 ',0,0,NULL,NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1636074632,0),(2,1,'Teste',0,9,4,0,90,0,227301,117440512,33554440,16777760,1734.59,-4473.41,35.1389,1,0,49,1.55518,'0 4 96 0 0 0 0 0 0 0 2 0 4 0 0 128 0 0 0 0 0 0 0 0 0 0 16 0 0 0 0 0 0 0 0 0 0 0 32 0 0 0 0 0 0 0 0 128 0 0 2 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 128 1 0 0 0 0 0 0 0 0 0 0 65 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,1,1818,1774,1636076696,1,0,0,0,'0 0 ',0,0,0,0,0,0,0,0,1637,0,'',0,0,0,0,4294967295,0,153445,0,100,0,0,0,195,1,0,'0 0 2147483648 2147483656 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 134217728 0 8 0 0 0 0 0 0 0 0 1024 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2048 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8388608 0 0 0 0 0 0 0 0 0 0 0 8208 0 0 32 0 0 0 0 0 0 0 0 0 0 0 0 262144 0 0 8391680 4194304 1536 1053952 0 48 1 0 0 0 2 0 0 0 0 0 536870912 0 320 0 0 0 0 0 0 536879104 0 16121856 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 49514 0 0 0 49515 0 49516 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 90322 0 50055 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 ',0,0,NULL,NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1636075368,0),(3,1,'Ertre',0,22,8,0,1,0,0,33882368,33554439,0,-1451.53,1403.35,35.5561,654,0,49,0.333847,'34 0 0 2 0 0 1 0 0 0 0 32 8 0 0 128 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 128 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 16 0 0 0 140 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,1,0,0,1636071648,0,0.00137778,0,0,'0 0 ',0,0,0,0,0,0,0,0,4755,0,'',0,0,0,0,4294967295,0,103,50,0,0,0,0,0,1,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 49399 0 0 0 49400 0 49401 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 35 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 ',0,0,NULL,NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1636071648,0),(4,1,'Fea',0,5,10,0,1,0,0,67438336,33554438,0,1699.85,1706.56,135.928,0,0,49,4.88839,'0 4 96 0 0 0 0 0 0 0 2 0 4 0 0 128 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 0 0 0 0 0 0 0 0 128 0 0 2 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 128 1 0 0 0 0 0 0 0 0 0 0 65 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,1,0,0,1636071976,0,0.00172222,0,0,'0 0 ',0,0,0,0,0,0,0,0,6454,0,'',0,0,0,0,4294967295,0,113,50,100,0,0,0,0,1,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 72019 0 77509 0 72020 0 0 0 77526 0 0 0 0 0 0 0 0 0 0 0 0 0 73209 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 ',0,0,NULL,NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1636071976,0),(5,2,'Caza',0,24,3,1,1,0,0,33816578,33554432,0,1470.97,3466.06,181.64,860,0,49,2.78136,'34 0 0 2 0 0 1 0 0 0 0 32 8 0 0 128 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 128 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 32 16 0 0 0 140 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,1,1,1,1636072289,0,0.00155,0,0,'0 0 ',0,0,0,0,0,4,0,0,5736,0,'',0,0,0,0,4294967295,0,123,100,0,0,0,0,0,1,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 72019 0 77509 0 72020 0 0 0 77526 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ','0 0 0 0 0 0 0 0 ',0,0,NULL,NULL,NULL,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1636072288,0);
 
 /*Table structure for table `corpse` */
 
@@ -1961,7 +1934,6 @@ CREATE TABLE `item_instance` (
 
 /*Data for the table `item_instance` */
 
-insert  into `item_instance`(`guid`,`itemEntry`,`owner_guid`,`creatorGuid`,`giftCreatorGuid`,`count`,`duration`,`charges`,`flags`,`enchantments`,`randomPropertyId`,`reforgeID`,`transmogrifyId`,`upgradeID`,`durability`,`playedTime`,`text`,`pet_species`,`pet_breed`,`pet_quality`,`pet_level`) values (2,77509,1,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,20,0,'',0,0,0,0),(4,72019,1,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,55,0,'',0,0,0,0),(6,72020,1,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(8,77272,1,0,0,4,0,'-1 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(10,6948,1,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(12,77526,1,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,20,0,'',0,0,0,0),(14,49514,2,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,55,0,'',0,0,0,0),(16,49515,2,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(18,49516,2,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,25,0,'',0,0,0,0),(20,36,2,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,35,0,'',0,0,0,0),(22,6948,2,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(24,50055,2,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,25,0,'',0,0,0,0),(26,49399,3,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,55,0,'',0,0,0,0),(28,49400,3,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(30,49401,3,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,25,0,'',0,0,0,0),(32,35,3,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(34,6948,3,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(36,72019,4,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,55,0,'',0,0,0,0),(38,72020,4,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(40,77526,4,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,20,0,'',0,0,0,0),(42,73209,4,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(44,77509,4,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,20,0,'',0,0,0,0),(46,6948,4,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(48,77509,5,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,20,0,'',0,0,0,0),(50,72019,5,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,55,0,'',0,0,0,0),(52,72020,5,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,0,'',0,0,0,0),(54,77272,5,0,0,4,0,'-1 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(56,77526,5,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,20,0,'',0,0,0,0),(58,6948,5,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(59,73209,1,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,40,61,'',0,0,0,0),(61,41426,2,0,0,1,0,'0 0 0 0 0 ',0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,0,'',0,0,0,0),(62,90322,2,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,55,665,'',0,0,0,0),(63,89605,2,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,868,'',0,0,0,0),(65,102277,2,0,0,1,0,'0 0 0 0 0 ',1,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,0,1100,'',0,0,0,0);
 
 /*Table structure for table `item_loot_items` */
 
@@ -2077,7 +2049,6 @@ CREATE TABLE `mail` (
 
 /*Data for the table `mail` */
 
-insert into `mail`(`id`,`messageType`,`stationery`,`mailTemplateId`,`sender`,`receiver`,`subject`,`body`,`has_items`,`expire_time`,`deliver_time`,`money`,`cod`,`checked`) values (1,3,41,0,16128,2,'Level 80','Congratulations on your conviction to reach the 80th season of adventure. You are undoubtedly dedicated to the cause of ridding Azeroth of the evils which have plagued us.$b$bAnd while the journey thus far has been no minor feat, the true battle lies ahead.$b$bFight on!$b$bRhonin',1,1636161205,1636074805,0,0,0);
 
 /*Table structure for table `mail_items` */
 
@@ -2094,7 +2065,6 @@ CREATE TABLE `mail_items` (
 
 /*Data for the table `mail_items` */
 
-insert into `mail_items`(`mail_id`,`item_guid`,`receiver`) values (1,61,2);
 
 /*Table structure for table `pet_aura` */
 
@@ -2145,7 +2115,6 @@ CREATE TABLE `pet_spell` (
 
 /*Data for the table `pet_spell` */
 
-insert  into `pet_spell`(`guid`,`spell`,`active`) values (3,2649,129),(3,17253,129);
 
 /*Table structure for table `pet_spell_cooldown` */
 

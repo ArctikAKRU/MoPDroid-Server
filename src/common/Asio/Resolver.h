@@ -38,8 +38,7 @@ namespace Trinity
             Optional<boost::asio::ip::tcp::endpoint> Resolve(boost::asio::ip::tcp const& protocol, std::string const& host, std::string const& service)
             {
                 boost::system::error_code ec;
-                boost::asio::ip::resolver_base::flags flagsResolver = boost::asio::ip::resolver_base::all_matching;
-                boost::asio::ip::tcp::resolver::results_type results = _impl.resolve(protocol, host, service, flagsResolver, ec);
+                boost::asio::ip::tcp::resolver::results_type results = _impl.resolve(protocol, host, service, ec);
                 if (results.begin() == results.end() || ec)
                     return {};
 

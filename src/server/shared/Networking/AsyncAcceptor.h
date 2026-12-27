@@ -21,9 +21,11 @@
 #include "IoContext.h"
 #include "IpAddress.h"
 #include "Log.h"
+#include "SupervisedListener.h"
 #include <boost/asio/ip/tcp.hpp>
 #include <atomic>
 #include <functional>
+#include <unistd.h>
 
 using boost::asio::ip::tcp;
 
@@ -34,9 +36,11 @@ class AsyncAcceptor
 public:
     typedef void(*AcceptCallback)(tcp::socket&& newSocket, uint32 threadIndex);
 
-    AsyncAcceptor(Trinity::Asio::IoContext& ioContext, std::string const& bindIp, uint16 port) :
+    AsyncAcceptor(Trinity::Asio::IoContext& ioContext, std::string const& bindIp, uint16 port,
+                  std::string supervisedRole = "") :
         _acceptor(ioContext), _endpoint(Trinity::Net::make_address(bindIp), port),
-        _socket(ioContext), _closed(false), _socketFactory(std::bind(&AsyncAcceptor::DefeaultSocketFactory, this))
+        _socket(ioContext), _closed(false), _socketFactory(std::bind(&AsyncAcceptor::DefeaultSocketFactory, this)),
+        _supervisedRole(std::move(supervisedRole))
     {
     }
 
@@ -72,6 +76,34 @@ public:
 
     bool Bind()
     {
+        if (SupervisedListener::IsRequiredOrConfigured())
+        {
+            int adoptedFd = -1;
+            std::string supervisedError;
+            if (!SupervisedListener::Instance().Adopt(_supervisedRole,
+                    _endpoint.address().to_string(), _endpoint.port(), adoptedFd,
+                    supervisedError))
+            {
+                TC_LOG_ERROR("network", "Failed to adopt supervised listener: %s",
+                             supervisedError.c_str());
+                return false;
+            }
+            boost::system::error_code adoptError;
+            _acceptor.assign(tcp::v4(), adoptedFd, adoptError);
+            if (adoptError)
+            {
+                ::close(adoptedFd);
+                SupervisedListener::Instance().Shutdown();
+                TC_LOG_ERROR("network", "Failed to assign supervised listener: %s",
+                             adoptError.message().c_str());
+                return false;
+            }
+            return true;
+        }
+#if defined(__ANDROID__)
+        TC_LOG_ERROR("network", "Supervised listener required on Android");
+        return false;
+#else
         boost::system::error_code errorCode;
         _acceptor.open(_endpoint.protocol(), errorCode);
         if (errorCode)
@@ -104,6 +136,7 @@ public:
         }
 
         return true;
+#endif
     }
 
     void Close()
@@ -111,6 +144,7 @@ public:
         if (_closed.exchange(true))
             return;
 
+        SupervisedListener::Instance().Shutdown();
         boost::system::error_code err;
         _acceptor.close(err);
     }
@@ -125,6 +159,7 @@ private:
     tcp::socket _socket;
     std::atomic<bool> _closed;
     std::function<std::pair<tcp::socket*, uint32>()> _socketFactory;
+    std::string _supervisedRole;
 };
 
 template<class T>

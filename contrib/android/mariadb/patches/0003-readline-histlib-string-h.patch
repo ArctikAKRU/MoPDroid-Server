@@ -1,0 +1,5 @@
+--- a/extra/readline/histlib.h
++++ b/extra/readline/histlib.h
+@@ -54 +54 @@
+-#  ifndef strchr
++#  if !defined(strchr) && !defined(HAVE_STRING_H)

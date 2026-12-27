@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <limits>
 #include <cmath>
+#include <cstring>
 
 #define MAX_STACK_SIZE 64
 

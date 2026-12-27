@@ -21,6 +21,7 @@ endif()
 set(Boost_NO_WARN_NEW_VERSIONS ON)
 
 include (CheckCXXSourceCompiles)
+include (CheckIncludeFile)
 
 if (WIN32)
   # On windows the requirements are higher according to the wiki.
@@ -29,11 +30,20 @@ else()
   set(BOOST_REQUIRED_VERSION 1.71)
 endif()
 
-find_package(Boost ${BOOST_REQUIRED_VERSION} REQUIRED filesystem program_options iostreams regex locale)
+find_package(Boost ${BOOST_REQUIRED_VERSION} COMPONENTS filesystem program_options iostreams regex)
 
 if(NOT Boost_FOUND)
+  set(_boost_notfound_detail "")
+  if(Boost_VERSION)
+    string(APPEND _boost_notfound_detail " Detected Boost version: ${Boost_VERSION}.")
+  endif()
+  if(Boost_NOT_FOUND_MESSAGE)
+    string(APPEND _boost_notfound_detail " ${Boost_NOT_FOUND_MESSAGE}")
+  endif()
   if(NOT DEFINED ENV{BOOST_ROOT} AND NOT DEFINED Boost_DIR AND NOT DEFINED BOOST_ROOT AND NOT DEFINED BOOSTROOT)
-    message(FATAL_ERROR "No BOOST_ROOT environment variable could be found! Please make sure it is set and the points to your Boost installation.")
+    message(FATAL_ERROR "Boost ${BOOST_REQUIRED_VERSION} or newer (filesystem, program_options, iostreams, regex) was not found, and no Boost hint variable was set.${_boost_notfound_detail} Set BOOST_ROOT or Boost_DIR to a valid Boost installation.")
+  else()
+    message(FATAL_ERROR "Boost ${BOOST_REQUIRED_VERSION} or newer (filesystem, program_options, iostreams, regex) was not found via the configured Boost hints.${_boost_notfound_detail} Please verify BOOST_ROOT or Boost_DIR points at a complete, new-enough Boost installation.")
   endif()
 endif()
 

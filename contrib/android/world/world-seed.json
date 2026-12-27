@@ -1,0 +1,23 @@
+{
+  "schema": "loa-world-seed-source/v1",
+  "id": "ci-playerbot-20261214",
+  "source": {
+    "project": "LoA-Pandaria-Playerbots",
+    "release": "https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots/releases/tag/ci-playerbot",
+    "revision": "9d6f181326f67d5b55e55ad4428aa7ab2c68fe40",
+    "package": "playerbot-ci-database.zip",
+    "package_sha256": "bb1ba2304f96a121a131481a0541383a9d0d611b9df9a8e5197cb5bdb2206ada"
+  },
+  "world_sql": {
+    "sha256": "23459e133b8bcd6119b608ab9014137ea10afcef3284cefcf05da9ba4f16fa8d",
+    "bytes": 497784141,
+    "tables": 238,
+    "updates": 1014
+  },
+  "database_bytes": 1100000000,
+  "license": "GPL-2.0",
+  "redistribution": {
+    "status": "unconfirmed",
+    "basis": ""
+  }
+}

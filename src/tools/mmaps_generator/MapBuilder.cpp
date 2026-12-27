@@ -26,10 +26,83 @@
 #include "DisableMgr.h"
 #include "SharedDefines.h"
 
+#include <boost/filesystem.hpp>
+#include <cerrno>
+#include <cstdio>
+#include <system_error>
+
 bool DisableMgr::IsDisabledFor(DisableType type, uint32 entry, Unit const* unit, uint8 flags) { return false; }
+
+static_assert(sizeof(dtNavMeshParams) == 28,
+    "Android base header validation expects 28-byte dtNavMeshParams");
+static_assert(sizeof(dtMeshHeader) == 100,
+    "Tile payload validation expects 100-byte dtMeshHeader");
+static_assert(TRINITY_ENDIAN == TRINITY_LITTLEENDIAN,
+    "MMaps outputs are little-endian");
 
 #define MMAP_MAGIC 0x4d4d4150   // 'MMAP'
 #define MMAP_VERSION 7
+
+namespace
+{
+    enum class WriteStatus { Ok, OpenFailed, WriteFailed };
+
+    WriteStatus writeFileAtomic(const std::string& fileName,
+                                const void* first, size_t firstSize,
+                                const void* second, size_t secondSize,
+                                int& error)
+    {
+        error = 0;
+        const std::string tmpName = fileName + ".tmp";
+        FILE* file = std::fopen(tmpName.c_str(), "wb");
+        if (!file)
+        {
+            error = errno ? errno : EIO;
+            return WriteStatus::OpenFailed;
+        }
+        bool ok = true;
+        if (firstSize != 0 &&
+            std::fwrite(first, 1, firstSize, file) != firstSize)
+            ok = false;
+        if (ok && secondSize != 0 &&
+            std::fwrite(second, 1, secondSize, file) != secondSize)
+            ok = false;
+        if (!ok)
+        {
+            error = errno ? errno : EIO;
+        }
+        if (std::fflush(file) != 0)
+        {
+            if (ok)
+                error = errno ? errno : EIO;
+            ok = false;
+        }
+        if (std::fclose(file) != 0)
+        {
+            if (ok)
+                error = errno ? errno : EIO;
+            ok = false;
+        }
+        if (ok && std::rename(tmpName.c_str(), fileName.c_str()) != 0)
+        {
+            error = errno ? errno : EIO;
+            ok = false;
+        }
+        if (!ok)
+        {
+            std::remove(tmpName.c_str());
+            if (error == 0)
+                error = EIO;
+            return WriteStatus::WriteFailed;
+        }
+        return WriteStatus::Ok;
+    }
+
+    std::string errorMessage(int error)
+    {
+        return std::generic_category().message(error);
+    }
+}
 
 namespace MMAP
 {
@@ -61,7 +134,8 @@ namespace MMAP
 
     MapBuilder::MapBuilder(Optional<float> maxWalkableAngle, Optional<float> maxWalkableAngleNotSteep, bool skipLiquid,
         bool skipContinents, bool skipJunkMaps, bool skipBattlegrounds, bool skipArenas, bool skipDungeons, bool skipTransports,
-        bool debugOutput, bool bigBaseUnit, int mapid, const char* offMeshFilePath, unsigned int threads) :
+        bool debugOutput, bool bigBaseUnit, int mapid, const char* offMeshFilePath, unsigned int threads, FILE* skipReport,
+        const std::string& outputDir) :
         m_terrainBuilder     (nullptr),
         m_debugOutput        (debugOutput),
         m_offMeshFilePath    (offMeshFilePath),
@@ -76,10 +150,19 @@ namespace MMAP
         m_maxWalkableAngle   (maxWalkableAngle),
         m_maxWalkableAngleNotSteep (maxWalkableAngleNotSteep),
         m_bigBaseUnit        (bigBaseUnit),
+        m_outputDir          (outputDir),
         m_mapid              (mapid),
         m_totalTiles         (0u),
-        m_totalTilesProcessed(0u),        
+        m_totalTilesProcessed(0u),
+        m_failures           (0u),
         m_rcContext          (nullptr),
+        m_skipReport         (skipReport),
+        m_progressMapId      (0u),
+        m_progressMapTotal   (0u),
+        m_progressDone       (0u),
+        m_progressGenerated  (0u),
+        m_progressSkipped    (0u),
+        m_progressReused     (0u),
         _cancelationToken    (false)
     {
         m_terrainBuilder = new TerrainBuilder(skipLiquid);
@@ -107,6 +190,67 @@ namespace MMAP
 
         delete m_terrainBuilder;
         delete m_rcContext;
+        if (m_skipReport)
+        {
+            fclose(m_skipReport);
+            m_skipReport = nullptr;
+        }
+    }
+
+    /**************************************************************************/
+    void MapBuilder::recordSkip(uint32 mapID, uint32 tileX, uint32 tileY, const char* reason)
+    {
+        if (!m_skipReport)
+            return;
+        std::lock_guard<std::mutex> lock(m_skipReportLock);
+        if (fprintf(m_skipReport, "%04u_%02u_%02u %s\n",
+                mapID, tileY, tileX, reason) < 0 ||
+            fflush(m_skipReport) != 0)
+        {
+            const int err = errno ? errno : EIO;
+            ++m_failures;
+            fprintf(stderr, "[Map %04u] Cannot write skip report: %s\n",
+                mapID, errorMessage(err).c_str());
+        }
+    }
+
+    /**************************************************************************/
+    void MapBuilder::emitProgressLocked()
+    {
+        fprintf(stdout,
+            "COMPANION_MMAP_PROGRESS v1 map=%u done=%u total=%u "
+            "generated=%u skipped=%u reused=%u\n",
+            m_progressMapId, m_progressDone, m_progressMapTotal,
+            m_progressGenerated, m_progressSkipped, m_progressReused);
+        fflush(stdout);
+    }
+
+    void MapBuilder::resetProgress(uint32 mapID, uint32 totalTiles)
+    {
+        std::lock_guard<std::mutex> lock(m_progressLock);
+        m_progressMapId = mapID;
+        m_progressMapTotal = totalTiles;
+        m_progressDone = 0u;
+        m_progressGenerated = 0u;
+        m_progressSkipped = 0u;
+        m_progressReused = 0u;
+        emitProgressLocked();
+    }
+
+    void MapBuilder::recordTileOutcome(uint32 mapID, bool reused,
+                                       bool generated)
+    {
+        std::lock_guard<std::mutex> lock(m_progressLock);
+        if (mapID != m_progressMapId)
+            return;
+        ++m_progressDone;
+        if (reused)
+            ++m_progressReused;
+        else if (generated)
+            ++m_progressGenerated;
+        else
+            ++m_progressSkipped;
+        emitProgressLocked();
     }
 
     /**************************************************************************/
@@ -114,7 +258,6 @@ namespace MMAP
     {
         std::vector<std::string> files;
         uint32 mapID, tileX, tileY, tileID, count = 0;
-        char filter[13];
 
         printf("Discovering maps... ");
         getDirContents(files, "maps");
@@ -157,9 +300,10 @@ namespace MMAP
             std::set<uint32>* tiles = (*itr).m_tiles;
             mapID = (*itr).m_mapId;
 
-            sprintf(filter, "%04u*.vmtile", mapID);
+            char mapFilter[16];
+            snprintf(mapFilter, sizeof(mapFilter), "%04u", mapID);
             files.clear();
-            getDirContents(files, "vmaps", filter);
+            getDirContents(files, "vmaps", std::string(mapFilter) + "*.vmtile");
             for (uint32 i = 0; i < files.size(); ++i)
             {
                 tileX = uint32(atoi(files[i].substr(8,2).c_str()));
@@ -170,9 +314,8 @@ namespace MMAP
                 count++;
             }
 
-            sprintf(filter, "%04u*", mapID);
             files.clear();
-            getDirContents(files, "maps", filter);
+            getDirContents(files, "maps", std::string(mapFilter) + "*");
             for (uint32 i = 0; i < files.size(); ++i)
             {
                 tileY = uint32(atoi(files[i].substr(5,2).c_str()));
@@ -374,12 +517,14 @@ namespace MMAP
         if (fread(&verticesCount, sizeof(uint32), 1, file) != 1)
         {
             fclose(file);
+            dtFreeNavMesh(navMesh);
             return;
         }
 
         if (fread(&indicesCount, sizeof(uint32), 1, file) != 1)
         {
             fclose(file);
+            dtFreeNavMesh(navMesh);
             return;
         }
 
@@ -391,6 +536,7 @@ namespace MMAP
             fclose(file);
             delete[] verts;
             delete[] inds;
+            dtFreeNavMesh(navMesh);
             return;
         }
 
@@ -399,6 +545,7 @@ namespace MMAP
             fclose(file);
             delete[] verts;
             delete[] inds;
+            dtFreeNavMesh(navMesh);
             return;
         }
 
@@ -422,7 +569,10 @@ namespace MMAP
         TileBuilder tileBuilder = TileBuilder(this, m_skipLiquid, m_bigBaseUnit, m_debugOutput);
         tileBuilder.buildMoveMapTile(mapId, tileX, tileY, data, bmin, bmax, navMesh);        
         //buildMoveMapTile(mapId, tileX, tileY, data, bmin, bmax, navMesh);
+        dtFreeNavMesh(navMesh);
         fclose(file);
+        _cancelationToken = true;
+        _queue.Cancel();
     }
 
     /**************************************************************************/
@@ -450,6 +600,7 @@ namespace MMAP
     void MapBuilder::buildMap(uint32 mapID)
     {
         std::set<uint32>* tiles = getTileList(mapID);
+        resetProgress(mapID, static_cast<uint32>(tiles->size()));
 
         if (!tiles->empty())
         {
@@ -491,6 +642,7 @@ namespace MMAP
         if(shouldSkipTile(mapID, tileX, tileY))
         {
             ++m_mapBuilder->m_totalTilesProcessed;
+            m_mapBuilder->recordTileOutcome(mapID, true, false);
             return;
         }
 
@@ -507,7 +659,9 @@ namespace MMAP
         // if there is no data, give up now
         if (!meshData.solidVerts.size() && !meshData.liquidVerts.size())
         {
+            m_mapBuilder->recordSkip(mapID, tileX, tileY, "no_data");
             ++m_mapBuilder->m_totalTilesProcessed;
+            m_mapBuilder->recordTileOutcome(mapID, false, false);
             return;
         }
 
@@ -522,7 +676,9 @@ namespace MMAP
 
         if (!allVerts.size())
         {
+            m_mapBuilder->recordSkip(mapID, tileX, tileY, "no_vertices");
             ++m_mapBuilder->m_totalTilesProcessed;
+            m_mapBuilder->recordTileOutcome(mapID, false, false);
             return;
         }
 
@@ -536,6 +692,8 @@ namespace MMAP
         buildMoveMapTile(mapID, tileX, tileY, meshData, bmin, bmax, navMesh);
 
         ++m_mapBuilder->m_totalTilesProcessed;
+        m_mapBuilder->recordTileOutcome(mapID, false,
+            shouldSkipTile(mapID, tileX, tileY));
     }
 
     /**************************************************************************/
@@ -588,29 +746,35 @@ namespace MMAP
         navMeshParams.maxPolys = maxPolysPerTile;
 
         navMesh = dtAllocNavMesh();
-        printf("[Map %04i] Creating navMesh...\n", mapID);
+        printf("[Map %04u] Creating navMesh...\n", mapID);
         if (!navMesh->init(&navMeshParams))
         {
-            printf("[Map %04i] Failed creating navmesh!                \n", mapID);
+            dtFreeNavMesh(navMesh);
+            navMesh = nullptr;
+            ++m_failures;
+            fprintf(stderr, "[Map %04u] Failed creating navmesh!\n", mapID);
             return;
         }
 
-        char fileName[25];
-        sprintf(fileName, "mmaps/%04u.mmap", mapID);
+        char baseName[32];
+        snprintf(baseName, sizeof(baseName), "%04u.mmap", mapID);
+        std::string fileName = m_outputDir + "/" + baseName;
 
-        FILE* file = fopen(fileName, "wb");
-        if (!file)
+        int writeError = 0;
+        WriteStatus status = writeFileAtomic(fileName,
+            &navMeshParams, sizeof(dtNavMeshParams), nullptr, 0,
+            writeError);
+        if (status != WriteStatus::Ok)
         {
             dtFreeNavMesh(navMesh);
-            char message[1024];
-            sprintf(message, "[Map %04i] Failed to open %s for writing!\n", mapID, fileName);
-            perror(message);
+            navMesh = nullptr;
+            ++m_failures;
+            fprintf(stderr, "[Map %04u] %s %s: %s\n", mapID,
+                status == WriteStatus::OpenFailed ? "Cannot open" :
+                                                    "Cannot write",
+                fileName.c_str(), errorMessage(writeError).c_str());
             return;
         }
-
-        // now that we know navMesh params are valid, we can write them to file
-        fwrite(&navMeshParams, sizeof(dtNavMeshParams), 1, file);
-        fclose(file);
     }
 
     /**************************************************************************/
@@ -619,8 +783,9 @@ namespace MMAP
         dtNavMesh* navMesh)
     {
         // console output
-        char tileString[21];
-        sprintf(tileString, "[Map %04i] [%02i,%02i]: ", mapID, tileX, tileY);
+        char tileString[32];
+        snprintf(tileString, sizeof(tileString),
+            "[Map %04u] [%02u,%02u]: ", mapID, tileX, tileY);
         printf("%s Building movemap tiles...\n", tileString);
 
         IntermediateValues iv;
@@ -656,6 +821,7 @@ namespace MMAP
         rcPolyMesh** pmmerge = new rcPolyMesh*[TILES_PER_MAP * TILES_PER_MAP];
         rcPolyMeshDetail** dmmerge = new rcPolyMeshDetail*[TILES_PER_MAP * TILES_PER_MAP];
         int nmerge = 0;
+        bool subtileError = false;
         // build all tiles
         for (int y = 0; y < TILES_PER_MAP; ++y)
         {
@@ -679,6 +845,7 @@ namespace MMAP
                 if (!tile.solid || !rcCreateHeightfield(m_rcContext, *tile.solid, tileCfg.width, tileCfg.height, tileCfg.bmin, tileCfg.bmax, tileCfg.cs, tileCfg.ch))
                 {
                     printf("%s Failed building heightfield!            \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
@@ -711,6 +878,7 @@ namespace MMAP
                 if (!tile.chf || !rcBuildCompactHeightfield(m_rcContext, tileCfg.walkableHeight, tileCfg.walkableClimb, *tile.solid, *tile.chf))
                 {
                     printf("%s Failed compacting heightfield!            \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
@@ -718,24 +886,28 @@ namespace MMAP
                 if (!rcErodeWalkableArea(m_rcContext, config.walkableRadius, *tile.chf))
                 {
                     printf("%s Failed eroding area!                    \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
                 if (!rcMedianFilterWalkableArea(m_rcContext, *tile.chf))
                 {
                     printf("%s Failed filtering area!                  \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
                 if (!rcBuildDistanceField(m_rcContext, *tile.chf))
                 {
                     printf("%s Failed building distance field!         \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
                 if (!rcBuildRegions(m_rcContext, *tile.chf, tileCfg.borderSize, tileCfg.minRegionArea, tileCfg.mergeRegionArea))
                 {
                     printf("%s Failed building regions!                \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
@@ -743,6 +915,7 @@ namespace MMAP
                 if (!tile.cset || !rcBuildContours(m_rcContext, *tile.chf, tileCfg.maxSimplificationError, tileCfg.maxEdgeLen, *tile.cset))
                 {
                     printf("%s Failed building contours!               \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
@@ -751,6 +924,7 @@ namespace MMAP
                 if (!tile.pmesh || !rcBuildPolyMesh(m_rcContext, *tile.cset, tileCfg.maxVertsPerPoly, *tile.pmesh))
                 {
                     printf("%s Failed building polymesh!               \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
@@ -758,6 +932,7 @@ namespace MMAP
                 if (!tile.dmesh || !rcBuildPolyMeshDetail(m_rcContext, *tile.pmesh, *tile.chf, tileCfg.detailSampleDist, tileCfg.detailSampleMaxError, *tile.dmesh))
                 {
                     printf("%s Failed building polymesh detail!        \n", tileString);
+                    subtileError = true;
                     continue;
                 }
 
@@ -781,6 +956,7 @@ namespace MMAP
         if (!iv.polyMesh)
         {
             printf("%s alloc iv.polyMesh FIALED!\n", tileString);
+            m_mapBuilder->recordSkip(mapID, tileX, tileY, "error_alloc");
             delete[] pmmerge;
             delete[] dmmerge;
             delete[] tiles;
@@ -792,6 +968,7 @@ namespace MMAP
         if (!iv.polyMeshDetail)
         {
             printf("%s alloc m_dmesh FIALED!\n", tileString);
+            m_mapBuilder->recordSkip(mapID, tileX, tileY, "error_alloc");
             delete[] pmmerge;
             delete[] dmmerge;
             delete[] tiles;
@@ -864,11 +1041,13 @@ namespace MMAP
             if (params.nvp > DT_VERTS_PER_POLYGON)
             {
                 printf("%s Invalid verts-per-polygon value!        \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, "error_params");
                 continue;
             }
             if (params.vertCount >= 0xffff)
             {
                 printf("%s Too many vertices!                      \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, "error_too_many_vertices");
                 continue;
             }
             if (!params.vertCount || !params.verts)
@@ -878,6 +1057,7 @@ namespace MMAP
 
                 // message is an annoyance
                 //printf("%sNo vertices to build tile!              \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, "no_vertices");
                 continue;
             }
             if (!params.polyCount || !params.polys) 
@@ -885,11 +1065,13 @@ namespace MMAP
                 // we have flat tiles with no actual geometry - don't build those, its useless
                 // drop tiles with only exact count - some tiles may have geometry while having less tiles
                 printf("%s No polygons to build on tile!              \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, subtileError ? "error_subtile" : "no_polygons");
                 continue;
             }
             if (!params.detailMeshes || !params.detailVerts || !params.detailTris)
             {
                 printf("%s No detail mesh to build tile!           \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, "no_detail_mesh");
                 continue;
             }
 
@@ -897,6 +1079,7 @@ namespace MMAP
             if (!dtCreateNavMeshData(&params, &navData, &navDataSize))
             {
                 printf("%s Failed building navmesh tile!           \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, "error_navmesh");
                 continue;
             }
 
@@ -908,33 +1091,39 @@ namespace MMAP
             if (!tileRef || dtResult != DT_SUCCESS)
             {
                 printf("%s Failed adding tile to navmesh!           \n", tileString);
+                m_mapBuilder->recordSkip(mapID, tileX, tileY, "error_add_tile");
                 continue;
             }
 
             // file output
-            char fileName[255];
-            sprintf(fileName, "mmaps/%04u_%02i_%02i.mmtile", mapID, tileY, tileX);
-            FILE* file = fopen(fileName, "wb");
-            if (!file)
-            {
-                char message[1024];
-                sprintf(message, "[Map %04i] Failed to open %s for writing!\n", mapID, fileName);
-                perror(message);
-                navMesh->removeTile(tileRef, nullptr, nullptr);
-                continue;
-            }
+            char tileName[64];
+            snprintf(tileName, sizeof(tileName), "%04u_%02u_%02u.mmtile",
+                mapID, tileY, tileX);
+            std::string fileName = m_mapBuilder->m_outputDir + "/" + tileName;
 
             printf("%s Writing to file...\n", tileString);
 
-            // write header
             MmapTileHeader header;
             header.usesLiquids = m_terrainBuilder->usesLiquids();
             header.size = uint32(navDataSize);
-            fwrite(&header, sizeof(MmapTileHeader), 1, file);
-
-            // write data
-            fwrite(navData, sizeof(unsigned char), navDataSize, file);
-            fclose(file);
+            int writeError = 0;
+            WriteStatus status = writeFileAtomic(fileName,
+                &header, sizeof(MmapTileHeader),
+                navData, size_t(navDataSize), writeError);
+            if (status != WriteStatus::Ok)
+            {
+                fprintf(stderr, "[Map %04u] %s %s: %s\n", mapID,
+                    status == WriteStatus::OpenFailed ? "Cannot open" :
+                                                        "Cannot write",
+                    fileName.c_str(), errorMessage(writeError).c_str());
+                std::remove(fileName.c_str());
+                m_mapBuilder->recordSkip(mapID, tileX, tileY,
+                    status == WriteStatus::OpenFailed ? "error_open_tile" :
+                                                        "error_write_tile");
+                m_mapBuilder->recordFailure();
+                navMesh->removeTile(tileRef, nullptr, nullptr);
+                continue;
+            }
 
             // now that tile is written to disk, we can unload it
             navMesh->removeTile(tileRef, nullptr, nullptr);
@@ -1124,25 +1313,42 @@ namespace MMAP
     /**************************************************************************/
     bool TileBuilder::shouldSkipTile(uint32 mapID, uint32 tileX, uint32 tileY) const
     {
-        char fileName[255];
-        sprintf(fileName, "mmaps/%04u_%02i_%02i.mmtile", mapID, tileY, tileX);
-        FILE* file = fopen(fileName, "rb");
+        char tileName[64];
+        snprintf(tileName, sizeof(tileName), "%04u_%02u_%02u.mmtile",
+            mapID, tileY, tileX);
+        std::string fileName = m_mapBuilder->m_outputDir + "/" + tileName;
+        FILE* file = fopen(fileName.c_str(), "rb");
         if (!file)
             return false;
 
         MmapTileHeader header;
-        int count = fread(&header, sizeof(MmapTileHeader), 1, file);
-        fclose(file);
-        if (count != 1)
+        if (fread(&header, sizeof(MmapTileHeader), 1, file) != 1 ||
+            header.mmapMagic != MMAP_MAGIC ||
+            header.dtVersion != uint32(DT_NAVMESH_VERSION) ||
+            header.mmapVersion != MMAP_VERSION ||
+            header.size < sizeof(dtMeshHeader))
+        {
+            int ignoredClose = fclose(file);
+            (void)ignoredClose;
+            return false;
+        }
+
+        dtMeshHeader meshHeader;
+        bool meshHeaderRead = fread(&meshHeader, sizeof(meshHeader), 1, file) == 1;
+        int closeResult = fclose(file);
+        if (!meshHeaderRead || closeResult != 0 ||
+            meshHeader.magic != DT_NAVMESH_MAGIC ||
+            meshHeader.version != DT_NAVMESH_VERSION)
             return false;
 
-        if (header.mmapMagic != MMAP_MAGIC || header.dtVersion != uint32(DT_NAVMESH_VERSION))
+        boost::system::error_code sizeError;
+        boost::uintmax_t fileSize =
+            boost::filesystem::file_size(fileName, sizeError);
+        if (sizeError)
             return false;
 
-        if (header.mmapVersion != MMAP_VERSION)
-            return false;
-
-        return true;
+        return fileSize == boost::uintmax_t(sizeof(MmapTileHeader)) +
+                           boost::uintmax_t(header.size);
     }
 
     rcConfig MapBuilder::GetMapSpecificConfig(uint32 mapID, float bmin[3], float bmax[3], const TileConfig &tileConfig) const

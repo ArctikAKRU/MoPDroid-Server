@@ -133,7 +133,7 @@ bool Model::ConvertToVMAPModel(const char * outfilename)
         fwrite(vertices, sizeof(float) * 3, nVertices, output);
     }
 
-    fclose(output);
+    CloseWritten(output, outfilename);
 
     return true;
 }
@@ -216,6 +216,7 @@ void Doodad::ExtractSet(WMODoodadData const& doodadData, ADT::MODF const& wmo, u
             {
                 ModelInstName[nlen - 2] = '2';
                 ModelInstName[nlen - 1] = '\0';
+                --nlen;                                     // goes to the list with the name, without the closing zero
             }
         }
 

@@ -1288,8 +1288,8 @@ class ObjectMgr
         void LoadPageTexts();
         PageText const* GetPageText(uint32 pageEntry);
 
-        void LoadPlayerInfo();
-        void LoadPetLevelInfo();
+        [[nodiscard]] bool LoadPlayerInfo();
+        [[nodiscard]] bool LoadPetLevelInfo();
         void LoadExplorationBaseXP();
         void LoadPetNames();
         void LoadPetNumber();

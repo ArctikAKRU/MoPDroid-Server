@@ -22,6 +22,7 @@
 #include "Define.h"
 #include <mutex>
 #include <unordered_map>
+#include <vector>
 
 //===========================================================
 

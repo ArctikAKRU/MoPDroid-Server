@@ -218,6 +218,10 @@ static TFileEntry * FindPatchEntry(TMPQArchive * ha, TFileEntry * pFileEntry)
     char szFileName[MAX_PATH];
     LCID lcLocale = pFileEntry->lcLocale;
 
+    // Patches are found by name. A file without a known one has none
+    if(pFileEntry->szFileName == NULL)
+        return NULL;
+
     // Go while there are patches
     while(ha->haPatch != NULL)
     {
@@ -292,6 +296,11 @@ static int DoMPQSearch(TMPQSearch * hs, SFILE_FIND_DATA * lpFindFileData)
                         {
                             szFileName = (pFileEntry->szFileName != NULL) ? pFileEntry->szFileName : szPseudoName;
                             SFileCloseFile(hFile);
+                        }
+                        else
+                        {
+                            // It cannot be opened, but it is there
+                            szFileName = szPseudoName;
                         }
                     }
 

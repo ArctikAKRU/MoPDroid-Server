@@ -15,8 +15,11 @@ elseif( MSVC )
   add_definitions(/W0)
 endif()
 
-if(SERVERS AND NOT NOJEM)
-    add_subdirectory(jemalloc)  
+if(SERVERS)
+    # Always define the jemalloc target so target_link_libraries never treats
+    # NOJEM or non-Linux builds as an external -ljemalloc requirement.
+    # dep/jemalloc/CMakeLists.txt provides an INTERFACE target when disabled.
+    add_subdirectory(jemalloc)
 endif()
 
 add_subdirectory(zlib)
@@ -36,8 +39,8 @@ if(SERVERS)
 endif()
 
 if(TOOLS)
+  add_subdirectory(bzip2)
   add_subdirectory(StormLib)
-  add_subdirectory(bzip2)  
 endif()
 if (ELUNA)
   add_subdirectory(lualib)

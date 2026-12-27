@@ -93,6 +93,42 @@ namespace
     }
     inline uint32_t packGrid(int gx, int gy) { return uint32_t(gx) << 8 | uint32_t(gy); }
 
+    bool validateTileData(unsigned char const* data, uint32_t size)
+    {
+        if (!data || size < dtAlign4(sizeof(dtMeshHeader)))
+            return false;
+
+        dtMeshHeader header;
+        std::memcpy(&header, data, sizeof(header));
+        if (header.magic != DT_NAVMESH_MAGIC || header.version != DT_NAVMESH_VERSION)
+            return false;
+        if (header.polyCount < 0 || header.vertCount < 0 ||
+            header.maxLinkCount <= 0 || header.detailMeshCount < 0 ||
+            header.detailVertCount < 0 || header.detailTriCount < 0 ||
+            header.bvNodeCount < 0 || header.offMeshConCount < 0 ||
+            header.offMeshBase < 0 || header.offMeshBase > header.polyCount)
+            return false;
+        if (header.offMeshConCount > 0 &&
+            int64_t(header.offMeshBase) + int64_t(header.offMeshConCount) >
+                int64_t(header.polyCount))
+            return false;
+
+        auto align4 = [](uint64_t bytes) -> uint64_t
+        {
+            return (bytes + 3u) & ~uint64_t(3u);
+        };
+        uint64_t total = align4(sizeof(dtMeshHeader));
+        total += align4(uint64_t(sizeof(float)) * 3 * uint64_t(header.vertCount));
+        total += align4(uint64_t(sizeof(dtPoly)) * uint64_t(header.polyCount));
+        total += align4(uint64_t(sizeof(dtLink)) * uint64_t(header.maxLinkCount));
+        total += align4(uint64_t(sizeof(dtPolyDetail)) * uint64_t(header.detailMeshCount));
+        total += align4(uint64_t(sizeof(float)) * 3 * uint64_t(header.detailVertCount));
+        total += align4(uint64_t(sizeof(unsigned char)) * 4 * uint64_t(header.detailTriCount));
+        total += align4(uint64_t(sizeof(dtBVNode)) * uint64_t(header.bvNodeCount));
+        total += align4(uint64_t(sizeof(dtOffMeshConnection)) * uint64_t(header.offMeshConCount));
+        return total == uint64_t(size);
+    }
+
     double nowMs()
     {
         using namespace std::chrono;
@@ -241,7 +277,8 @@ namespace
             std::fseek(f, 0, SEEK_END);
             long end = std::ftell(f);
             std::fseek(f, pos, SEEK_SET);
-            if (pos < 0 || long(header.size) > end - pos || header.size == 0)
+            if (pos < 0 || end < pos || header.size == 0 ||
+                long(header.size) != end - pos)
             {
                 std::fclose(f);
                 std::fprintf(stderr, "navpath: corrupted data size in %s\n", fileName.c_str());
@@ -259,6 +296,14 @@ namespace
                 return false;
             }
             std::fclose(f);
+
+            if (!validateTileData(data, header.size))
+            {
+                dtFree(data);
+                std::fprintf(stderr, "navpath: invalid tile data in %s\n", fileName.c_str());
+                md.missing.insert(key);
+                return false;
+            }
 
             dtTileRef ref = 0;
             if (dtStatusFailed(md.mesh->addTile(data, int(header.size), DT_TILE_FREE_DATA, 0, &ref)))
@@ -822,8 +867,10 @@ namespace
         }
         std::string op = req.str("op", req.get("from") ? "path" : "");
         Options o = readOptions(req, defaults);
-        uint32_t mapId = uint32_t(req.num("map", -1.0));
-        bool haveMap = req.get("map") && req.num("map", -1.0) >= 0.0;
+        double mapValue = req.num("map", -1.0);
+        bool haveMap = req.get("map") && mapValue >= 0.0 &&
+                       mapValue <= double(UINT32_MAX);
+        uint32_t mapId = haveMap ? uint32_t(mapValue) : 0;
 
         auto fail = [&](char const* reason)
         {

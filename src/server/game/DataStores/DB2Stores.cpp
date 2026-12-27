@@ -115,9 +115,15 @@ inline void LoadDB2(uint32& availableDb2Locales, DB2StoreProblemList& errlist, D
     };
 
     std::string const localePath = db2Path + localeNames[defaultLocale] + '/';
+    std::string const legacyEnGbPath = db2Path + "enGB/";
     std::string loadPath = localePath;
-    if (!fileExists(localePath + storage->GetFileName()) && fileExists(db2Path + storage->GetFileName()))
-        loadPath = db2Path;
+    if (!fileExists(loadPath + storage->GetFileName()))
+    {
+        if (defaultLocale == LOCALE_enUS && fileExists(legacyEnGbPath + storage->GetFileName()))
+            loadPath = legacyEnGbPath;
+        else if (fileExists(db2Path + storage->GetFileName()))
+            loadPath = db2Path;
+    }
 
     if (storage->Load(loadPath, defaultLocale))
     {
@@ -150,38 +156,40 @@ inline void LoadDB2(uint32& availableDb2Locales, DB2StoreProblemList& errlist, D
             errlist.push_back(stream.str());
         }
         else
-            errlist.push_back(storage->GetFileName() + " (not in " + localePath + " or " + db2Path + ")");
+            errlist.push_back(storage->GetFileName() + " (not in " + localePath + ", " + legacyEnGbPath + " or " + db2Path + ")");
     }
 
     stores[storage->GetHash()] = storage;
 }
 
-uint32 DB2Manager::LoadStores(std::string const& dataPath, uint32 defaultLocale)
+bool DB2Manager::LoadStores(std::string const& dataPath, uint32 defaultLocale,
+                            uint32& availableDb2Locales)
 {
     uint32 oldMSTime = getMSTime();
 
     std::string db2Path = dataPath + "dbc/";
 
     DB2StoreProblemList bad_db2_files;
-    uint32 availableDb2Locales = 0xFFFFFFFF;
+    availableDb2Locales = 0xFFFFFFFF;
+    uint32 loadedDb2Locales = 0xFFFFFFFF;
 
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityStateStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityEffectStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityTurnStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetBreedQualityStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetBreedStateStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityStateStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityEffectStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetAbilityTurnStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetBreedQualityStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetBreedStateStore, db2Path, defaultLocale);
 
     for (uint32 i = 0; i < sBattlePetBreedStateStore.GetNumRows(); i++)
         if (BattlePetBreedStateEntry const* breedStateEntry = sBattlePetBreedStateStore.LookupEntry(i))
             if (sBattlePetBreedSet.find(breedStateEntry->BreedId) == sBattlePetBreedSet.end())
                 sBattlePetBreedSet.insert(breedStateEntry->BreedId);
 
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetSpeciesStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetSpeciesStateStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetSpeciesXAbilityStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBattlePetStateStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemToBattlePetStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetSpeciesStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetSpeciesStateStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetSpeciesXAbilityStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBattlePetStateStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemToBattlePetStore, db2Path, defaultLocale);
 
     for (uint32 i = 0; i < sItemToBattlePetStore.GetNumRows(); i++)
         if (ItemToBattlePetEntry const* itemEntry = sItemToBattlePetStore.LookupEntry(i))
@@ -204,26 +212,26 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, uint32 defaultLocale)
         }
     }
 
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sBroadcastTextStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemCurrencyCostStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemSparseStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemUpgradeStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemItemToMountSpellStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sBroadcastTextStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemCurrencyCostStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemSparseStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemUpgradeStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemItemToMountSpellStore, db2Path, defaultLocale);
 
     for (uint32 i = 0; i < sItemItemToMountSpellStore.GetNumRows(); ++i)
         if (auto entry = sItemItemToMountSpellStore.LookupEntry(i))
             sMountSpellToItemMap.emplace(entry->SpellId, entry->ItemId);
 
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sItemExtendedCostStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sKeyChainStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sMapChallengeModeStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sQuestPackageItemStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sRulesetItemUpgradeStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sSceneScriptStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sSceneScriptPackageStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sSpellReagentsStore, db2Path, defaultLocale);
-    LoadDB2(availableDb2Locales, bad_db2_files, _stores, &sVignetteStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sItemExtendedCostStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sKeyChainStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sMapChallengeModeStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sQuestPackageItemStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sRulesetItemUpgradeStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sSceneScriptStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sSceneScriptPackageStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sSpellReagentsStore, db2Path, defaultLocale);
+    LoadDB2(loadedDb2Locales, bad_db2_files, _stores, &sVignetteStore, db2Path, defaultLocale);
 
     for (uint32 i = 0; i < sRulesetItemUpgradeStore.GetNumRows(); ++i)
     {
@@ -262,7 +270,7 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, uint32 defaultLocale)
     {
         TC_LOG_ERROR("misc", "\nIncorrect DataDir value in worldserver.conf or ALL required *.db2 files (%d) not found by path: %sdbc/%s/ (or %sdbc/)",
             DB2FilesCount, dataPath.c_str(), localeNames[defaultLocale], dataPath.c_str());
-        exit(1);
+        return false;
     }
     else if (!bad_db2_files.empty())
     {
@@ -271,7 +279,7 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, uint32 defaultLocale)
             str += *i + "\n";
 
         TC_LOG_ERROR("misc", "\nSome required *.db2 files (%u from %d) not found or not compatible:\n%s", (uint32)bad_db2_files.size(), DB2FilesCount, str.c_str());
-        exit(1);
+        return false;
     }
 
     // Check loaded DB2 files proper version
@@ -286,12 +294,13 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, uint32 defaultLocale)
         || !sSceneScriptStore.LookupEntry(11156))           // last scene script added in 5.4.8 (18414)
     {
         TC_LOG_ERROR("misc", "You have _outdated_ DB2 files, Please extract correct db2 files from client 5.4.8 18414.");
-        exit(1);
+        return false;
     }
 
     TC_LOG_INFO("server.loading", ">> Initialized %d DB2 data stores in %u ms", DB2FilesCount, GetMSTimeDiffToNow(oldMSTime));
 
-    return availableDb2Locales;
+    availableDb2Locales = loadedDb2Locales;
+    return true;
 }
 
 DB2StorageBase const* DB2Manager::GetStorage(uint32 type) const

@@ -1,0 +1,5 @@
+--- a/client/mysql.cc
++++ b/client/mysql.cc
+@@ -199 +199 @@
+-#ifdef HAVE_VIDATTR
++#if defined(HAVE_VIDATTR) && defined(HAVE_CURSES_H) && defined(HAVE_TERM_H)

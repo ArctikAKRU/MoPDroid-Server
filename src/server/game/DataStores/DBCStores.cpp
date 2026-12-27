@@ -381,7 +381,7 @@ inline void LoadDBC(uint32& availableDbcLocales, StoreProblemList& errors, DBCSt
     }
 }
 
-void DBCManager::LoadDBCStores(const std::string& dataPath, uint32 defaultLocale)
+bool DBCManager::LoadDBCStores(const std::string& dataPath, uint32 defaultLocale)
 {
     uint32 oldMSTime = getMSTime();
 
@@ -933,7 +933,7 @@ void DBCManager::LoadDBCStores(const std::string& dataPath, uint32 defaultLocale
     if (bad_dbc_files.size() >= DBCFileCount)
     {
         TC_LOG_ERROR("misc", "Incorrect DataDir value in worldserver.conf or ALL required *.dbc files (%d) not found by path: %sdbc", DBCFileCount, dataPath.c_str());
-        exit(1);
+        return false;
     }
     else if (!bad_dbc_files.empty())
     {
@@ -942,7 +942,7 @@ void DBCManager::LoadDBCStores(const std::string& dataPath, uint32 defaultLocale
             str += *i + "\n";
 
         TC_LOG_ERROR("misc", "Some required *.dbc files (%u from %d) not found or not compatible:\n%s", (uint32)bad_dbc_files.size(), DBCFileCount, str.c_str());
-        exit(1);
+        return false;
     }
 
     // Check loaded DBC files proper version
@@ -953,10 +953,11 @@ void DBCManager::LoadDBCStores(const std::string& dataPath, uint32 defaultLocale
         !sSpellStore.LookupEntry(163227)       )      // last spell added in 5.4.8 (18414)
     {
         TC_LOG_ERROR("misc", "You have _outdated_ DBC files. Please extract correct dbc files from client 5.4.8 18414.");
-        exit(1);
+        return false;
     }
 
     TC_LOG_INFO("server.loading", ">> Initialized %d DBC data stores in %u ms", DBCFileCount, GetMSTimeDiffToNow(oldMSTime));
+    return true;
 }
 
 std::string const& DBCManager::GetRandomCharacterName(uint8 race, uint8 gender)

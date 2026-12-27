@@ -43,15 +43,24 @@ DatabaseLoader& DatabaseLoader::AddDatabase(DatabaseWorkerPool<T>& pool, std::st
             return false;
         }
 
-        uint8 const asyncThreads = uint8(sConfigMgr->GetIntDefault(name + "Database.WorkerThreads", 1));
-        if (asyncThreads < 1 || asyncThreads > 32)
+        int const rawAsyncThreads = sConfigMgr->GetIntDefault(name + "Database.WorkerThreads", 1);
+        if (rawAsyncThreads < 1 || rawAsyncThreads > 32)
         {
-            TC_LOG_ERROR(_logger, "%s database: invalid number of worker threads specified. "
-                "Please pick a value between 1 and 32.", name.c_str());
+            TC_LOG_ERROR(_logger, "%s database: invalid number of worker threads specified (%d). "
+                "Please pick a value between 1 and 32.", name.c_str(), rawAsyncThreads);
             return false;
         }
 
-        uint8 const synchThreads = uint8(sConfigMgr->GetIntDefault(name + "Database.SynchThreads", 1));
+        int const rawSynchThreads = sConfigMgr->GetIntDefault(name + "Database.SynchThreads", 1);
+        if (rawSynchThreads < 1 || rawSynchThreads > 32)
+        {
+            TC_LOG_ERROR(_logger, "%s database: invalid number of synchronous threads specified (%d). "
+                "Please pick a value between 1 and 32.", name.c_str(), rawSynchThreads);
+            return false;
+        }
+
+        uint8 const asyncThreads = uint8(rawAsyncThreads);
+        uint8 const synchThreads = uint8(rawSynchThreads);
 
         pool.SetConnectionInfo(dbString, asyncThreads, synchThreads);
         if (uint32 error = pool.Open())
@@ -118,7 +127,7 @@ DatabaseLoader& DatabaseLoader::AddDatabase(DatabaseWorkerPool<T>& pool, std::st
     return *this;
 }
 
-bool DatabaseLoader::Load()
+bool DatabaseLoader::Load(bool prepareStatements)
 {
     if (!_updateFlags)
         TC_LOG_INFO("sql.updates", "Automatic database updates are disabled for all databases!");
@@ -132,10 +141,19 @@ bool DatabaseLoader::Load()
     if (!UpdateDatabases())
         return false;
 
-    if (!PrepareStatements())
+    if (prepareStatements && !PrepareStatements())
         return false;
 
     return true;
+}
+
+void DatabaseLoader::CloseDatabases()
+{
+    while (!_close.empty())
+    {
+        _close.top()();
+        _close.pop();
+    }
 }
 
 bool DatabaseLoader::OpenDatabases()
@@ -165,12 +183,7 @@ bool DatabaseLoader::Process(std::queue<Predicate>& queue)
         if (!queue.front()())
         {
             // Close all open databases which have a registered close operation
-            while (!_close.empty())
-            {
-                _close.top()();
-                _close.pop();
-            }
-
+            CloseDatabases();
             return false;
         }
 

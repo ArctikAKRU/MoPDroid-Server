@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "Errors.h"
 #include "Utilities/ByteConverter.h"
+#include <cstring>
 
 class TC_COMMON_API DBCFileLoader
 {
@@ -36,14 +37,16 @@ class TC_COMMON_API DBCFileLoader
                 float getFloat(size_t field) const
                 {
                     ASSERT(field < file.fieldCount);
-                    float val = *reinterpret_cast<float*>(offset+file.GetOffset(field));
+                    float val;
+                    std::memcpy(&val, offset + file.GetOffset(field), sizeof(val));
                     EndianConvert(val);
                     return val;
                 }
                 uint32 getUInt(size_t field) const
                 {
                     ASSERT(field < file.fieldCount);
-                    uint32 val = *reinterpret_cast<uint32*>(offset+file.GetOffset(field));
+                    uint32 val;
+                    std::memcpy(&val, offset + file.GetOffset(field), sizeof(val));
                     EndianConvert(val);
                     return val;
                 }
@@ -55,7 +58,10 @@ class TC_COMMON_API DBCFileLoader
                 uint64 getUInt64(size_t field) const
                 {
                     ASSERT(field < file.fieldCount);
-                    return *reinterpret_cast<uint64*>(offset + file.GetOffset(field));
+                    uint64 val;
+                    std::memcpy(&val, offset + file.GetOffset(field), sizeof(val));
+                    EndianConvert(val);
+                    return val;
                 }
                 
                 const char *getString(size_t field) const

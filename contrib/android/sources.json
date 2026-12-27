@@ -1,0 +1,54 @@
+{
+  "schema": "mopdroid-sources/v1",
+  "archives": [
+    {
+      "path": "sources/mariadb-11.8.10.tar.gz",
+      "url": "https://archive.mariadb.org/mariadb-11.8.10/source/mariadb-11.8.10.tar.gz",
+      "sha256": "77d62a86477d5b836da960f5228eb4e13458692ab775f2ad95d55fd4a4d3b117",
+      "license": "GPL-2.0",
+      "used_in": "mariadbd, mariadb, mariadb-admin, my_print_defaults"
+    },
+    {
+      "path": "sources/mariadb-connector-c-3.4.9-src.tar.gz",
+      "url": "https://archive.mariadb.org/connector-c-3.4.9/mariadb-connector-c-3.4.9-src.tar.gz",
+      "sha256": "a84bba97e59b6a322637a189964d4fd72bd8d92f2d22a9f8d6a5f0657c821e97",
+      "license": "LGPL-2.1",
+      "used_in": "authserver, worldserver"
+    },
+    {
+      "path": "sources/readline-8.3.tar.gz",
+      "url": "https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz",
+      "sha256": "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc",
+      "license": "GPL-3.0-or-later",
+      "used_in": "authserver, worldserver"
+    },
+    {
+      "path": "sources/openssl-3.5.10.tar.gz",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+      "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+      "license": "Apache-2.0",
+      "used_in": "authserver, worldserver, extraction tools, MariaDB programs"
+    },
+    {
+      "path": "sources/boost_1_89_0.tar.bz2",
+      "url": "https://archives.boost.io/release/1.89.0/source/boost_1_89_0.tar.bz2",
+      "sha256": "85a33fa22621b4f314f8e85e1a5e2a9363d22e4f4992925d4bb3bc631b5a0c7a",
+      "license": "BSL-1.0",
+      "used_in": "authserver, worldserver, extraction tools"
+    },
+    {
+      "path": "mariadb/extras/pcre2-10.49.zip",
+      "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.zip",
+      "sha256": "40fa9173e167648fb872beaaeab667c8778eb37fabeefffa99a7753edb1a9479",
+      "license": "BSD-3-Clause with PCRE2 exception",
+      "used_in": "mariadbd"
+    },
+    {
+      "path": "mariadb/extras/fmt-12.2.0.zip",
+      "url": "https://github.com/fmtlib/fmt/releases/download/12.2.0/fmt-12.2.0.zip",
+      "sha256": "a2f4a8d51178f954e4c339007f77edd76ba0cb2e36f87a48e5a5403d9be5878f",
+      "license": "MIT",
+      "used_in": "mariadbd (headers)"
+    }
+  ]
+}

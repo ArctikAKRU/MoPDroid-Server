@@ -232,7 +232,7 @@ class TC_GAME_API DBCManager
 {
 public:
     static DBCManager& Instance();
-    void LoadDBCStores(const std::string& dataPath, uint32 availableDbcLocales);
+    [[nodiscard]] bool LoadDBCStores(const std::string& dataPath, uint32 availableDbcLocales);
 
     SimpleFactionsList const* GetFactionTeamList(uint32 faction);
     static char const* GetPetName(uint32 petfamily, uint32 dbclang);

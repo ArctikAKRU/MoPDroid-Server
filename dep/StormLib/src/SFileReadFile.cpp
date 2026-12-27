@@ -282,8 +282,10 @@ static int ReadMpqSectors(TMPQFile * hf, LPBYTE pbBuffer, DWORD dwByteOffset, DW
                 nResult = SCompExplode((char *)pbOutSector, &cbOutSector, (char *)pbInSector, cbInSector);
             }
 
-            // Did the decompression fail ?
-            if(nResult == 0)
+            // Did the decompression fail ? A short result is damage as well:
+            // the rest of the sector would be whatever was in the buffer.
+            // Patches carry the MD5 of their result, they are checked later.
+            if(nResult == 0 || (hf->pPatchInfo == NULL && cbOutSector != (int)dwBytesInThisSector))
             {
                 nError = ERROR_FILE_CORRUPT;
                 break;
@@ -399,7 +401,9 @@ static int ReadMpqFileSingleUnit(TMPQFile * hf, void * pvBuffer, DWORD dwFilePos
             else if(pFileEntry->dwFlags & MPQ_FILE_IMPLODE)
                 nResult = SCompExplode((char *)hf->pbFileSector, &cbOutBuffer, (char *)pbRawData, cbInBuffer);
 
-            nError = (nResult != 0) ? ERROR_SUCCESS : ERROR_FILE_CORRUPT;
+            // A short result is damage as well, see ReadMpqSectors
+            if(nResult == 0 || (hf->pPatchInfo == NULL && cbOutBuffer != (int)hf->dwDataSize))
+                nError = ERROR_FILE_CORRUPT;
         }
         else
         {
@@ -411,7 +415,10 @@ static int ReadMpqFileSingleUnit(TMPQFile * hf, void * pvBuffer, DWORD dwFilePos
         if(pbCompressed != NULL)
             STORM_FREE(pbCompressed);
 
-        // The file sector is now properly loaded
+        // The file sector is now properly loaded, unless it is damaged:
+        // then the next read must fail as well
+        if(nError != ERROR_SUCCESS)
+            return nError;
         hf->dwSectorOffs = 0;
     }
 

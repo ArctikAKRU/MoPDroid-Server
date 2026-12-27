@@ -20,6 +20,7 @@
 #define _CRT_SECURE_NO_DEPRECATE
 
 #include "wdt.h"
+#include <cstring>
 
 u_map_fcc MWMOMagic = { {'O', 'M', 'W', 'M'} };
 u_map_fcc MPHDMagic = { {'D', 'H', 'P', 'M'} };
@@ -72,14 +73,36 @@ bool WDT_file::prepareLoadedData()
     if (!FileLoader::prepareLoadedData())
         return false;
 
-    mphd = reinterpret_cast<wdt_MPHD*>((uint8*)version+version->size+8);
+    uint8* base = GetData();
+    uint32 size = GetDataSize();
+    if (version->size > size - 8)
+        return false;
+    uint32 offset = version->size + 8;
+    if (size - offset < sizeof(wdt_MPHD))
+        return false;
+    std::memcpy(&mphd_storage, base + offset, sizeof(wdt_MPHD));
+    mphd = &mphd_storage;
     if (!mphd->prepareLoadedData())
         return false;
-    main = (wdt_MAIN *)((uint8*)mphd + mphd->size+8);
+    if (mphd->size < sizeof(wdt_MPHD) - 8 || mphd->size > size - offset - 8)
+        return false;
+    offset += mphd->size + 8;
+    if (offset > size || size - offset < sizeof(wdt_MAIN))
+        return false;
+    std::memcpy(&main_storage, base + offset, sizeof(wdt_MAIN));
+    main = &main_storage;
     if (!main->prepareLoadedData())
         return false;
-    wmo = (wdt_MWMO *)((uint8*)main+ main->size+8);
-    if (!wmo->prepareLoadedData())
-        wmo = NULL; // optional as of cataclysm
+    if (main->size < sizeof(wdt_MAIN) - 8 || main->size > size - offset - 8)
+        return false;
+    offset += main->size + 8;
+    wmo = NULL;
+    if (offset <= size && size - offset >= sizeof(wdt_MWMO))
+    {
+        std::memcpy(&wmo_storage, base + offset, sizeof(wdt_MWMO));
+        if (wmo_storage.prepareLoadedData() &&
+            wmo_storage.size <= size - offset - 8)
+            wmo = &wmo_storage;
+    }
     return true;
 }

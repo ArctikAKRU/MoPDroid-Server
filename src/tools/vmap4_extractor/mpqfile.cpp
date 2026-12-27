@@ -31,8 +31,13 @@ MPQFile::MPQFile(HANDLE mpq, const char* filename, bool warnNoExist /*= true*/) 
     HANDLE file;
     if (!SFileOpenFileEx(mpq, filename, SFILE_OPEN_PATCHED_FILE, &file))
     {
-        if (warnNoExist || GetLastError() != ERROR_FILE_NOT_FOUND)
-            fprintf(stderr, "Can't open %s, err=%u!\n", filename, GetLastError());
+        // The client itself names files that it does not have, so a file that is missing is no error
+        unsigned error = GetLastError();
+        if (warnNoExist || error != ERROR_FILE_NOT_FOUND)
+            fprintf(stderr, "Can't open %s, err=%u!\n", filename, error);
+        // Nor is an update to a file whose first version is in an archive that has nothing for the server
+        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_BASE_FILE_MISSING)
+            Problems.Explain(mpq, WorldMpqChain, filename, error);
         eof = true;
         return;
     }
@@ -60,7 +65,9 @@ MPQFile::MPQFile(HANDLE mpq, const char* filename, bool warnNoExist /*= true*/) 
     buffer = new char[size];
     if (!SFileReadFile(file, buffer, size, &read) || size != read)
     {
+        unsigned error = GetLastError();
         fprintf(stderr, "Can't read %s, size=%u read=%u!\n", filename, uint32(size), uint32(read));
+        Problems.Explain(mpq, WorldMpqChain, filename, error);
         SFileCloseFile(file);
         eof = true;
         return;

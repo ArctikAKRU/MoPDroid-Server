@@ -32,9 +32,12 @@ public:
         return instance;
     }
 
-    bool StartNetwork(Trinity::Asio::IoContext& ioContext, std::string const& bindIp, uint16 port, int threadCount = 1) override
+    bool StartNetwork(Trinity::Asio::IoContext& ioContext, std::string const& bindIp, uint16 port,
+                      int threadCount = 1, std::string const& supervisedRole = "") override
     {
-        if (!BaseSocketMgr::StartNetwork(ioContext, bindIp, port, threadCount))
+        if (!supervisedRole.empty() && supervisedRole != "auth")
+            return false;
+        if (!BaseSocketMgr::StartNetwork(ioContext, bindIp, port, threadCount, "auth"))
             return false;
 
         _acceptor->AsyncAcceptWithCallback<&AuthSocketMgr::OnSocketAccept>();

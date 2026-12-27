@@ -21,6 +21,7 @@
 #define VMAPEXPORT_H
 
 #include "Define.h"
+#include <cstdio>
 #include <string>
 #include <unordered_map>
 
@@ -40,10 +41,12 @@ uint32 GenerateUniqueObjectId(uint32 clientId, uint16 clientDoodadId);
 
 bool FileExists(const char * file);
 void strToLower(char* str);
+// Closes a finished file. If it could not be written in full, for example on a full disk, the program ends with an error
+void CloseWritten(FILE* file, char const* name);
 
 bool ExtractSingleWmo(std::string& fname);
 bool ExtractSingleModel(std::string& fname);
 
-void ExtractGameobjectModels(char* input_path);
+void ExtractGameobjectModels(char const* input_path, char const* table);
 
 #endif

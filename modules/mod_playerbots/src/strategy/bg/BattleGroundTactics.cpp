@@ -1593,7 +1593,7 @@ bool BGTactics::HandleConsoleCommand(ChatHandler* handler, char const* args)
     }
     std::string const commandOutput = HandleConsoleCommandPrivate(session, args);
     if (!commandOutput.empty())
-        handler->PSendSysMessage(commandOutput.c_str());
+        handler->PSendSysMessage("%s", commandOutput.c_str());
     return true;
 }
 

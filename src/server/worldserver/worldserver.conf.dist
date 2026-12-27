@@ -185,9 +185,9 @@ WorldServerPort = 8085
 #
 #    BindIP
 #        Description: Bind world server to IP/hostname
-#        Default:     "0.0.0.0" - (Bind to all IPs on the system)
+#        Default:     "127.0.0.1" - (Bind to loopback only)
 
-BindIP = "0.0.0.0"
+BindIP = "127.0.0.1"
 
 #
 #    ThreadPool
@@ -2737,9 +2737,9 @@ Ra.Enable = 0
 #
 #    Ra.IP
 #        Description: Bind remote access to IP/hostname.
-#        Default:     "0.0.0.0" - (Bind to all IPs on the system)
+#        Default:     "127.0.0.1" - (Bind to loopback only)
 
-Ra.IP = "0.0.0.0"
+Ra.IP = "127.0.0.1"
 
 #
 #    Ra.Port

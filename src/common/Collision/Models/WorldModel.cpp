@@ -24,6 +24,9 @@
 using G3D::Vector3;
 using G3D::Ray;
 
+static_assert(TRINITY_ENDIAN == TRINITY_LITTLEENDIAN,
+    "Map and collision file loaders require a little-endian target");
+
 template<> struct BoundsTrait<VMAP::GroupModel>
 {
     static void getBounds(const VMAP::GroupModel& obj, G3D::AABox& out) { out = obj.GetBound(); }
@@ -594,7 +597,8 @@ namespace VMAP
             if (result) result = groupTree.writeToFile(wf);
         }
 
-        fclose(wf);
+        if (fclose(wf))                                     // e.g. a full disk: the end of the file is missing
+            result = false;
         return result;
     }
 

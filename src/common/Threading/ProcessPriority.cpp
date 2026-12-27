@@ -21,6 +21,8 @@
 #ifdef _WIN32 // Windows
 #include <Windows.h>
 #elif defined(__linux__)
+#include <cerrno>
+#include <cstring>
 #include <sched.h>
 #include <sys/resource.h>
 #define PROCESS_HIGH_PRIORITY -15 // [-20, 19], default is 0
@@ -75,8 +77,26 @@ void SetProcessPriority(std::string const& logChannel, uint32 affinity, bool hig
         else
         {
             CPU_ZERO(&mask);
-            sched_getaffinity(0, sizeof(mask), &mask);
-            TC_LOG_INFO(logChannel, "Using processors (bitmask, hex): %lx", *(__cpu_mask*)(&mask));
+            if (sched_getaffinity(0, sizeof(mask), &mask) == 0)
+            {
+                unsigned int count = 0;
+                std::string processors;
+                for (int i = 0; i < CPU_SETSIZE; ++i)
+                {
+                    if (!CPU_ISSET(i, &mask))
+                        continue;
+
+                    if (!processors.empty())
+                        processors += ',';
+                    processors += std::to_string(i);
+                    ++count;
+                }
+
+                TC_LOG_INFO(logChannel, "Using processors (count): %u, ids: %s",
+                    count, processors.empty() ? "none" : processors.c_str());
+            }
+            else
+                TC_LOG_ERROR(logChannel, "Can't read processor affinity, error: %s", strerror(errno));
         }
     }
 

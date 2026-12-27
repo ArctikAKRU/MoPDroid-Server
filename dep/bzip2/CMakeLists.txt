@@ -8,7 +8,7 @@
 # WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 # implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
-if(UNIX)
+if(UNIX AND NOT ANDROID)
   # Look for an installed bzip2 on unix
   find_package(BZip2 REQUIRED)
 
@@ -21,7 +21,7 @@ if(UNIX)
       INTERFACE_INCLUDE_DIRECTORIES
         "${BZIP2_INCLUDE_DIRS}")
 else()
-  # Use the bundled source on windows
+  # Use the bundled source on windows and Android (no system libbz2)
   file(GLOB sources *.c)
   add_library(bzip2 STATIC
     ${sources})

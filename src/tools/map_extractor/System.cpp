@@ -26,6 +26,8 @@
 #include <vector>
 #include <algorithm>
 #include <cctype>
+#include <set>
+#include <cstring>
 #include <string>
 
 #ifdef _WIN32
@@ -37,10 +39,14 @@
 #endif
 
 #include "StormLib.h"
+#include "../SourceProblem.h"
 #include "dbcfile.h"
 
 #include "adt.h"
 #include "wdt.h"
+#include "MapExtractionPaths.h"
+#include "MapInventoryFormat.h"
+#include "MapInventoryFile.h"
 #include <fcntl.h>
 #include <filesystem>
 
@@ -65,6 +71,17 @@ HANDLE LocaleMpq = NULL;
 
 // Archives that make up LocaleMpq, in load order: the base archive, the locale archive, then every patch archive
 std::vector<std::basic_string<TCHAR>> LocaleMpqChain;
+// The same for WorldMpq
+std::vector<std::basic_string<TCHAR>> WorldMpqChain;
+
+SourceProblems Problems;
+
+bool CONF_probeSource = false;
+char const* CONF_probeLocale = nullptr;
+bool CONF_probeQuiet = false;
+
+#define QUIET_TPRINTF(...) do { if (!CONF_probeQuiet) _tprintf(__VA_ARGS__); } while (0)
+#define QUIET_PRINTF(...) do { if (!CONF_probeQuiet) printf(__VA_ARGS__); } while (0)
 
 // Extraction results, printed as a summary at the end
 uint32 ExtractedFileCount = 0;
@@ -79,6 +96,7 @@ typedef struct
 
 map_id *map_ids;
 uint16 *LiqType;
+size_t LiqTypeSize = 0;
 char output_path[128] = ".";
 char input_path[128] = ".";
 
@@ -120,7 +138,10 @@ char const* CONF_mpq_list[] =
     "expansion4.MPQ"
 };
 
-uint32 const Builds[] = {16016, 16048, 16057, 16309, 16357, 16516, 16650, 16844, 16965, 17116, 17266, 17325, 17345, 17538, 17645, 17688, 17898, 18273};
+std::vector<uint32> CONF_map_filter;
+std::string CONF_inventoryPath;
+
+uint32 const Builds[] = {16016, 16048, 16057, 16309, 16357, 16516, 16650, 16844, 16965, 17116, 17266, 17325, 17345, 17538, 17645, 17688, 17898, 18273, 0};
 //#define LAST_DBC_IN_DATA_BUILD 13623    // after this build mpqs with dbc are back to locale folder
 #define NEW_BASE_SET_BUILD  15211
 
@@ -185,9 +206,11 @@ void Usage(char const* prg)
         "%s -[var] [value]\n"\
         "-i set input path\n"\
         "-o set output path\n"\
-        "-e extract only MAP(1)/DBC(2) - standard: both(3)\n"\
+        "-e extract only MAP(1)/DBC(2)/CAMERA(4) - standard: all(7)\n"\
         "-f height stored as int (less map size but lost some accuracy) 1 by default\n"\
         "-b target build (default %u)\n"\
+        "-m comma-separated map IDs (default all)\n"\
+        "-n write per-map WDT tile inventory to file (requires a single -m map and MAP extraction)\n"\
         "Example: %s -f 0 -i \"c:\\games\\game\"", prg, CONF_TargetBuild, prg);
     exit(1);
 }
@@ -202,19 +225,33 @@ void HandleArgs(int argc, char* arg[])
         // f - use float to int conversion
         // h - limit minimum height
         // b - target client build
+        // m - comma-separated map IDs to extract (all if omitted)
         if (arg[c][0] != '-')
             Usage(arg[0]);
+
+        if (strcmp(arg[c], "--probe-source") == 0)
+        {
+            if (c + 1 < argc && arg[c + 1][0] != '\0')
+            {
+                CONF_probeSource = true;
+                CONF_probeLocale = arg[++c];
+                continue;
+            }
+            Usage(arg[0]);
+        }
 
         switch (arg[c][1])
         {
             case 'i':
-                if (c + 1 < argc)                            // all ok
+                if (c + 1 < argc &&
+                    strlen(arg[c + 1]) < sizeof(input_path))
                     strcpy(input_path, arg[c++ + 1]);
                 else
                     Usage(arg[0]);
                 break;
             case 'o':
-                if (c + 1 < argc)                            // all ok
+                if (c + 1 < argc &&
+                    strlen(arg[c + 1]) < sizeof(output_path))
                     strcpy(output_path, arg[c++ + 1]);
                 else
                     Usage(arg[0]);
@@ -229,7 +266,7 @@ void HandleArgs(int argc, char* arg[])
                 if (c + 1 < argc)                            // all ok
                 {
                     CONF_extract = atoi(arg[c++ + 1]);
-                    if (!(CONF_extract > 0 && CONF_extract < 4))
+                    if (!(CONF_extract > 0 && CONF_extract <= 7))
                         Usage(arg[0]);
                 }
                 else
@@ -241,56 +278,121 @@ void HandleArgs(int argc, char* arg[])
                 else
                     Usage(arg[0]);
                 break;
-            default:
+            case 'm':
+                if (c + 1 < argc)
+                {
+                    if (!CONF_map_filter.empty() ||
+                        !ParseMapIdList(arg[c + 1], CONF_map_filter))
+                        Usage(arg[0]);
+                    ++c;
+                }
+                else
+                    Usage(arg[0]);
                 break;
+            case 'n':
+                if (c + 1 < argc && arg[c + 1][0] != '\0')
+                    CONF_inventoryPath = arg[c + 1], ++c;
+                else
+                    Usage(arg[0]);
+                break;
+            default:
+                Usage(arg[0]);
         }
     }
+    if (!CONF_inventoryPath.empty())
+    {
+        if ((CONF_extract & EXTRACT_MAP) == 0 ||
+            CONF_map_filter.size() != 1)
+            Usage(arg[0]);
+    }
+}
+
+bool ReadComponentBuild(int locale, uint32* outBuild, std::string* outError)
+{
+    if (outBuild == nullptr || outError == nullptr)
+        return false;
+    *outBuild = 0;
+    outError->clear();
+    std::string filename = std::string("component.wow-") + Locales[locale] + ".txt";
+    HANDLE dbcFile = NULL;
+    if (!SFileOpenFileEx(LocaleMpq, filename.c_str(), SFILE_OPEN_PATCHED_FILE, &dbcFile))
+    {
+        *outError = "component_missing";
+        return false;
+    }
+    DWORD highSize = 0;
+    DWORD fileSize = SFileGetFileSize(dbcFile, &highSize);
+    if (fileSize == SFILE_INVALID_SIZE || highSize != 0 || fileSize == 0 ||
+        fileSize > 64u * 1024u)
+    {
+        SFileCloseFile(dbcFile);
+        *outError = "component_size";
+        return false;
+    }
+    std::string text(fileSize, '\0');
+    DWORD readBytes = 0;
+    bool readOk = SFileReadFile(dbcFile, &text[0], fileSize, &readBytes, NULL) != 0;
+    SFileCloseFile(dbcFile);
+    if (!readOk || readBytes != fileSize)
+    {
+        *outError = "component_read";
+        return false;
+    }
+    static char const* const KEY = "version=\"";
+    size_t const keyLength = strlen(KEY);
+    size_t pos = 0;
+    bool found = false;
+    uint32 parsed = 0;
+    while ((pos = text.find(KEY, pos)) != std::string::npos)
+    {
+        size_t valueStart = pos + keyLength;
+        size_t valueEnd = text.find('"', valueStart);
+        if (valueEnd == std::string::npos || valueEnd <= valueStart ||
+            valueEnd - valueStart > 6)
+        {
+            *outError = "component_format";
+            return false;
+        }
+        uint32 value = 0;
+        for (size_t i = valueStart; i < valueEnd; ++i)
+        {
+            unsigned char ch = static_cast<unsigned char>(text[i]);
+            if (!std::isdigit(ch))
+            {
+                *outError = "component_format";
+                return false;
+            }
+            value = value * 10u + static_cast<uint32>(ch - '0');
+        }
+        if (value == 0 || (found && value != parsed))
+        {
+            *outError = "component_ambiguous";
+            return false;
+        }
+        found = true;
+        parsed = value;
+        pos = valueEnd + 1;
+    }
+    if (!found)
+    {
+        *outError = "component_format";
+        return false;
+    }
+    *outBuild = parsed;
+    return true;
 }
 
 uint32 ReadBuild(int locale)
 {
-    // include build info file also
-    std::string filename  = std::string("component.wow-") + Locales[locale] + ".txt";
-    //printf("Read %s file... ", filename.c_str());
-
-    HANDLE dbcFile;
-    if (!SFileOpenFileEx(LocaleMpq, filename.c_str(), SFILE_OPEN_PATCHED_FILE, &dbcFile))
+    uint32 build = 0;
+    std::string error;
+    if (!ReadComponentBuild(locale, &build, &error))
     {
-        printf("Fatal error: Not found %s file!\n", filename.c_str());
+        std::string filename = std::string("component.wow-") + Locales[locale] + ".txt";
+        printf("Fatal error: Invalid %s file format (%s)!\n", filename.c_str(), error.c_str());
+        Problems.Explain(LocaleMpq, LocaleMpqChain, filename.c_str());
         exit(1);
     }
-
-    char buff[512];
-    DWORD readBytes = 0;
-    SFileReadFile(dbcFile, buff, sizeof(buff) - 1, &readBytes, NULL);
-    if (!readBytes)
-    {
-        printf("Fatal error: Cannot read %s (error %u), the client's patch archives may be incomplete!\n", filename.c_str(), uint32(GetLastError()));
-        exit(1);
-    }
-
-    buff[readBytes] = 0;
-    std::string text = buff;
-    SFileCloseFile(dbcFile);
-
-    size_t pos = text.find("version=\"");
-    size_t pos1 = pos + strlen("version=\"");
-    size_t pos2 = text.find("\"", pos1);
-    if (pos == text.npos || pos2 == text.npos || pos1 >= pos2)
-    {
-        printf("Fatal error: Invalid  %s file format!\n", filename.c_str());
-        exit(1);
-    }
-
-    std::string build_str = text.substr(pos1,pos2-pos1);
-
-    int build = atoi(build_str.c_str());
-    if (build <= 0)
-    {
-        printf("Fatal error: Invalid  %s file format!\n", filename.c_str());
-        exit(1);
-    }
-
     return build;
 }
 
@@ -302,6 +404,7 @@ uint32 ReadMapDBC()
     if (!SFileOpenFileEx(LocaleMpq, "DBFilesClient\\Map.dbc", SFILE_OPEN_PATCHED_FILE, &dbcFile))
     {
         printf("Fatal error: Cannot find Map.dbc in archive!\n");
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\Map.dbc");
         exit(1);
     }
 
@@ -309,6 +412,7 @@ uint32 ReadMapDBC()
     if (!dbc.open())
     {
         printf("Fatal error: Invalid Map.dbc file format!\n");
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\Map.dbc");
         exit(1);
     }
 
@@ -317,7 +421,7 @@ uint32 ReadMapDBC()
     for(uint32 x = 0; x < map_count; ++x)
     {
         map_ids[x].id = dbc.getRecord(x).getUInt(0);
-        strcpy(map_ids[x].name, dbc.getRecord(x).getString(1));
+        snprintf(map_ids[x].name, sizeof(map_ids[x].name), "%s", dbc.getRecord(x).getString(1));
     }
 
     SFileCloseFile(dbcFile);
@@ -333,6 +437,7 @@ void ReadLiquidTypeTableDBC()
     if (!SFileOpenFileEx(LocaleMpq, "DBFilesClient\\LiquidType.dbc", SFILE_OPEN_PATCHED_FILE, &dbcFile))
     {
         printf("Fatal error: Cannot find LiquidType.dbc in archive!\n");
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\LiquidType.dbc");
         exit(1);
     }
 
@@ -340,12 +445,14 @@ void ReadLiquidTypeTableDBC()
     if (!dbc.open())
     {
         printf("Fatal error: Invalid LiquidType.dbc file format!\n");
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\LiquidType.dbc");
         exit(1);
     }
 
     size_t LiqType_count = dbc.getRecordCount();
     size_t LiqType_maxid = dbc.getMaxId();
     LiqType = new uint16[LiqType_maxid + 1];
+    LiqTypeSize = LiqType_maxid + 1;
     memset(LiqType, 0xff, (LiqType_maxid + 1) * sizeof(uint16));
 
     for (uint32 x = 0; x < LiqType_count; ++x)
@@ -458,9 +565,17 @@ int16 flight_box_min[3][3];
 bool ConvertADT(char *filename, char *filename2, int /*cell_y*/, int /*cell_x*/, uint32 build)
 {
     ADT_file adt;
+    remove(filename2);
 
     if (!adt.loadFile(WorldMpq, filename))
+    {
+        // The map says that this tile exists. A server without it has a hole there, so nothing is left out quietly:
+        // a complete client has every tile its maps list (all 9691 of the enGB original), each one readable.
+        FailedFiles.push_back(filename);
+        Problems.Explain(WorldMpq, WorldMpqChain, filename,
+            adt.GetLoadStatus() == FileLoadStatus::FormatError ? 0 : adt.GetLoadError());
         return false;
+    }
 
     memset(liquid_show, 0, sizeof(liquid_show));
     memset(liquid_flags, 0, sizeof(liquid_flags));
@@ -791,23 +906,32 @@ bool ConvertADT(char *filename, char *filename2, int /*cell_y*/, int /*cell_x*/,
                     }
                 }
 
-                liquid_entry[i][j] = h->liquidType;
-                switch (LiqType[h->liquidType])
+                bool knownLiquidType =
+                    LiqType && h->liquidType < LiqTypeSize;
+                liquid_entry[i][j] = knownLiquidType ? h->liquidType : 0;
+                if (!knownLiquidType)
                 {
-                    case LIQUID_TYPE_WATER: liquid_flags[i][j] |= MAP_LIQUID_TYPE_WATER; break;
-                    case LIQUID_TYPE_OCEAN: liquid_flags[i][j] |= MAP_LIQUID_TYPE_OCEAN; break;
-                    case LIQUID_TYPE_MAGMA: liquid_flags[i][j] |= MAP_LIQUID_TYPE_MAGMA; break;
-                    case LIQUID_TYPE_SLIME: liquid_flags[i][j] |= MAP_LIQUID_TYPE_SLIME; break;
-                    default:
-                        printf("\nCan't find Liquid type %u for map %s\nchunk %d,%d\n", h->liquidType, filename, i, j);
-                        break;
+                    printf("\nCan't find Liquid type %u for map %s\nchunk %d,%d\n", h->liquidType, filename, i, j);
                 }
-                // Dark water detect
-                if (LiqType[h->liquidType] == LIQUID_TYPE_OCEAN)
+                else
                 {
-                    uint8* lm = h2o->getLiquidLightMap(h);
-                    if (!lm)
-                        liquid_flags[i][j] |= MAP_LIQUID_TYPE_DARK_WATER;
+                    switch (LiqType[h->liquidType])
+                    {
+                        case LIQUID_TYPE_WATER: liquid_flags[i][j] |= MAP_LIQUID_TYPE_WATER; break;
+                        case LIQUID_TYPE_OCEAN: liquid_flags[i][j] |= MAP_LIQUID_TYPE_OCEAN; break;
+                        case LIQUID_TYPE_MAGMA: liquid_flags[i][j] |= MAP_LIQUID_TYPE_MAGMA; break;
+                        case LIQUID_TYPE_SLIME: liquid_flags[i][j] |= MAP_LIQUID_TYPE_SLIME; break;
+                        default:
+                            printf("\nCan't find Liquid type %u for map %s\nchunk %d,%d\n", h->liquidType, filename, i, j);
+                            break;
+                    }
+                    // Dark water detect
+                    if (LiqType[h->liquidType] == LIQUID_TYPE_OCEAN)
+                    {
+                        uint8* lm = h2o->getLiquidLightMap(h);
+                        if (!lm)
+                            liquid_flags[i][j] |= MAP_LIQUID_TYPE_DARK_WATER;
+                    }
                 }
 
                 if (!count && liquid_flags[i][j])
@@ -1050,6 +1174,20 @@ bool ConvertADT(char *filename, char *filename2, int /*cell_y*/, int /*cell_x*/,
     return true;
 }
 
+bool WriteMapInventory(uint32 mapId, bool present, std::vector<std::string> const& tiles)
+{
+    if (CONF_inventoryPath.empty())
+        return true;
+
+    if (!WriteMapInventoryFile(CONF_inventoryPath.c_str(), mapId, present, tiles))
+    {
+        printf("Failed to write the inventory file '%s'\n", CONF_inventoryPath.c_str());
+        FailedFiles.push_back(CONF_inventoryPath);
+        return false;
+    }
+    return true;
+}
+
 void ExtractMapsFromMpq(uint32 build)
 {
     char mpq_filename[1024];
@@ -1057,6 +1195,8 @@ void ExtractMapsFromMpq(uint32 build)
     char mpq_map_name[1024];
 
     printf("Extracting maps...\n");
+    if (!CONF_inventoryPath.empty())
+        remove(CONF_inventoryPath.c_str());
 
     uint32 map_count = ReadMapDBC();
 
@@ -1066,31 +1206,73 @@ void ExtractMapsFromMpq(uint32 build)
     path += "/maps/";
     CreateDir(path);
 
+    bool inventoryMapFound = false;
     printf("Convert map files\n");
     for (uint32 z = 0; z < map_count; ++z)
     {
+        if (!IsMapSelected(map_ids[z].id, CONF_map_filter))
+            continue;
+        inventoryMapFound = true;
         printf("Extract %s (%d/%u)                  \n", map_ids[z].name, z+1, map_count);
         // Loadup map grid data
-        sprintf(mpq_map_name, "World\\Maps\\%s\\%s.wdt", map_ids[z].name, map_ids[z].name);
+        if (!FormatWorldMapWdtPath(mpq_map_name, sizeof(mpq_map_name), map_ids[z].name))
+        {
+            printf("Skipping map %u: WDT path truncated for %s\n", map_ids[z].id, map_ids[z].name);
+            WriteMapInventory(map_ids[z].id, false, {});
+            FailedFiles.push_back(map_ids[z].name);
+            continue;
+        }
         WDT_file wdt;
         if (!wdt.loadFile(WorldMpq, mpq_map_name, false))
+        {
+            FileLoadStatus status = wdt.GetLoadStatus();
+            if (status == FileLoadStatus::Missing)
+            {
+                WriteMapInventory(map_ids[z].id, false, {});
+                continue;
+            }
+            printf("Failed to load WDT %s (status %u, error %u)\n",
+                mpq_map_name, uint32(status), uint32(wdt.GetLoadError()));
+            FailedFiles.push_back(mpq_map_name);
+            Problems.Explain(WorldMpq, WorldMpqChain, mpq_map_name,
+                status == FileLoadStatus::FormatError ? 0 : wdt.GetLoadError());
             continue;
+        }
 
+        std::vector<std::string> inventoryTiles;
         for (uint32 y = 0; y < WDT_MAP_SIZE; ++y)
         {
             for (uint32 x = 0; x < WDT_MAP_SIZE; ++x)
             {
-                if (!(wdt.main->adt_list[y][x].flag & 0x1))
+                if (!IsWdtTileActive(wdt.main->adt_list[y][x].flag))
                     continue;
 
-                sprintf(mpq_filename, "World\\Maps\\%s\\%s_%u_%u.adt", map_ids[z].name, map_ids[z].name, x, y);
-                sprintf(output_filename, "%s/maps/%04u_%02u_%02u.map", output_path, map_ids[z].id, y, x);
-                ConvertADT(mpq_filename, output_filename, y, x, build);
+                if (!FormatWorldMapAdtPath(mpq_filename, sizeof(mpq_filename), map_ids[z].name, x, y) ||
+                    !FormatMapOutputPath(output_filename, sizeof(output_filename), output_path, map_ids[z].id, y, x))
+                {
+                    printf("Skipping map %u tile %u,%u: path truncated for %s\n", map_ids[z].id, x, y, map_ids[z].name);
+                    FailedFiles.push_back(map_ids[z].name);
+                    continue;
+                }
+                if (ConvertADT(mpq_filename, output_filename, y, x, build))
+                {
+                    char tile_name[32];
+                    if (FormatMapTileName(tile_name, sizeof(tile_name),
+                            map_ids[z].id, y, x))
+                        inventoryTiles.push_back(tile_name);
+                }
             }
 
             // draw progress bar
             printf("Processing........................%d%%\r", (100 * (y+1)) / WDT_MAP_SIZE);
         }
+        WriteMapInventory(map_ids[z].id, true, inventoryTiles);
+    }
+
+    if (!CONF_inventoryPath.empty() && !inventoryMapFound && CONF_map_filter.size() == 1)
+    {
+        printf("Requested map %u not found in Map.dbc\n", CONF_map_filter[0]);
+        FailedFiles.push_back("Map.dbc:" + std::to_string(CONF_map_filter[0]));
     }
 
     printf("\n");
@@ -1243,6 +1425,7 @@ bool ExtractLocaleFile(char const* archivedName, std::string const& outputFile)
     if (!SFileOpenFileEx(LocaleMpq, archivedName, SFILE_OPEN_PATCHED_FILE, &file))
     {
         printf("Unable to open file %s in the archive (error %u)\n", archivedName, uint32(GetLastError()));
+        Problems.Explain(LocaleMpq, LocaleMpqChain, archivedName);
         FailedFiles.push_back(outputFile);
         return false;
     }
@@ -1255,9 +1438,14 @@ bool ExtractLocaleFile(char const* archivedName, std::string const& outputFile)
     if (!ok)
     {
         printf("Warning: %s cannot be read through the client's patch chain (error %u), recovering the newest readable version\n", archivedName, uint32(error));
-        if (!RecoverFromBrokenPatchChain(archivedName, data))
+        // Archives that do not fit together have a newest readable version. A damaged one has to be replaced: the older
+        // version would silently miss what the newer one holds.
+        unsigned damage = error;
+        if (!Problems.Damaged(LocaleMpqChain, archivedName, damage).empty() ||
+            !RecoverFromBrokenPatchChain(archivedName, data))
         {
             printf("Error: %s could not be recovered, '%s' was not written\n", archivedName, outputFile.c_str());
+            Problems.File(LocaleMpqChain, archivedName, error);
             FailedFiles.push_back(outputFile);
             return false;
         }
@@ -1334,6 +1522,7 @@ void ExtractCameraFiles(int locale, bool basicLocale)
     if (!SFileOpenFileEx(LocaleMpq, "DBFilesClient\\CinematicCamera.dbc", SFILE_OPEN_PATCHED_FILE, &dbcFile))
     {
         printf("Fatal error: Cannot find CinematicCamera.dbc in archive!\n");
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\CinematicCamera.dbc");
         exit(1);
     }
 
@@ -1342,6 +1531,8 @@ void ExtractCameraFiles(int locale, bool basicLocale)
     if (!camdbc.open())
     {
         printf("Unable to open CinematicCamera.dbc. Camera extract aborted.\n");
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\CinematicCamera.dbc");
+        FailedFiles.push_back("CinematicCamera.dbc");
         return;
     }
 
@@ -1383,7 +1574,13 @@ void ExtractCameraFiles(int locale, bool basicLocale)
 
         if (!SFileOpenFileEx(WorldMpq, thisFile.c_str(), SFILE_OPEN_PATCHED_FILE, &dbcFile))
         {
+            DWORD error = GetLastError();
             printf("Unable to open file %s in the archive\n", thisFile.c_str());
+            if (error != ERROR_FILE_NOT_FOUND)
+            {
+                Problems.Explain(WorldMpq, WorldMpqChain, thisFile.c_str(), error);
+                FailedFiles.push_back(thisFile);
+            }
             continue;
         }
 
@@ -1392,6 +1589,8 @@ void ExtractCameraFiles(int locale, bool basicLocale)
 
         if (ExtractFile(dbcFile, filename.c_str()))
             ++count;
+        else
+            Problems.Explain(WorldMpq, WorldMpqChain, thisFile.c_str());
 
         SFileCloseFile(dbcFile);
     }
@@ -1444,11 +1643,13 @@ bool LoadLocaleMPQFile(int locale)
     _stprintf(buff, _T("%s/Data/misc.MPQ"), input_path);
     if (!SFileOpenArchive(buff, 0, MPQ_OPEN_READ_ONLY, &LocaleMpq))
     {
-        if (GetLastError() != ERROR_PATH_NOT_FOUND)
+        DWORD error = GetLastError();
+        if (error != ERROR_PATH_NOT_FOUND)
         {
-            _tprintf(_T("\nLoading %s locale MPQs\n"), LocalesT[locale]);
-            _tprintf(_T("Cannot open archive %s\n"), buff);
+            QUIET_TPRINTF(_T("\nLoading %s locale MPQs\n"), LocalesT[locale]);
+            QUIET_TPRINTF(_T("Cannot open archive %s (error %u)\n"), buff, uint32(error));
         }
+        Problems.Archive(buff, error);
         return false;
     }
 
@@ -1459,18 +1660,20 @@ bool LoadLocaleMPQFile(int locale)
     _stprintf(buff, _T("%s/Data/%s/locale-%s.MPQ"), input_path, LocalesT[locale], LocalesT[locale]);
     if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
     {
-        if (GetLastError() != ERROR_FILE_NOT_FOUND)
-            _tprintf(_T("Cannot open patch archive %s\n"), buff);
-        if (GetLastError() != ERROR_PATH_NOT_FOUND)
-        {
-            _tprintf(_T("\nLoading %s locale MPQs\n"), LocalesT[locale]);
-            _tprintf(_T("Cannot open archive %s\n"), buff);
-        }
+        DWORD error = GetLastError();
+        if (error != ERROR_FILE_NOT_FOUND)
+            QUIET_TPRINTF(_T("Cannot open archive %s (error %u)\n"), buff, uint32(error));
+        // Most languages are not there, that is normal unless the app asks for one
+        if (error != ERROR_FILE_NOT_FOUND || CONF_probeSource)
+            Problems.Archive(buff, error);
+        SFileCloseArchive(LocaleMpq);
+        LocaleMpq = NULL;
+        LocaleMpqChain.clear();
         return false;
     }
 
     LocaleMpqChain.push_back(buff);
-    _tprintf(_T("\nLoading %s locale MPQs\n"), LocalesT[locale]);
+    QUIET_TPRINTF(_T("\nLoading %s locale MPQs\n"), LocalesT[locale]);
 
     for (int i = 0; Builds[i] && Builds[i] <= CONF_TargetBuild; ++i)
     {
@@ -1480,16 +1683,23 @@ bool LoadLocaleMPQFile(int locale)
 
         if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), buff);
-            else
-                _tprintf(_T("Not found %s\n"), buff);
+            DWORD error = GetLastError();
+            if (error != ERROR_PATH_NOT_FOUND && error != ERROR_FILE_NOT_FOUND)
+            {
+                QUIET_TPRINTF(_T("Cannot open patch archive %s (error %u)\n"), buff, uint32(error));
+                Problems.Archive(buff, error);
+                SFileCloseArchive(LocaleMpq);
+                LocaleMpq = NULL;
+                LocaleMpqChain.clear();
+                return false;
+            }
+            QUIET_TPRINTF(_T("Not found %s\n"), buff);
             continue;
         }
         else
         {
             LocaleMpqChain.push_back(buff);
-            _tprintf(_T("Loaded %s\n"), buff);
+            QUIET_TPRINTF(_T("Loaded %s\n"), buff);
         }
     }
 
@@ -1501,16 +1711,23 @@ bool LoadLocaleMPQFile(int locale)
 
         if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
         {
-            if (GetLastError() != ERROR_FILE_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), buff);
-            else
-                _tprintf(_T("Not found %s\n"), buff);
+            DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+            {
+                QUIET_TPRINTF(_T("Cannot open patch archive %s (error %u)\n"), buff, uint32(error));
+                Problems.Archive(buff, error);
+                SFileCloseArchive(LocaleMpq);
+                LocaleMpq = NULL;
+                LocaleMpqChain.clear();
+                return false;
+            }
+            QUIET_TPRINTF(_T("Not found %s\n"), buff);
             continue;
         }
         else
         {
             LocaleMpqChain.push_back(buff);
-            _tprintf(_T("Loaded %s\n"), buff);
+            QUIET_TPRINTF(_T("Loaded %s\n"), buff);
         }
     }
 
@@ -1522,14 +1739,23 @@ bool LoadLocaleMPQFile(int locale)
 
         if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
         {
-            if (GetLastError() != ERROR_FILE_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), buff);
+            DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+            {
+                QUIET_TPRINTF(_T("Cannot open patch archive %s (error %u)\n"), buff, uint32(error));
+                Problems.Archive(buff, error);
+                SFileCloseArchive(LocaleMpq);
+                LocaleMpq = NULL;
+                LocaleMpqChain.clear();
+                return false;
+            }
+            QUIET_TPRINTF(_T("Not found %s\n"), buff);
             continue;
         }
         else
         {
             LocaleMpqChain.push_back(buff);
-            _tprintf(_T("Loaded %s\n"), buff);
+            QUIET_TPRINTF(_T("Loaded %s\n"), buff);
         }
     }
 
@@ -1542,34 +1768,46 @@ bool LoadLocaleMPQFile(int locale)
 
         if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
         {
-            if (GetLastError() != ERROR_FILE_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), buff);
+            DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+            {
+                QUIET_TPRINTF(_T("Cannot open patch archive %s (error %u)\n"), buff, uint32(error));
+                Problems.Archive(buff, error);
+                SFileCloseArchive(LocaleMpq);
+                LocaleMpq = NULL;
+                LocaleMpqChain.clear();
+                return false;
+            }
+            QUIET_TPRINTF(_T("Not found %s\n"), buff);
             continue;
         }
         else
         {
             LocaleMpqChain.push_back(buff);
-            _tprintf(_T("Loaded %s\n"), buff);
+            QUIET_TPRINTF(_T("Loaded %s\n"), buff);
         }
     }
 
-    printf("\n");
+    QUIET_PRINTF("\n");
     return true;
 }
 
-void LoadCommonMPQFiles(uint32 build)
+bool LoadCommonMPQFiles(uint32 build)
 {
     TCHAR filename[512];
     _stprintf(filename, _T("%s/Data/world.MPQ"), input_path);
-    _tprintf(_T("Loading common MPQ files\n"));
+    QUIET_TPRINTF(_T("Loading common MPQ files\n"));
+    WorldMpqChain.clear();
     if (!SFileOpenArchive(filename, 0, MPQ_OPEN_READ_ONLY, &WorldMpq))
     {
-        if (GetLastError() != ERROR_PATH_NOT_FOUND)
-            _tprintf(_T("Cannot open archive %s\n"), filename);
-        return;
+        DWORD error = GetLastError();
+        QUIET_TPRINTF(_T("Cannot open archive %s (error %u)\n"), filename, uint32(error));
+        Problems.Archive(filename, error);
+        WorldMpq = NULL;
+        return false;
     }
-    else
-        _tprintf(_T("Loaded %s\n"), filename);
+    WorldMpqChain.push_back(filename);
+    QUIET_TPRINTF(_T("Loaded %s\n"), filename);
 
     int count = sizeof(CONF_mpq_list) / sizeof(char*);
     for (int i = 1; i < count; ++i)
@@ -1580,13 +1818,15 @@ void LoadCommonMPQFiles(uint32 build)
         _stprintf(filename, _T("%s/Data/%s"), input_path, CONF_mpq_list[i]);
         if (!SFileOpenPatchArchive(WorldMpq, filename, "", 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                _tprintf(_T("Cannot open archive %s\n"), filename);
-            else
-                _tprintf(_T("Not found %s\n"), filename);
+            DWORD error = GetLastError();
+            QUIET_TPRINTF(_T("Cannot open archive %s (error %u)\n"), filename, uint32(error));
+            Problems.Archive(filename, error);
+            SFileCloseArchive(WorldMpq);
+            WorldMpq = NULL;
+            return false;
         }
-        else
-            _tprintf(_T("Loaded %s\n"), filename);
+        WorldMpqChain.push_back(filename);
+        QUIET_TPRINTF(_T("Loaded %s\n"), filename);
 
     }
 
@@ -1599,14 +1839,20 @@ void LoadCommonMPQFiles(uint32 build)
 
         if (!SFileOpenPatchArchive(WorldMpq, filename, prefix, 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), filename);
-            else
-                _tprintf(_T("Not found %s\n"), filename);
+            DWORD error = GetLastError();
+            if (error != ERROR_PATH_NOT_FOUND && error != ERROR_FILE_NOT_FOUND)
+            {
+                QUIET_TPRINTF(_T("Cannot open patch archive %s (error %u)\n"), filename, uint32(error));
+                Problems.Archive(filename, error);
+                SFileCloseArchive(WorldMpq);
+                WorldMpq = NULL;
+                return false;
+            }
+            QUIET_TPRINTF(_T("Not found %s\n"), filename);
             continue;
         }
-        else
-            _tprintf(_T("Loaded %s\n"), filename);
+        WorldMpqChain.push_back(filename);
+        QUIET_TPRINTF(_T("Loaded %s\n"), filename);
 
     }
 
@@ -1618,17 +1864,236 @@ void LoadCommonMPQFiles(uint32 build)
 
         if (!SFileOpenPatchArchive(WorldMpq, filename, prefix, 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), filename);
-            else
-                _tprintf(_T("Not found %s\n"), filename);
+            DWORD error = GetLastError();
+            if (error != ERROR_PATH_NOT_FOUND && error != ERROR_FILE_NOT_FOUND)
+            {
+                QUIET_TPRINTF(_T("Cannot open patch archive %s (error %u)\n"), filename, uint32(error));
+                Problems.Archive(filename, error);
+                SFileCloseArchive(WorldMpq);
+                WorldMpq = NULL;
+                return false;
+            }
+            QUIET_TPRINTF(_T("Not found %s\n"), filename);
             continue;
         }
-        else
-            _tprintf(_T("Loaded %s\n"), filename);
+        WorldMpqChain.push_back(filename);
+        QUIET_TPRINTF(_T("Loaded %s\n"), filename);
     }
 
-    printf("\n");
+    QUIET_PRINTF("\n");
+    return true;
+}
+
+bool CheckMapDbcCanary()
+{
+    HANDLE dbcFile = NULL;
+    if (!SFileOpenFileEx(LocaleMpq, "DBFilesClient\\Map.dbc",
+                         SFILE_OPEN_PATCHED_FILE, &dbcFile))
+        return false;
+    unsigned char header[20];
+    DWORD readBytes = 0;
+    bool ok = SFileReadFile(dbcFile, header, sizeof(header), &readBytes, NULL) != 0 &&
+              readBytes == sizeof(header);
+    if (ok)
+    {
+        ok = header[0] == 'W' && header[1] == 'D' && header[2] == 'B' &&
+             header[3] == 'C';
+        if (ok)
+        {
+            uint32 fields[4];
+            for (int i = 0; i < 4; ++i)
+            {
+                size_t offset = 4 + static_cast<size_t>(i) * 4;
+                fields[i] = static_cast<uint32>(header[offset]) |
+                            (static_cast<uint32>(header[offset + 1]) << 8) |
+                            (static_cast<uint32>(header[offset + 2]) << 16) |
+                            (static_cast<uint32>(header[offset + 3]) << 24);
+            }
+            uint32 recordCount = fields[0];
+            uint32 fieldCount = fields[1];
+            uint32 recordSize = fields[2];
+            uint32 stringSize = fields[3];
+            if (recordCount == 0 || fieldCount == 0 || fieldCount > 1024 ||
+                fieldCount > 0xFFFFFFFFu / 4u ||
+                fieldCount * 4u != recordSize)
+            {
+                ok = false;
+            }
+            else
+            {
+                uint64 expected =
+                    static_cast<uint64>(20) +
+                    static_cast<uint64>(recordCount) * recordSize +
+                    stringSize;
+                DWORD highSize = 0;
+                DWORD fileSize = SFileGetFileSize(dbcFile, &highSize);
+                ok = fileSize != SFILE_INVALID_SIZE && highSize == 0 &&
+                     fileSize <= 64u * 1024u * 1024u &&
+                     expected == static_cast<uint64>(fileSize);
+                if (ok && fileSize > sizeof(header))
+                {
+                    std::vector<char> rest(fileSize - sizeof(header));
+                    ok = SFileReadFile(dbcFile, rest.data(), DWORD(rest.size()), &readBytes, NULL) &&
+                         readBytes == rest.size();
+                }
+            }
+        }
+    }
+    SFileCloseFile(dbcFile);
+    return ok;
+}
+
+// The first tables that the VMap extractor needs, which takes them from misc.MPQ alone
+bool CheckLiquidTable()
+{
+    static char const* const NAME = "DBFilesClient\\LiquidType.dbc";
+    std::vector<std::string> const base(1, LocaleMpqChain[0]);
+    HANDLE archive = NULL;
+    if (!SFileOpenArchive(base[0].c_str(), 0, MPQ_OPEN_READ_ONLY, &archive))
+    {
+        Problems.Archive(base[0], GetLastError());
+        return false;
+    }
+    bool ok = false;
+    HANDLE file = NULL;
+    if (SFileOpenFileEx(archive, NAME, SFILE_OPEN_PATCHED_FILE, &file))
+    {
+        DBCFile dbc(file);
+        ok = dbc.open() && dbc.getRecordCount() && dbc.getFieldCount() > 3;
+        if (!ok)
+            Problems.Explain(archive, base, NAME);
+        SFileCloseFile(file);
+    }
+    else if (GetLastError() == ERROR_FILE_NOT_FOUND)
+        Problems.Missing(base[0], NAME);
+    else
+        Problems.Explain(archive, base, NAME, GetLastError());
+    SFileCloseArchive(archive);
+    return ok;
+}
+
+// The tables to extract are found by the lists of names in the archives. A list that cannot be read would leave out
+// tables without any other sign.
+bool CheckNameLists()
+{
+    unsigned error = 0;
+    std::vector<std::string> const damaged = Problems.Damaged(LocaleMpqChain, LISTFILE_NAME, error);
+    for (std::string const& archive : damaged)
+        Problems.List(archive, error);
+    return damaged.empty();
+}
+
+// Reads the grid of every map and one terrain tile of each. That goes through all archives with terrain within seconds,
+// while the extraction would come to the same fault after a long time.
+bool CheckTerrainSample()
+{
+    HANDLE file = NULL;
+    if (!SFileOpenFileEx(LocaleMpq, "DBFilesClient\\Map.dbc", SFILE_OPEN_PATCHED_FILE, &file))
+        return false;
+    DBCFile dbc(file);
+    bool ok = dbc.open() && dbc.getFieldCount() > 1;
+    if (!ok)
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\Map.dbc");
+    bool found = false;
+    for (size_t i = 0; ok && i < dbc.getRecordCount(); ++i)
+    {
+        char const* map = dbc.getRecord(i).getString(1);
+        char name[1024];
+        WDT_file wdt;
+        if (!FormatWorldMapWdtPath(name, sizeof(name), map))
+            continue;
+        if (!wdt.loadFile(WorldMpq, name, false))
+        {
+            // Some maps of the table never got a grid
+            if (wdt.GetLoadStatus() == FileLoadStatus::Missing)
+                continue;
+            Problems.Explain(WorldMpq, WorldMpqChain, name,
+                wdt.GetLoadStatus() == FileLoadStatus::FormatError ? 0 : wdt.GetLoadError());
+            ok = false;
+            break;
+        }
+        found = true;
+        for (uint32 tile = 0; tile < WDT_MAP_SIZE * WDT_MAP_SIZE; ++tile)
+        {
+            uint32 const y = tile / WDT_MAP_SIZE, x = tile % WDT_MAP_SIZE;
+            if (!IsWdtTileActive(wdt.main->adt_list[y][x].flag))
+                continue;
+            ADT_file adt;
+            ok = FormatWorldMapAdtPath(name, sizeof(name), map, x, y) && adt.loadFile(WorldMpq, name, false);
+            if (!ok)
+                Problems.Explain(WorldMpq, WorldMpqChain, name,
+                    adt.GetLoadStatus() == FileLoadStatus::FormatError ? 0 : adt.GetLoadError());
+            break;
+        }
+    }
+    SFileCloseFile(file);
+    if (ok && !found)
+        Problems.Missing("", "World\\Maps");
+    return ok && found;
+}
+
+// How many different archives are open
+uint32 CountOpened()
+{
+    std::set<std::string> opened(LocaleMpqChain.begin(), LocaleMpqChain.end());
+    opened.insert(WorldMpqChain.begin(), WorldMpqChain.end());
+    return uint32(opened.size());
+}
+
+// One line with the result, then one SOURCE_PROBLEM line for each part of the folder that cannot be used
+int ProbeResult(char const* status, char const* locale, uint32 build, uint32 opened, bool canary)
+{
+    printf("COMPANION_SOURCE_PROBE v1 status=%s locale=%s build=%u opened=%u canary=%s\n",
+        status, locale, build, opened, canary ? "ok" : "no");
+    Problems.Release();
+    if (WorldMpq != NULL)
+        SFileCloseArchive(WorldMpq);
+    if (LocaleMpq != NULL)
+        SFileCloseArchive(LocaleMpq);
+    WorldMpq = LocaleMpq = NULL;
+    return strcmp(status, "ok") == 0 ? 0 : 1;
+}
+
+int RunSourceProbe()
+{
+    CONF_probeQuiet = true;
+    Problems.Hold();
+    int locale = -1;
+    if (CONF_probeLocale != nullptr)
+    {
+        for (int i = 0; i < LOCALES_COUNT; ++i)
+        {
+            if (strcmp(Locales[i], CONF_probeLocale) == 0)
+            {
+                locale = i;
+                break;
+            }
+        }
+    }
+    if (locale < 0)
+        return ProbeResult("bad_locale", "-", 0, 0, false);
+    if (!LoadLocaleMPQFile(locale))
+        return ProbeResult("open_failed", Locales[locale], 0, 0, false);
+    uint32 build = 0;
+    std::string error;
+    if (!ReadComponentBuild(locale, &build, &error))
+    {
+        std::string const name = std::string("component.wow-") + Locales[locale] + ".txt";
+        Problems.Explain(LocaleMpq, LocaleMpqChain, name.c_str());
+        return ProbeResult("bad_component", Locales[locale], 0, 0, false);
+    }
+    if (!LoadCommonMPQFiles(build))
+        return ProbeResult("open_failed", Locales[locale], build, 0, false);
+    uint32 const opened = CountOpened();
+    if (!CheckMapDbcCanary())
+    {
+        Problems.Explain(LocaleMpq, LocaleMpqChain, "DBFilesClient\\Map.dbc");
+        return ProbeResult("bad_canary", Locales[locale], build, opened, false);
+    }
+    // An older chain is refused by its number, whatever else is wrong with it
+    char const* status = build != CONF_TargetBuild ? "ok" : !CheckLiquidTable() ? "bad_table" :
+        !CheckNameLists() ? "bad_list" : !CheckTerrainSample() ? "bad_world" : "ok";
+    return ProbeResult(status, Locales[locale], build, opened, true);
 }
 
 int main(int argc, char * arg[])
@@ -1636,10 +2101,13 @@ int main(int argc, char * arg[])
     // Unbuffered, so a log redirected to a file keeps every line even if the tool stops early
     setvbuf(stdout, NULL, _IONBF, 0);
 
+    HandleArgs(argc, arg);
+    Problems.SetRoot(input_path, "");
+    if (CONF_probeSource)
+        return RunSourceProbe();
+
     printf("Map & DBC Extractor\n");
     printf("===================\n");
-
-    HandleArgs(argc, arg);
 
     int FirstLocale = -1;
     uint32 build = 0;
@@ -1662,7 +2130,7 @@ int main(int argc, char * arg[])
             if (build > CONF_TargetBuild)
             {
                 printf("Base locale-%s.MPQ has build higher than target build (%u > %u), nothing extracted!\n", Locales[i], build, CONF_TargetBuild);
-                return 0;
+                return 1;
             }
 
             printf("Detected client build: %u\n", build);
@@ -1681,6 +2149,8 @@ int main(int argc, char * arg[])
         }
 
         printf("\n");
+        if (!CheckNameLists())
+            FailedFiles.push_back(LISTFILE_NAME);
         ExtractDBCFiles(i, FirstLocale < 0);
         ExtractDB2Files(i, FirstLocale < 0);
 
@@ -1697,7 +2167,7 @@ int main(int argc, char * arg[])
     if (FirstLocale < 0)
     {
         printf("No locales detected\n");
-        return 0;
+        return 1;
     }
 
     if (CONF_extract & EXTRACT_CAMERA)
@@ -1705,8 +2175,18 @@ int main(int argc, char * arg[])
         printf("Using locale: %s\n", Locales[FirstLocale]);
 
         // Open MPQs
-        LoadLocaleMPQFile(FirstLocale);
-        LoadCommonMPQFiles(build);
+        if (!LoadLocaleMPQFile(FirstLocale))
+        {
+            printf("Failed to load locale archives\n");
+            return 1;
+        }
+        if (!LoadCommonMPQFiles(build))
+        {
+            printf("Failed to load required common MPQ archives\n");
+            if (LocaleMpq)
+                SFileCloseArchive(LocaleMpq);
+            return 1;
+        }
 
         // Extract cameras
         ExtractCameraFiles(FirstLocale, true);
@@ -1721,8 +2201,18 @@ int main(int argc, char * arg[])
         printf("Using locale: %s\n", Locales[FirstLocale]);
 
         // Open MPQs
-        LoadLocaleMPQFile(FirstLocale);
-        LoadCommonMPQFiles(build);
+        if (!LoadLocaleMPQFile(FirstLocale))
+        {
+            printf("Failed to load locale archives\n");
+            return 1;
+        }
+        if (!LoadCommonMPQFiles(build))
+        {
+            printf("Failed to load required common MPQ archives\n");
+            if (LocaleMpq)
+                SFileCloseArchive(LocaleMpq);
+            return 1;
+        }
 
         // Extract maps
         ExtractMapsFromMpq(build);

@@ -1,0 +1,3638 @@
+{
+  "clock": "elapsed_realtime_including_suspend",
+  "exit": "clean",
+  "match": {
+    "build": "A",
+    "config": "A",
+    "data": "A",
+    "device": "D1",
+    "power": "unplugged",
+    "radio": "fixed",
+    "screen": "off",
+    "sdk": 34
+  },
+  "origin": "fixture",
+  "phase_ms": {
+    "auth": 6000,
+    "db": 4000,
+    "end": 2730000,
+    "start": 0,
+    "steady": 930000,
+    "world": 30000
+  },
+  "pre": {
+    "ambient_c": 22.5,
+    "battery_c": 29.0,
+    "charge_pct": 75,
+    "thermal": 0
+  },
+  "run": {
+    "block": 1,
+    "bots": 50,
+    "cell": "default",
+    "position": 0,
+    "seed": 7
+  },
+  "samples": [
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 5000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 930000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1150,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 540,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 5900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 960000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 580,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 6800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 990000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1450,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 620,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 7700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1020000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 660,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 8600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1050000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1750,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 9500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1080000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 1900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 740,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 10400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1110000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2050,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 780,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 11300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1140000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 820,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 12200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1170000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2350,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 2900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 860,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 13100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1200000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 14000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1230000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2650,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 940,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 14900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1260000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 980,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 15800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1290000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 2950,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1020,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 16700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1320000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 3100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1060,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 17600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1350000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 3250,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 18500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1380000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 3400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1140,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 19400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1410000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 3550,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1180,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 20300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1440000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 3700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1220,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 21200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1470000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 3850,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 3900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1260,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 22100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1500000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 23000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1530000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4150,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1340,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 23900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1560000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1380,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 24800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1590000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4450,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1420,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 25700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1620000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1460,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 26600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1650000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4750,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 27500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1680000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 4900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1540,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 28400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1710000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5050,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1580,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 29300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1740000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1620,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 30200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1770000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5350,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 4900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1660,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 31100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1800000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 32000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1830000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5650,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1740,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 32900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1860000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1780,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 33800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1890000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 5950,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1820,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 34700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1920000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 6100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1860,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 35600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1950000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 6250,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 36500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 1980000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 6400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1940,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 37400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2010000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 6550,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 1980,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 38300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2040000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 6700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2020,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 39200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2070000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 6850,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 5900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2060,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 40100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2100000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 41000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2130000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7150,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2140,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 41900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2160000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2180,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 42800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2190000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7450,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2220,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 43700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2220000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2260,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 44600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2250000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7750,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 45500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2280000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 7900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2340,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 46400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2310000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8050,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2380,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 47300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2340000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2420,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 48200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2370000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8350,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 6900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2460,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 49100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2400000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 50000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2430000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8650,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2540,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 50900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2460000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2580,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 51800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2490000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 8950,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2620,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 52700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2520000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 9100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2660,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 53600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2550000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 9250,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 54500,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2580000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 9400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7600,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2740,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 55400,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2610000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 9550,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2780,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 56300,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2640000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 9700,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7800,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2820,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 57200,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2670000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 9850,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 7900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2860,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 58100,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2700000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    },
+    {
+      "battery": {
+        "charge_counter_uah": 3000000,
+        "current_ua": -450000,
+        "temp_deci_c": 310,
+        "why": null
+      },
+      "bots": {
+        "active": 48,
+        "online": 50
+      },
+      "proc": [
+        {
+          "cpu_ms": 10000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 90000,
+          "role": "app",
+          "rss_kb": 100000,
+          "swap_pss_kb": 0,
+          "uss_kb": 80000
+        },
+        {
+          "cpu_ms": 8000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 280000,
+          "role": "database",
+          "rss_kb": 300000,
+          "swap_pss_kb": 0,
+          "uss_kb": 270000
+        },
+        {
+          "cpu_ms": 2900,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 35000,
+          "role": "auth",
+          "rss_kb": 40000,
+          "swap_pss_kb": 0,
+          "uss_kb": 30000
+        },
+        {
+          "cpu_ms": 59000,
+          "gen": 1,
+          "mem_why": null,
+          "pss_kb": 870000,
+          "role": "world",
+          "rss_kb": 900000,
+          "swap_pss_kb": 0,
+          "uss_kb": 860000
+        }
+      ],
+      "t_ms": 2730000,
+      "thermal": {
+        "status": 0,
+        "why": null
+      }
+    }
+  ],
+  "schema": 1
+}

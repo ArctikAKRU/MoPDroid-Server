@@ -20,6 +20,7 @@
 #include "DatabaseEnv.h"
 #include "Errors.h"
 #include "Log.h"
+#include <cstring>
 #include <sstream>
 
 DBCDatabaseLoader::DBCDatabaseLoader(std::string const& storageName, std::string const& dbFormatString, std::string const& primaryKey, char const* dbcFormatString)
@@ -117,22 +118,31 @@ char* DBCDatabaseLoader::Load(uint32& records, char**& indexTable)
                 switch (_dbcFormat[columnNumber])
                 {
                     case FT_FLOAT:
-                        *reinterpret_cast<float*>(&dataValue[offset]) = 0.0f;
+                    {
+                        float val = 0.0f;
+                        std::memcpy(&dataValue[offset], &val, sizeof(val));
                         offset += 4;
                         break;
+                    }
                     case FT_IND:
                     case FT_INT:
-                        *reinterpret_cast<uint32*>(&dataValue[offset]) = uint32(0);
+                    {
+                        uint32 val = 0;
+                        std::memcpy(&dataValue[offset], &val, sizeof(val));
                         offset += 4;
                         break;
+                    }
                     case FT_BYTE:
                         *reinterpret_cast<uint8*>(&dataValue[offset]) = uint8(0);
                         offset += 1;
                         break;
                     case FT_STRING:
-                        *reinterpret_cast<char**>(&dataValue[offset]) = const_cast<char*>(dbcNullStr);
+                    {
+                        char* val = const_cast<char*>(dbcNullStr);
+                        std::memcpy(&dataValue[offset], &val, sizeof(val));
                         offset += sizeof(char*);
                         break;
+                    }
                 }
             }
             else if (_formatString[columnNumber] == FT_SQL_PRESENT)
@@ -141,14 +151,20 @@ char* DBCDatabaseLoader::Load(uint32& records, char**& indexTable)
                 switch (_dbcFormat[columnNumber])
                 {
                     case FT_FLOAT:
-                        *reinterpret_cast<float*>(&dataValue[offset]) = fields[sqlColumnNumber].GetFloat();
+                    {
+                        float val = fields[sqlColumnNumber].GetFloat();
+                        std::memcpy(&dataValue[offset], &val, sizeof(val));
                         offset += 4;
                         break;
+                    }
                     case FT_IND:
                     case FT_INT:
-                        *reinterpret_cast<uint32*>(&dataValue[offset]) = fields[sqlColumnNumber].GetUInt32();
+                    {
+                        uint32 val = fields[sqlColumnNumber].GetUInt32();
+                        std::memcpy(&dataValue[offset], &val, sizeof(val));
                         offset += 4;
                         break;
+                    }
                     case FT_BYTE:
                         *reinterpret_cast<uint8*>(&dataValue[offset]) = fields[sqlColumnNumber].GetUInt8();
                         offset += 1;

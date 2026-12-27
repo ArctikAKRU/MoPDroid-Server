@@ -295,22 +295,31 @@ char* DB2FileLoader::AutoProduceData(char const* format, uint32& records, char**
             switch (format[x])
             {
                 case FT_FLOAT:
-                    *((float*)(&dataTable[offset])) = getRecord(y).getFloat(x);
+                {
+                    float val = getRecord(y).getFloat(x);
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += sizeof(float);;
                     break;
+                }
                 case FT_IND:
                 case FT_INT:
-                    *((uint32*)(&dataTable[offset])) = getRecord(y).getUInt(x);
+                {
+                    uint32 val = getRecord(y).getUInt(x);
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += 4;
                     break;
+                }
                 case FT_BYTE:
                     *((uint8*)(&dataTable[offset])) = getRecord(y).getUInt8(x);
                     offset += 1;
                     break;
                 case FT_STRING:
-                    *((char**)(&dataTable[offset])) = nullptr;   // will be replaces non-empty or "" strings in AutoProduceStrings
+                {
+                    char* val = nullptr;
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += sizeof(char*);
                     break;
+                }
                 case FT_NA:
                 case FT_NA_BYTE:
                 case FT_SORT:
@@ -346,7 +355,10 @@ char* DB2FileLoader::AutoProduceStringsArrayHolders(char const* format, char* da
 
     // DB2 strings expected to have at least empty string
     for (std::size_t i = 0; i < stringHoldersPoolSize / sizeof(char*); ++i)
-        ((char const**)stringHoldersPool)[i] = nullStr;
+    {
+        char const* slot = nullStr;
+        std::memcpy(stringHoldersPool + i * sizeof(char const*), &slot, sizeof(slot));
+    }
 
     uint32 offset = 0;
 
@@ -370,8 +382,9 @@ char* DB2FileLoader::AutoProduceStringsArrayHolders(char const* format, char* da
                 case FT_STRING:
                 {
                     // init db2 string field slots by pointers to string holders
-                    char const*** slot = (char const***)(&dataTable[offset]);
-                    *slot = (char const**)(&stringHoldersPool[stringHoldersRecordPoolSize * y + stringFieldOffset]);
+                    char const** holder = static_cast<char const**>(static_cast<void*>(
+                        &stringHoldersPool[stringHoldersRecordPoolSize * y + stringFieldOffset]));
+                    std::memcpy(&dataTable[offset], &holder, sizeof(holder));
                     stringFieldOffset += stringHolderSize;
                     offset += sizeof(char*);
                     break;
@@ -417,7 +430,8 @@ char* DB2FileLoader::AutoProduceStrings(char const* format, char* dataTable, uin
                 case FT_STRING:
                 {
                     // fill only not filled entries
-                    LocalizedString* db2str = *(LocalizedString**)(&dataTable[offset]);
+                    LocalizedString* db2str = nullptr;
+                    std::memcpy(&db2str, &dataTable[offset], sizeof(db2str));
                     if (db2str->Str[locale] == nullStr)
                     {
                         const char* st = getRecord(y).getString(x);
@@ -463,7 +477,10 @@ char* DB2DatabaseLoader::Load(const char* format, int32 preparedStatement, uint3
 
         // DB2 strings expected to have at least empty string
         for (std::size_t i = 0; i < stringHoldersPoolSize / sizeof(char*); ++i)
-            ((char const**)stringHolders)[i] = nullStr;
+        {
+            char const* slot = nullStr;
+            std::memcpy(stringHolders + i * sizeof(char const*), &slot, sizeof(slot));
+        }
     }
     else
         stringHolders = nullptr;
@@ -519,26 +536,33 @@ char* DB2DatabaseLoader::Load(const char* format, int32 preparedStatement, uint3
             switch (format[f])
             {
                 case FT_FLOAT:
-                    *((float*)(&dataValue[offset])) = fields[f].GetFloat();
+                {
+                    float val = fields[f].GetFloat();
+                    std::memcpy(&dataValue[offset], &val, sizeof(val));
                     offset += 4;
                     break;
+                }
                 case FT_IND:
                 case FT_INT:
-                    *((int32*)(&dataValue[offset])) = fields[f].GetInt32();
+                {
+                    int32 val = fields[f].GetInt32();
+                    std::memcpy(&dataValue[offset], &val, sizeof(val));
                     offset += 4;
                     break;
+                }
                 case FT_BYTE:
                     *((int8*)(&dataValue[offset])) = fields[f].GetInt8();
                     offset += 1;
                     break;
                 case FT_STRING:
                 {
-                    LocalizedString** slot = (LocalizedString**)(&dataValue[offset]);
-                    *slot = (LocalizedString*)(&stringHolders[stringHoldersRecordPoolSize * rec + stringHolderSize * stringFieldNumInRecord]);
-                    ASSERT(*slot);
+                    LocalizedString* holder = static_cast<LocalizedString*>(static_cast<void*>(
+                        &stringHolders[stringHoldersRecordPoolSize * rec + stringHolderSize * stringFieldNumInRecord]));
+                    std::memcpy(&dataValue[offset], &holder, sizeof(holder));
+                    ASSERT(holder);
 
                     // Value in database in main table field must be for enUS locale
-                    if (char* str = AddLocaleString(*slot, LOCALE_enUS, fields[f].GetString()))
+                    if (char* str = AddLocaleString(holder, LOCALE_enUS, fields[f].GetString()))
                         stringPool.push_back(str);
 
                     ++stringFieldNumInRecord;
@@ -617,7 +641,8 @@ void DB2DatabaseLoader::LoadStrings(const char* format, int32 preparedStatement,
                     case FT_STRING:
                     {
                         // fill only not filled entries
-                        LocalizedString* db2str = *(LocalizedString**)(&dataValue[offset]);
+                        LocalizedString* db2str = nullptr;
+                        std::memcpy(&db2str, &dataValue[offset], sizeof(db2str));
                         if (db2str->Str[locale] == nullStr)
                             if (char* str = AddLocaleString(db2str, locale, fields[1 + stringFieldNumInRecord].GetString()))
                                 stringPool.push_back(str);

@@ -72,6 +72,7 @@ void ServiceStatusWatcher(std::weak_ptr<Trinity::Asio::DeadlineTimer> serviceSta
 #endif
 
 bool StartDB();
+bool UpdateDatabasesOnly();
 void StopDB();
 void SignalHandler(std::weak_ptr<Trinity::Asio::IoContext> ioContextRef, boost::system::error_code const& error, int signalNumber);
 void KeepDatabaseAliveHandler(std::weak_ptr<Trinity::Asio::DeadlineTimer> dbPingTimerRef, int32 dbPingInterval, boost::system::error_code const& error);
@@ -119,6 +120,15 @@ int main(int argc, char** argv)
 
     for (std::string const& key : overriddenKeys)
         TC_LOG_INFO("server.authserver", "Configuration field '%s' was overridden with environment variable.", key.c_str());
+
+    if (vm.count("update-databases-only"))
+    {
+        if (!UpdateDatabasesOnly())
+            return 1;
+
+        TC_LOG_INFO("server.authserver", "Database updates completed.");
+        return 0;
+    }
 
     OpenSSLCrypto::threadsSetup(boost::dll::program_location().remove_filename());
 
@@ -220,6 +230,18 @@ int main(int argc, char** argv)
 
     signals.cancel();
     return 0;
+}
+
+bool UpdateDatabasesOnly()
+{
+    MySQL::Library_Init();
+
+    DatabaseLoader loader("server.authserver", DatabaseLoader::DATABASE_NONE);
+    loader.AddDatabase(LoginDatabase, "Login");
+    bool const loaded = loader.Load(false);
+    loader.CloseDatabases();
+    MySQL::Library_End();
+    return loaded;
 }
 
 /// Initialize connection to the database
@@ -340,6 +362,7 @@ variables_map GetConsoleArguments(int argc, char** argv, fs::path& configFile, s
         ("version,v", "print version build info")
         ("config,c", value<fs::path>(&configFile)->default_value(fs::absolute(_TRINITY_REALM_CONFIG)),
                      "use <arg> as configuration file")
+        ("update-databases-only,u", "updates databases only")
         ;
 #if TRINITY_PLATFORM == TRINITY_PLATFORM_WINDOWS
     options_description win("Windows platform specific options");

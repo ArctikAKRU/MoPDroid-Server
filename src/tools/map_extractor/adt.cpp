@@ -20,6 +20,131 @@
 #define _CRT_SECURE_NO_DEPRECATE
 
 #include "adt.h"
+#include <cstdint>
+#include <cstring>
+
+namespace
+{
+bool FitsRange(uint64_t total, uint64_t offset, uint64_t need)
+{
+    return offset <= total && need <= total - offset;
+}
+}
+
+bool ADT_file::validateLoadedOffsets()
+{
+    uint8* base = GetData();
+    uint32 dataSize = GetDataSize();
+    uint32 mhdrOffset = 8 + version->size;
+    adt_MHDR const* grid = a_grid;
+    uint64_t fieldsBase = static_cast<uint64_t>(mhdrOffset) + 8;
+    if (fieldsBase > dataSize)
+        return false;
+
+    if (grid->offsMCIN)
+    {
+        uint64_t mcinPos = fieldsBase + grid->offsMCIN;
+        if (!FitsRange(dataSize, mcinPos, sizeof(adt_MCIN)))
+            return false;
+        adt_MCIN mcin;
+        std::memcpy(&mcin, base + mcinPos, sizeof(mcin));
+        for (int i = 0; i < ADT_CELLS_PER_GRID; ++i)
+        {
+            for (int j = 0; j < ADT_CELLS_PER_GRID; ++j)
+            {
+                uint32 offsMCNK = mcin.cells[i][j].offsMCNK;
+                if (!offsMCNK)
+                    continue;
+                int64_t target = static_cast<int64_t>(mcinPos) +
+                                 static_cast<int64_t>(offsMCNK) - 84;
+                if (target < 0 ||
+                    !FitsRange(dataSize, static_cast<uint64_t>(target),
+                               sizeof(adt_MCNK)))
+                    return false;
+                adt_MCNK cell;
+                std::memcpy(&cell, base + target, sizeof(cell));
+                if (cell.offsMCVT)
+                {
+                    uint64_t mcvtPos = static_cast<uint64_t>(target) +
+                                       cell.offsMCVT;
+                    if (!FitsRange(dataSize, mcvtPos, sizeof(adt_MCVT)))
+                        return false;
+                }
+                if (cell.offsMCLQ)
+                {
+                    uint64_t mclqPos = static_cast<uint64_t>(target) +
+                                       cell.offsMCLQ;
+                    uint64_t need = cell.sizeMCLQ > 8 ? sizeof(adt_MCLQ) : 4;
+                    if (!FitsRange(dataSize, mclqPos, need))
+                        return false;
+                }
+            }
+        }
+    }
+
+    if ((grid->flags & 1) && grid->offsMFBO)
+    {
+        uint64_t mfboPos = fieldsBase + grid->offsMFBO;
+        if (!FitsRange(dataSize, mfboPos, sizeof(adt_MFBO)))
+            return false;
+    }
+
+    if (grid->offsMH2O)
+    {
+        uint64_t h2oPos = fieldsBase + grid->offsMH2O;
+        if (!FitsRange(dataSize, h2oPos, sizeof(adt_MH2O)))
+            return false;
+        adt_MH2O h2o;
+        std::memcpy(&h2o, base + h2oPos, sizeof(h2o));
+        for (int i = 0; i < ADT_CELLS_PER_GRID; ++i)
+        {
+            for (int j = 0; j < ADT_CELLS_PER_GRID; ++j)
+            {
+                adt_MH2O::adt_LIQUID const& entry = h2o.liquid[i][j];
+                if (!entry.used || !entry.offsData1)
+                    continue;
+                uint64_t headerPos = h2oPos + 8 + entry.offsData1;
+                if (!FitsRange(dataSize, headerPos,
+                               sizeof(adt_liquid_header)))
+                    return false;
+                adt_liquid_header header;
+                std::memcpy(&header, base + headerPos, sizeof(header));
+                uint32 width = header.width;
+                uint32 height = header.height;
+                if (width > ADT_CELL_SIZE || height > ADT_CELL_SIZE ||
+                    header.xOffset + width > ADT_CELL_SIZE ||
+                    header.yOffset + height > ADT_CELL_SIZE)
+                    return false;
+                if (header.offsData2a &&
+                    !FitsRange(dataSize, h2oPos + 8 + header.offsData2a,
+                               sizeof(uint64_t)))
+                    return false;
+                if (header.offsData2b)
+                {
+                    uint64_t data2 = h2oPos + 8 + header.offsData2b;
+                    uint64_t samples =
+                        static_cast<uint64_t>(width + 1) * (height + 1);
+                    bool noHeight =
+                        (header.formatFlags & ADT_LIQUID_HEADER_NO_HIGHT) != 0;
+                    bool fullLight =
+                        (header.formatFlags & ADT_LIQUID_HEADER_FULL_LIGHT) != 0;
+                    if (!noHeight && !FitsRange(dataSize, data2,
+                                                samples * sizeof(float)))
+                        return false;
+                    if (!fullLight)
+                    {
+                        uint64_t lightPos =
+                            data2 + (noHeight ? 0 : samples * sizeof(float));
+                        if (!FitsRange(dataSize, lightPos, 1))
+                            return false;
+                    }
+                }
+            }
+        }
+    }
+
+    return true;
+}
 
 // Helper
 int holetab_h[4] = {0x1111, 0x2222, 0x4444, 0x8888};
@@ -71,33 +196,60 @@ bool ADT_file::prepareLoadedData()
         return false;
 
     // Check and prepare MHDR
-    a_grid = (adt_MHDR*)(GetData()+8+version->size);
+    uint32 dataSize = GetDataSize();
+    if (version->size > dataSize - 8)
+        return false;
+    uint32 mhdrOffset = 8 + version->size;
+    if (dataSize - mhdrOffset < sizeof(adt_MHDR))
+        return false;
+    a_grid = (adt_MHDR*)(GetData() + mhdrOffset);
+    if (!validateLoadedOffsets())
+        return false;
     if (!a_grid->prepareLoadedData())
         return false;
 
     // funny offsets calculations because there is no mapping for them and they have variable lengths
-    uint8* ptr = (uint8*)a_grid + a_grid->size + 8;
+    uint8* gridBase = (uint8*)a_grid;
+    uint8* end = GetData() + dataSize;
+    if (a_grid->size > (uint32)(end - (gridBase + 8)))
+        return false;
+    uint8* ptr = gridBase + a_grid->size + 8;
     uint32 mcnk_count = 0;
     memset(cells, 0, ADT_CELLS_PER_GRID * ADT_CELLS_PER_GRID * sizeof(adt_MCNK*));
     memset(cellsMcvt, 0, ADT_CELLS_PER_GRID * ADT_CELLS_PER_GRID * sizeof(adt_MCVT*));
 
-    while (ptr < GetData() + GetDataSize())
+    while (ptr < end)
     {
-        uint32 header = *(uint32*)ptr;
-        uint32 size = *(uint32*)(ptr + 4);
+        if ((size_t)(end - ptr) < 8)
+            return false;
+        uint32 header;
+        uint32 size;
+        std::memcpy(&header, ptr, sizeof(header));
+        std::memcpy(&size, ptr + 4, sizeof(size));
+        if (size > (uint32)(end - (ptr + 8)))
+            return false;
         if (header == MCNKMagic.fcc)
         {
+            if (mcnk_count >= ADT_CELLS_PER_GRID * ADT_CELLS_PER_GRID ||
+                size < sizeof(adt_MCNK) - 8)
+                return false;
             cells[mcnk_count / ADT_CELLS_PER_GRID][mcnk_count % ADT_CELLS_PER_GRID] = (adt_MCNK*)ptr;
             size_t chunkSize = sizeof(adt_MCNK);
 
             // Fill sub chunk
             while (chunkSize < size)
             {
-                uint32 subHeader = *(uint32*)(ptr + chunkSize);
-                uint32 subSize = *(uint32*)(ptr + chunkSize + 4);
+                uint32 subHeader;
+                uint32 subSize;
+                std::memcpy(&subHeader, ptr + chunkSize, sizeof(subHeader));
+                std::memcpy(&subSize, ptr + chunkSize + 4, sizeof(subSize));
+                if (subSize > size - chunkSize)
+                    return false;
 
                 if (subHeader == MCVTMagic.fcc)
                 {
+                    if (subSize != sizeof(adt_MCVT) - 8)
+                        return false;
                     cellsMcvt[(mcnk_count) / ADT_CELLS_PER_GRID][(mcnk_count) % ADT_CELLS_PER_GRID] = (adt_MCVT*)(ptr + chunkSize);
                     break;
                 }

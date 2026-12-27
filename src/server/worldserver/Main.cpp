@@ -19,6 +19,7 @@
 /// @{
 /// \file
 
+#include <cstdio>
 #include <openssl/opensslv.h>
 #include <openssl/crypto.h>
 
@@ -120,6 +121,7 @@ private:
 void SignalHandler(boost::system::error_code const& error, int signalNumber);
 AsyncAcceptor* StartRaSocketAcceptor(Trinity::Asio::IoContext& ioContext);
 bool StartDB();
+bool UpdateDatabasesOnly();
 void StopDB();
 void WorldUpdateLoop();
 void ClearOnlineAccounts();
@@ -216,6 +218,15 @@ extern int main(int argc, char** argv)
         }
     );
 
+    if (vm.count("update-databases-only"))
+    {
+        if (!UpdateDatabasesOnly())
+            return 1;
+
+        TC_LOG_INFO("server.worldserver", "Database updates completed.");
+        return 0;
+    }
+
     OpenSSLCrypto::threadsSetup(boost::dll::program_location().remove_filename());
 
     auto opensslHandle = Trinity::make_unique_ptr_with_deleter(&dummy, [](void*) { OpenSSLCrypto::threadsCleanup(); });
@@ -237,6 +248,11 @@ extern int main(int argc, char** argv)
             return 1;
         }
     }
+    auto pidFileHandle = Trinity::make_unique_ptr_with_deleter(&dummy, [pidFile](void*)
+    {
+        if (!pidFile.empty())
+            std::remove(pidFile.c_str());
+    });
 
     // Set signal handlers (this must be done before starting IoContext threads, because otherwise they would unblock and exit)
     boost::asio::signal_set signals(*ioContext, SIGINT, SIGTERM);
@@ -277,7 +293,8 @@ extern int main(int argc, char** argv)
 
     // Initialize the World
     //sSecretMgr->Initialize();
-    sWorld->SetInitialWorldSettings();
+    if (!sWorld->SetInitialWorldSettings())
+        return 1;
 
     auto outdoorPvpMgrHandle = Trinity::make_unique_ptr_with_deleter(sOutdoorPvPMgr, [](OutdoorPvPMgr* mgr) { mgr->Die(); });
 
@@ -286,6 +303,15 @@ extern int main(int argc, char** argv)
 
     // unload battleground templates before different singletons destroyed
     auto battlegroundMgrHandle = Trinity::make_unique_ptr_with_deleter(sBattlegroundMgr, [](BattlegroundMgr* mgr) { mgr->DeleteAllBattlegrounds(); });
+
+#if defined(__ANDROID__)
+    if (sConfigMgr->GetBoolDefault("Ra.Enable", false) ||
+        sConfigMgr->GetBoolDefault("SOAP.Enabled", false))
+    {
+        TC_LOG_ERROR("server.worldserver", "RA and SOAP listeners are disabled on Android");
+        return 1;
+    }
+#endif
 
     // Start the Remote Access port (acceptor) if enabled
     std::unique_ptr<AsyncAcceptor> raAcceptor;
@@ -635,6 +661,24 @@ bool LoadRealmInfo(Trinity::Asio::IoContext& ioContext)
     realm.PopulationLevel = fields[10].GetFloat();
     realm.Build = fields[11].GetUInt32();
     return true;
+}
+
+bool UpdateDatabasesOnly()
+{
+    MySQL::Library_Init();
+
+    DatabaseLoader loader("server.worldserver", DatabaseLoader::DATABASE_NONE);
+    loader
+        .AddDatabase(LoginDatabase, "Login")
+        .AddDatabase(CharacterDatabase, "Character")
+        .AddDatabase(WorldDatabase, "World");
+#ifdef PLAYERBOTS
+    loader.AddDatabase(PlayerbotsDatabase, "Playerbots");
+#endif
+    bool const loaded = loader.Load(false);
+    loader.CloseDatabases();
+    MySQL::Library_End();
+    return loaded;
 }
 
 /// Initialize connection to the databases

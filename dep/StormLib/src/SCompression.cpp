@@ -215,7 +215,10 @@ int Decompress_ZLIB(char * pbOutBuffer, int * pcbOutBuffer, char * pbInBuffer, i
         *pcbOutBuffer = z.total_out;
         inflateEnd(&z);
     }
-    return nResult;
+
+    // The callers only know zero as a failure, zlib reports damaged data with
+    // negative codes. Z_BUF_ERROR alone can also mean that all fitted in.
+    return (nResult >= Z_OK || nResult == Z_BUF_ERROR) ? 1 : 0;
 }
 
 /******************************************************************************/

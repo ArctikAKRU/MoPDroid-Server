@@ -21,6 +21,9 @@
 #include "Config.h"
 #include "MapDefines.h"
 
+static_assert(TRINITY_ENDIAN == TRINITY_LITTLEENDIAN,
+    "Map and collision file loaders require a little-endian target");
+
 namespace MMAP
 {
     constexpr char MAP_FILE_NAME_FORMAT[] = "%s/mmaps/%04i.mmap";
@@ -154,32 +157,44 @@ namespace MMAP
             return false;
         }
 
-        long pos = ftell(file);
-        fseek(file, 0, SEEK_END);
-        if (pos < 0 || static_cast<int32>(fileHeader.size) > ftell(file) - pos)
+        std::streamoff pos = ftell(file);
+        if (pos < 0 || fseek(file, 0, SEEK_END) != 0)
+        {
+            TC_LOG_ERROR("maps", "MMAP:loadMap: %04u_%02i_%02i.mmtile has corrupted data size", mapId, x, y);
+            fclose(file);
+            return false;
+        }
+        std::streamoff endPos = ftell(file);
+        if (endPos < pos || static_cast<std::streamoff>(fileHeader.size) > endPos - pos)
         {
             TC_LOG_ERROR("maps", "MMAP:loadMap: %04u_%02i_%02i.mmtile has corrupted data size", mapId, x, y);
             fclose(file);
             return false;
         }
 
-        fseek(file, pos, SEEK_SET);
+        if (fseek(file, static_cast<long>(pos), SEEK_SET) != 0)
+        {
+            TC_LOG_ERROR("maps", "MMAP:loadMap: %04u_%02i_%02i.mmtile seek failed", mapId, x, y);
+            fclose(file);
+            return false;
+        }
 
-        unsigned char* data = (unsigned char*)dtAlloc(fileHeader.size, DT_ALLOC_PERM);
-        ASSERT(data);
+        void* rawData = dtAlloc(fileHeader.size, DT_ALLOC_PERM);
+        ASSERT(rawData);
+        unsigned char* data = static_cast<unsigned char*>(rawData);
 
         size_t result = fread(data, fileHeader.size, 1, file);
         if (!result)
         {
             TC_LOG_ERROR("maps", "MMAP:loadMap: Bad header or data in mmap %04u_%02i_%02i.mmtile", mapId, x, y);
-            dtFree(data);
+            dtFree(rawData);
             fclose(file);
             return false;
         }
 
         fclose(file);
 
-        dtMeshHeader* header = (dtMeshHeader*)data;
+        dtMeshHeader* header = static_cast<dtMeshHeader*>(rawData);
         dtTileRef tileRef = 0;
 
         // memory allocated for data is now managed by detour, and will be deallocated when the tile is removed
@@ -193,7 +208,7 @@ namespace MMAP
         else
         {
             TC_LOG_ERROR("maps", "MMAP:loadMap: Could not load %04u_%02i_%02i.mmtile into navmesh", mapId, x, y);
-            dtFree(data);
+            dtFree(rawData);
             return false;
         }
     }

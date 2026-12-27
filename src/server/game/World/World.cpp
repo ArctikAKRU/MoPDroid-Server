@@ -1788,7 +1788,7 @@ void World::LoadRates(bool loading)
 }
 
 /// Initialize the World
-void World::SetInitialWorldSettings()
+bool World::SetInitialWorldSettings()
 {
     ///- Server startup begin
     uint32 startupBegin = getMSTime();
@@ -1831,7 +1831,7 @@ void World::SetInitialWorldSettings()
         || !MapManager::ExistMapAndVMap(860, 1471.67f, 3466.25f))))
     {
         TC_LOG_ERROR("server.loading", "Correct *.map files not found in path '%smaps' or *.vmtree/*.vmtile files in '%svmaps'. Please place *.map/*.vmtree/*.vmtile files in appropriate directories or correct the DataDir value in the worldserver.conf file.", m_dataPath.c_str(), m_dataPath.c_str());
-        exit(1);
+        return false;
     }
 
     ///- Initialize pool manager
@@ -1844,7 +1844,7 @@ void World::SetInitialWorldSettings()
 
     TC_LOG_INFO("server.loading", "Loading Trinity strings...");
     if (!sObjectMgr->LoadTrinityStrings())
-        exit(1);                                            // Error message displayed in function already
+        return false;                                       // Error message displayed in function already
 
     ///- Update the realm entry in the database with the realm type from the config file
     //No SQL injection as values are treated as integers
@@ -1857,12 +1857,14 @@ void World::SetInitialWorldSettings()
 
     ///- Load the DBC files
     TC_LOG_INFO("server.loading", "Initialize data stores...");
-    sDBCManager.LoadDBCStores(m_dataPath, m_defaultDbcLocale);
-    m_availableDbcLocaleMask = sDB2Manager.LoadStores(m_dataPath, m_defaultDbcLocale);
+    if (!sDBCManager.LoadDBCStores(m_dataPath, m_defaultDbcLocale))
+        return false;
+    if (!sDB2Manager.LoadStores(m_dataPath, m_defaultDbcLocale, m_availableDbcLocaleMask))
+        return false;
     if (!(m_availableDbcLocaleMask & (1 << m_defaultDbcLocale)))
     {
         TC_LOG_FATAL("server.loading", "Unable to load db2/dbc files for %s locale specified in DBC.Locale config!", localeNames[m_defaultDbcLocale]);
-        exit(1);
+        return false;
     }
 
     // Load cinematic cameras
@@ -2168,7 +2170,8 @@ void World::SetInitialWorldSettings()
     sSpellMgr->LoadSpellLinked();
 
     TC_LOG_INFO("server.loading", "Loading Player Create Data...");
-    sObjectMgr->LoadPlayerInfo();
+    if (!sObjectMgr->LoadPlayerInfo())
+        return false;
 
     TC_LOG_INFO("server.loading", "Loading Exploration BaseXP Data...");
     sObjectMgr->LoadExplorationBaseXP();
@@ -2182,7 +2185,8 @@ void World::SetInitialWorldSettings()
     sObjectMgr->LoadPetNumber();
 
     TC_LOG_INFO("server.loading", "Loading pet level stats...");
-    sObjectMgr->LoadPetLevelInfo();
+    if (!sObjectMgr->LoadPetLevelInfo())
+        return false;
 
     TC_LOG_INFO("server.loading", "Loading Player level dependent mail rewards...");
     sObjectMgr->LoadMailLevelRewards();
@@ -2573,6 +2577,8 @@ void World::SetInitialWorldSettings()
 
     if (uint32 realmId = sConfigMgr->GetIntDefault("RealmID", 0)) // 0 reserved for auth
         sLog->SetRealmId(realmId);
+
+    return true;
 }
 
 void World::RecordTimeDiff(const char *text, ...)

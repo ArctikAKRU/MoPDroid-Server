@@ -20,6 +20,7 @@
 #ifndef DBCFILE_H
 #define DBCFILE_H
 #include <cassert>
+#include <cstring>
 #include <string>
 #include "StormLib.h"
 
@@ -57,19 +58,25 @@ class DBCFile
                 float getFloat(size_t field) const
                 {
                     assert(field < file._fieldCount);
-                    return *reinterpret_cast<float*>(offset + field * 4);
+                    float value;
+                    std::memcpy(&value, offset + field * 4, sizeof(value));
+                    return value;
                 }
 
                 unsigned int getUInt(size_t field) const
                 {
                     assert(field < file._fieldCount);
-                    return *reinterpret_cast<unsigned int*>(offset + field * 4);
+                    unsigned int value;
+                    std::memcpy(&value, offset + field * 4, sizeof(value));
+                    return value;
                 }
 
                 int getInt(size_t field) const
                 {
                     assert(field < file._fieldCount);
-                    return *reinterpret_cast<int*>(offset + field * 4);
+                    int value;
+                    std::memcpy(&value, offset + field * 4, sizeof(value));
+                    return value;
                 }
 
                 char const* getString(size_t field) const

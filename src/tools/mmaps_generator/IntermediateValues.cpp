@@ -19,6 +19,10 @@
 
 #include "IntermediateValues.h"
 
+#include <cerrno>
+#include <cstdio>
+#include <system_error>
+
 namespace MMAP
 {
     IntermediateValues::~IntermediateValues()
@@ -32,28 +36,42 @@ namespace MMAP
 
     void IntermediateValues::writeIV(uint32 mapID, uint32 tileX, uint32 tileY)
     {
-        char fileName[255];
-        char tileString[25];
-        sprintf(tileString, "[%02u,%02u]: ", tileX, tileY);
+        char tileString[32];
+        snprintf(tileString, sizeof(tileString), "[%02u,%02u]: ", tileX, tileY);
 
         printf("%sWriting debug output...                       \r", tileString);
 
-        std::string name("meshes/%04u_%02i_%02i.");
-
 #define DEBUG_WRITE(fileExtension,data) \
     do { \
-    sprintf(fileName, (name + fileExtension).c_str(), mapID, tileY, tileX); \
-    FILE* file = fopen(fileName, "wb"); \
+    char partName[64]; \
+    snprintf(partName, sizeof(partName), "%04u_%02u_%02u.%s", \
+        mapID, tileY, tileX, fileExtension); \
+    std::string fullName = std::string("meshes/") + partName; \
+    FILE* file = fopen(fullName.c_str(), "wb"); \
     if (!file) \
         { \
-        char message[1024]; \
-        sprintf(message, "%sFailed to open %s for writing!\n",  tileString, fileName); \
-        perror(message); \
+        const int err = errno ? errno : EIO; \
+        fprintf(stderr, "%sCannot open %s: %s\n", tileString, \
+            fullName.c_str(), \
+            std::generic_category().message(err).c_str()); \
         } \
-            else \
-            debugWrite(file, data); \
-            if (file) fclose(file); \
-            printf("%sWriting debug output...                       \r", tileString); \
+    else \
+        { \
+        errno = 0; \
+        debugWrite(file, data); \
+        const bool writeBad = ferror(file) != 0; \
+        int err = errno; \
+        const bool closeBad = fclose(file) != 0; \
+        if (closeBad && !writeBad) \
+            err = errno; \
+        if (writeBad || closeBad) \
+            { \
+            fprintf(stderr, "%sCannot write %s: %s\n", tileString, \
+                fullName.c_str(), \
+                std::generic_category().message(err ? err : EIO).c_str()); \
+            } \
+        } \
+    printf("%sWriting debug output...                       \r", tileString); \
     } while (false)
 
         if (heightfield)
@@ -202,15 +220,29 @@ namespace MMAP
 
     void IntermediateValues::generateObjFile(uint32 mapID, uint32 tileX, uint32 tileY, MeshData &meshData)
     {
-        char objFileName[255];
-        sprintf(objFileName, "meshes/map%04u_%02u_%02u.obj", mapID, tileY, tileX);
+        char tileString[32];
+        snprintf(tileString, sizeof(tileString), "[%02u,%02u]: ", tileX, tileY);
 
-        FILE* objFile = fopen(objFileName, "wb");
+        auto reportOpenError = [&](const std::string& path, int err) {
+            fprintf(stderr, "%sCannot open %s: %s\n", tileString,
+                path.c_str(),
+                std::generic_category().message(err).c_str());
+        };
+        auto reportWriteError = [&](const std::string& path, int err) {
+            fprintf(stderr, "%sCannot write %s: %s\n", tileString,
+                path.c_str(),
+                std::generic_category().message(err).c_str());
+        };
+
+        char partName[64];
+        snprintf(partName, sizeof(partName), "map%04u_%02u_%02u.obj",
+            mapID, tileY, tileX);
+        std::string objFileName = std::string("meshes/") + partName;
+
+        FILE* objFile = fopen(objFileName.c_str(), "wb");
         if (!objFile)
         {
-            char message[1024];
-            sprintf(message, "Failed to open %s for writing!\n", objFileName);
-            perror(message);
+            reportOpenError(objFileName, errno ? errno : EIO);
             return;
         }
 
@@ -227,52 +259,69 @@ namespace MMAP
         int* tris = allTris.getCArray();
         int triCount = allTris.size() / 3;
 
+        errno = 0;
         for (int i = 0; i < allVerts.size() / 3; i++)
             fprintf(objFile, "v %f %f %f\n", verts[i*3], verts[i*3 + 1], verts[i*3 + 2]);
 
         for (int i = 0; i < allTris.size() / 3; i++)
             fprintf(objFile, "f %i %i %i\n", tris[i*3] + 1, tris[i*3 + 1] + 1, tris[i*3 + 2] + 1);
 
-        fclose(objFile);
+        bool writeBad = ferror(objFile) != 0;
+        int err = errno;
+        bool closeBad = fclose(objFile) != 0;
+        if (closeBad && !writeBad)
+            err = errno;
+        if (writeBad || closeBad)
+            reportWriteError(objFileName, err ? err : EIO);
 
-
-        char tileString[25];
-        sprintf(tileString, "[%02u,%02u]: ", tileY, tileX);
         printf("%sWriting debug output...                       \r", tileString);
 
-        sprintf(objFileName, "meshes/%04u.map", mapID);
+        snprintf(partName, sizeof(partName), "%04u.map", mapID);
+        objFileName = std::string("meshes/") + partName;
 
-        objFile = fopen(objFileName, "wb");
+        objFile = fopen(objFileName.c_str(), "wb");
         if (!objFile)
         {
-            char message[1024];
-            sprintf(message, "Failed to open %s for writing!\n", objFileName);
-            perror(message);
+            reportOpenError(objFileName, errno ? errno : EIO);
             return;
         }
 
         char b = '\0';
-        fwrite(&b, sizeof(char), 1, objFile);
-        fclose(objFile);
+        errno = 0;
+        bool wrote = fwrite(&b, sizeof(char), 1, objFile) == 1;
+        writeBad = ferror(objFile) != 0;
+        err = errno;
+        closeBad = fclose(objFile) != 0;
+        if (closeBad && !writeBad)
+            err = errno;
+        if (closeBad || writeBad || !wrote)
+            reportWriteError(objFileName, err ? err : EIO);
 
-        sprintf(objFileName, "meshes/%04u_%02u_%02u.mesh", mapID, tileY, tileX);
-        objFile = fopen(objFileName, "wb");
+        snprintf(partName, sizeof(partName), "%04u_%02u_%02u.mesh",
+            mapID, tileY, tileX);
+        objFileName = std::string("meshes/") + partName;
+        objFile = fopen(objFileName.c_str(), "wb");
         if (!objFile)
         {
-            char message[1024];
-            sprintf(message, "Failed to open %s for writing!\n", objFileName);
-            perror(message);
+            reportOpenError(objFileName, errno ? errno : EIO);
             return;
         }
 
-        fwrite(&vertCount, sizeof(int), 1, objFile);
-        fwrite(verts, sizeof(float), vertCount*3, objFile);
-        fflush(objFile);
-
-        fwrite(&triCount, sizeof(int), 1, objFile);
-        fwrite(tris, sizeof(int), triCount*3, objFile);
-        fflush(objFile);
-
-        fclose(objFile);
+        errno = 0;
+        bool ok = fwrite(&vertCount, sizeof(int), 1, objFile) == 1 &&
+                  fwrite(verts, sizeof(float), vertCount*3, objFile) ==
+                      size_t(vertCount*3) &&
+                  fflush(objFile) == 0 &&
+                  fwrite(&triCount, sizeof(int), 1, objFile) == 1 &&
+                  fwrite(tris, sizeof(int), triCount*3, objFile) ==
+                      size_t(triCount*3) &&
+                  fflush(objFile) == 0;
+        writeBad = ferror(objFile) != 0;
+        err = errno;
+        closeBad = fclose(objFile) != 0;
+        if (closeBad && !writeBad)
+            err = errno;
+        if (!ok || writeBad || closeBad)
+            reportWriteError(objFileName, err ? err : EIO);
     }
 }

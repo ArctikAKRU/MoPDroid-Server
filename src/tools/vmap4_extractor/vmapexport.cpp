@@ -41,6 +41,9 @@
 //#pragma comment(lib, "Winmm.lib")
 
 #include <map>
+#include <set>
+#include <cstring>
+#include <cstdlib>
 
 //From Extractor
 #include "adtfile.h"
@@ -61,6 +64,9 @@
 
 HANDLE WorldMpq = NULL;
 HANDLE LocaleMpq = NULL;
+
+SourceProblems Problems;
+std::vector<std::string> WorldMpqChain;
 
 uint32 CONF_TargetBuild = 18273;              // 5.4.8.18273
 
@@ -109,11 +115,14 @@ typedef struct
 } map_id;
 
 std::vector<map_id> map_ids;
+std::set<uint32> map_filter;
 uint32 map_count;
 uint16 *LiqType = 0;
 char output_path[128]=".";
 char input_path[1024]=".";
 bool preciseVectorData = false;
+bool skipGameobjectModels = false;
+char const* gameobjectTable = "";
 std::unordered_map<std::string, WMODoodadData> WmoDoodads;
 
 // Constants
@@ -138,6 +147,7 @@ bool LoadLocaleMPQFile(int locale)
         {
             _tprintf(_T("Loading %s locale MPQs\n"), LocalesT[locale]);
             _tprintf(_T("Cannot open archive %s\n"), buff);
+            Problems.Archive(buff, GetLastError());
         }
         return false;
     }
@@ -165,8 +175,12 @@ bool LoadLocaleMPQFile(int locale)
 
         if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
         {
-            if (GetLastError() != ERROR_FILE_NOT_FOUND)
+            DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND)
+            {
                 _tprintf(_T("Cannot open patch archive %s\n"), buff);
+                Problems.Archive(buff, error);
+            }
             continue;
         }
     }
@@ -182,10 +196,12 @@ void LoadCommonMPQFiles(uint32 build)
     _tprintf(_T("Loading common MPQ files\n"));
     if (!SFileOpenArchive(filename, 0, MPQ_OPEN_READ_ONLY, &WorldMpq))
     {
-        if (GetLastError() != ERROR_PATH_NOT_FOUND)
-            _tprintf(_T("Cannot open archive %s\n"), filename);
+        DWORD error = GetLastError();
+        _tprintf(_T("Cannot open archive %s\n"), filename);
+        Problems.Archive(filename, error);
         return;
     }
+    WorldMpqChain.push_back(filename);
 
     int count = sizeof(CONF_mpq_list) / sizeof(char*);
     for (int i = 1; i < count; ++i)
@@ -196,13 +212,19 @@ void LoadCommonMPQFiles(uint32 build)
         _stprintf(filename, _T("%s%s"), input_path, CONF_mpq_list[i]);
         if (!SFileOpenPatchArchive(WorldMpq, filename, "", 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
+            DWORD error = GetLastError();
+            if (error != ERROR_PATH_NOT_FOUND)
                 _tprintf(_T("Cannot open archive %s\n"), filename);
             else
                 _tprintf(_T("Not found %s\n"), filename);
+            // Without it there would be maps without walls
+            Problems.Archive(filename, error);
         }
         else
+        {
+            WorldMpqChain.push_back(filename);
             _tprintf(_T("Loaded %s\n"), filename);
+        }
     }
 
     char const* prefix = NULL;
@@ -227,14 +249,18 @@ void LoadCommonMPQFiles(uint32 build)
 
         if (!SFileOpenPatchArchive(WorldMpq, filename, prefix, 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
+            DWORD error = GetLastError();
+            if (error != ERROR_PATH_NOT_FOUND && error != ERROR_FILE_NOT_FOUND)
+            {
                 _tprintf(_T("Cannot open patch archive %s\n"), filename);
+                Problems.Archive(filename, error);
+            }
             else
                 _tprintf(_T("Not found %s\n"), filename);
             continue;
         }
-        else
-            _tprintf(_T("Loaded %s\n"), filename);
+        WorldMpqChain.push_back(filename);
+        _tprintf(_T("Loaded %s\n"), filename);
     }
 
     printf("\n");
@@ -251,6 +277,16 @@ bool FileExists(const char* file)
         return true;
     }
     return false;
+}
+
+void CloseWritten(FILE* file, char const* name)
+{
+    bool written = !ferror(file);
+    if (fclose(file) || !written)
+    {
+        printf("Fatal error: Could not write file %s\n", name);
+        exit(1);
+    }
 }
 
 void strToLower(char* str)
@@ -276,6 +312,7 @@ void ReadLiquidTypeTableDBC()
     
     if (!SFileOpenArchive(localMPQ, 0, MPQ_OPEN_READ_ONLY, &localeFile))
     {
+        Problems.Archive(localMPQ, GetLastError());
         exit(1);
     }
     
@@ -287,6 +324,7 @@ void ReadLiquidTypeTableDBC()
         if (!SFileOpenFileEx(localeFile, "DBFilesClient\\LiquidType.dbc", SFILE_OPEN_PATCHED_FILE, &dbcFile))
         {
             printf("Fatal error: Cannot find LiquidType.dbc in archive!\n");
+            Problems.Missing(localMPQ, "DBFilesClient\\LiquidType.dbc");
             exit(1);
         }
     }
@@ -295,6 +333,7 @@ void ReadLiquidTypeTableDBC()
     if (!dbc.open())
     {
         printf("Fatal error: Invalid LiquidType.dbc file format!\n");
+        Problems.Explain(localeFile, { localMPQ }, "DBFilesClient\\LiquidType.dbc");
         exit(1);
     }
 
@@ -425,8 +464,8 @@ bool ExtractSingleWmo(std::string& fname)
     fseek(output, 8, SEEK_SET); // store the correct no of vertices
     fwrite(&Wmo_nVertices,sizeof(int),1,output);
     // store the correct no of groups
-    fwrite(&groupCount, sizeof(uint32), 1, output);    
-    fclose(output);
+    fwrite(&groupCount, sizeof(uint32), 1, output);
+    CloseWritten(output, szLocalFile);
 
     // Delete the extracted file in the case of an error
     if (!file_ok)
@@ -513,6 +552,52 @@ bool processArgv(int argc, char ** argv, const char *versionString)
             if (i + 1 < argc)                            // all ok
                 CONF_TargetBuild = atoi(argv[i++ + 1]);
         }
+        else if(strcmp("-m",argv[i]) == 0)
+        {
+            if ((i + 1) >= argc)
+            {
+                result = false;
+                break;
+            }
+            char* list = argv[++i];
+            if (!*list)
+            {
+                result = false;
+                break;
+            }
+            char* cursor = list;
+            while (true)
+            {
+                char* comma = strchr(cursor, ',');
+                if (comma)
+                    *comma = '\0';
+                if (!*cursor || strspn(cursor, "0123456789") != strlen(cursor))
+                {
+                    result = false;
+                    break;
+                }
+                uint64 value = strtoull(cursor, nullptr, 10);
+                if (value > 0xFFFFFFFFull)
+                {
+                    result = false;
+                    break;
+                }
+                map_filter.insert(static_cast<uint32>(value));
+                if (!comma)
+                    break;
+                cursor = comma + 1;
+            }
+            if (!result)
+                break;
+        }
+        else if(strcmp(argv[i], "--skipGameobjects") == 0)
+        {
+            skipGameobjectModels = true;
+        }
+        else if (strcmp(argv[i], "--gameobjects") == 0 && i + 1 < argc)
+        {
+            gameobjectTable = argv[++i];
+        }
         else
         {
             result = false;
@@ -523,11 +608,14 @@ bool processArgv(int argc, char ** argv, const char *versionString)
     if(!result)
     {
         printf("Extract %s.\n",versionString);
-        printf("%s [-?][-s][-l][-d <path>]\n", argv[0]);
+        printf("%s [-?][-s][-l][-d <path>] [-m <map ids>] [--skipGameobjects | --gameobjects <file>]\n", argv[0]);
         printf("   -s : (default) small size (data size optimization), ~500MB less vmap data.\n");
         printf("   -l : large size, ~500MB more vmap data. (might contain more details)\n");
         printf("   -d <path>: Path to the vector data source folder.\n");
         printf("   -b : target build (default %u)\n", CONF_TargetBuild);
+        printf("   -m <ids>: comma-separated map IDs to extract (default all)\n");
+        printf("   --skipGameobjects : skip global GameObjectDisplayInfo model extraction\n");
+        printf("   --gameobjects <file> : take the models of GameObjectDisplayInfo.dbc from this extracted table\n");
         printf("   -? : This message.\n");
     }
 
@@ -581,8 +669,12 @@ int main(int argc, char ** argv)
                     ))
             success = (errno == EEXIST);
 
+    Problems.SetRoot(input_path, "Data/");
     LoadCommonMPQFiles(CONF_TargetBuild);
+    if (Problems.Count())
+        return 1;
 
+    int usedLocale = -1;
     for (int i = 0; i < LOCALES_COUNT; ++i)
     {
         //Open MPQs
@@ -594,7 +686,17 @@ int main(int argc, char ** argv)
         }
 
         printf("Detected and using locale: %s\n", Locales[i]);
+        usedLocale = i;
         break;
+    }
+
+    // Going on with some of the archives would leave out walls and buildings, or take outdated ones
+    if (Problems.Count())
+        return 1;
+    if (usedLocale < 0)
+    {
+        printf("FATAL ERROR: No locale archive found.\n");
+        return 1;
     }
 
     ReadLiquidTypeTableDBC();
@@ -615,28 +717,51 @@ int main(int argc, char ** argv)
         for (unsigned int x = 0; x < map_count; ++x)
         {
             map_ids[x].id = dbc->getRecord(x).getUInt(0);
-            strcpy(map_ids[x].name, dbc->getRecord(x).getString(1));
-            printf("Map - %s\n",map_ids[x].name);
+            snprintf(map_ids[x].name, sizeof(map_ids[x].name), "%s", dbc->getRecord(x).getString(1));
         }
 
         delete dbc;
+        if (!map_filter.empty())
+        {
+            std::set<uint32> found;
+            std::vector<map_id> selected;
+            for (map_id const& entry : map_ids)
+            {
+                if (map_filter.count(entry.id))
+                {
+                    selected.push_back(entry);
+                    found.insert(entry.id);
+                }
+            }
+            if (found.size() != map_filter.size())
+            {
+                printf("ERROR: unknown map id in -m filter.\n");
+                return 1;
+            }
+            map_ids.swap(selected);
+            map_count = static_cast<uint32>(map_ids.size());
+        }
+        for (unsigned int x = 0; x < map_count; ++x)
+            printf("Map - %s\n",map_ids[x].name);
+
         ParsMapFiles();
 
-        // Extract models, listed in GameObjectDisplayInfo.dbc
-        ExtractGameobjectModels(&input_path[0]);
+        if (!skipGameobjectModels)
+            ExtractGameobjectModels(input_path, gameobjectTable);
     }
 
     SFileCloseArchive(LocaleMpq);
     SFileCloseArchive(WorldMpq);
 
     printf("\n");
-    if (!success)
+    delete [] LiqType;
+    if (!success || Problems.Count())
     {
-        printf("ERROR: Extract %s. Work NOT complete.\n   Precise vector data=%d.\nPress any key.\n",versionString, preciseVectorData);
-        getchar();
+        printf("ERROR: Extract %s. Work NOT complete.\n   Precise vector data=%d. Unusable client files: %zu.\n",
+            versionString, preciseVectorData, Problems.Count());
+        return 1;
     }
 
     printf("Extract %s. Work complete. No errors.\n",versionString);
-    delete [] LiqType;
     return 0;
 }

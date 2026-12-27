@@ -23,6 +23,7 @@
 #include "Common.h"
 #include "Errors.h"
 #include "ByteBuffer.h"
+#include <cstring>
 
 /// Interface class for common access
 class DB2StorageBase
@@ -78,21 +79,34 @@ public:
             {
                 case FT_IND:
                 case FT_INT:
-                    buffer << *(uint32*)entry;
+                {
+                    uint32 val;
+                    std::memcpy(&val, entry, sizeof(val));
+                    buffer << val;
                     entry += 4;
                     break;
+                }
                 case FT_FLOAT:
-                    buffer << *(float*)entry;
+                {
+                    float val;
+                    std::memcpy(&val, entry, sizeof(val));
+                    buffer << val;
                     entry += 4;
                     break;
+                }
                 case FT_BYTE:
-                    buffer << *(uint8*)entry;
+                {
+                    uint8 val;
+                    std::memcpy(&val, entry, sizeof(val));
+                    buffer << val;
                     entry += 1;
                     break;
+                }
                 case FT_STRING:
                 {
                     uint32 selectedLocale = locale;
-                    LocalizedString* locStr = *(LocalizedString**)entry;
+                    LocalizedString* locStr = nullptr;
+                    std::memcpy(&locStr, entry, sizeof(locStr));
                     if (locStr->Str[selectedLocale][0] == '\0')
                         selectedLocale = 0;
 
@@ -137,7 +151,7 @@ public:
         _tableHash = db2.GetHash();
 
         // load raw non-string data
-        _dataTable = reinterpret_cast<T*>(db2.AutoProduceData(_format, _indexTableSize, _indexTable.AsChar));
+        _dataTable = static_cast<T*>(static_cast<void*>(db2.AutoProduceData(_format, _indexTableSize, _indexTable.AsChar)));
 
         // create string holders for loaded string fields
         if (char* stringHolders = db2.AutoProduceStringsArrayHolders(_format, (char*)_dataTable))
@@ -178,7 +192,7 @@ public:
 
         char* extraStringHolders = nullptr;
         if (char* dataTable = DB2DatabaseLoader(_fileName).Load(_format, _hotfixStatement, _indexTableSize, _indexTable.AsChar, extraStringHolders, _stringPoolList))
-            _dataTableEx = reinterpret_cast<T*>(dataTable);
+            _dataTableEx = static_cast<T*>(static_cast<void*>(dataTable));
 
         if (extraStringHolders)
             _stringPoolList.push_back(extraStringHolders);

@@ -21,6 +21,7 @@
 #define LOAD_LIB_H
 
 #include "StormLib.h"
+#include "../LoadStatus.h"
 
 #ifdef _WIN32
 typedef __int64            int64;
@@ -75,11 +76,16 @@ struct file_MVER
 class FileLoader{
     uint8  *data;
     uint32  data_size;
+    uint32  load_error;
+    FileLoadStatus load_status;
 public:
     virtual bool prepareLoadedData();
     uint8 *GetData()     {return data;}
     uint32 GetDataSize() {return data_size;}
+    uint32 GetLoadError() const {return load_error;}
+    FileLoadStatus GetLoadStatus() const {return load_status;}
 
+    alignas(4) file_MVER versionData;
     file_MVER *version;
     FileLoader();
     ~FileLoader();

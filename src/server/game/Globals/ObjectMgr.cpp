@@ -3407,7 +3407,7 @@ void ObjectMgr::LoadVehicleAccessories()
     TC_LOG_INFO("server.loading", ">> Loaded %u Vehicle Accessories in %u ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
-void ObjectMgr::LoadPetLevelInfo()
+bool ObjectMgr::LoadPetLevelInfo()
 {
     uint32 oldMSTime = getMSTime();
 
@@ -3417,7 +3417,7 @@ void ObjectMgr::LoadPetLevelInfo()
     if (!result)
     {
         TC_LOG_ERROR("server.loading", ">> Loaded 0 level pet stats definitions. DB table `pet_levelstats` is empty.");
-        return;
+        return true;
     }
 
     uint32 count = 0;
@@ -3481,7 +3481,7 @@ void ObjectMgr::LoadPetLevelInfo()
         if (!pInfo || pInfo[0].health == 0)
         {
             TC_LOG_ERROR("sql.sql", "Creature %u does not have pet stats data for Level 1!", itr->first);
-            exit(1);
+            return false;
         }
 
         // fill level gaps
@@ -3496,6 +3496,7 @@ void ObjectMgr::LoadPetLevelInfo()
     }
 
     TC_LOG_INFO("server.loading", ">> Loaded %u level pet stats definitions in %u ms", count, GetMSTimeDiffToNow(oldMSTime));
+    return true;
 }
 
 PetLevelInfo const* ObjectMgr::GetPetLevelInfo(uint32 creature_id, uint8 level) const
@@ -3544,7 +3545,7 @@ void ObjectMgr::PlayerCreateInfoAddItemHelper(uint32 race_, uint32 class_, uint3
     }
 }
 
-void ObjectMgr::LoadPlayerInfo()
+bool ObjectMgr::LoadPlayerInfo()
 {
     // Load playercreate
     {
@@ -3555,7 +3556,7 @@ void ObjectMgr::LoadPlayerInfo()
         if (!result)
         {
             TC_LOG_ERROR("server.loading", ">> Loaded 0 player create definitions. DB table `playercreateinfo` is empty.");
-            exit(1);
+            return false;
         }
         else
         {
@@ -3981,7 +3982,7 @@ void ObjectMgr::LoadPlayerInfo()
         if (!result)
         {
             TC_LOG_ERROR("server.loading", ">> Loaded 0 level stats definitions. DB table `player_levelstats` is empty.");
-            exit(1);
+            return false;
         }
 
         uint32 count = 0;
@@ -4064,7 +4065,7 @@ void ObjectMgr::LoadPlayerInfo()
                 if (!info->levelInfo || info->levelInfo[0].stats[0] == 0)
                 {
                     TC_LOG_ERROR("sql.sql", "Race %i Class %i Level 1 does not have stats data!", race, class_);
-                    exit(1);
+                    return false;
                 }
 
                 // fill level gaps
@@ -4097,7 +4098,7 @@ void ObjectMgr::LoadPlayerInfo()
         if (!result)
         {
             TC_LOG_ERROR("server.loading", ">> Loaded 0 xp for level definitions. DB table `player_xp_for_level` is empty.");
-            exit(1);
+            return false;
         }
 
         uint32 count = 0;
@@ -4138,6 +4139,7 @@ void ObjectMgr::LoadPlayerInfo()
 
         TC_LOG_INFO("server.loading", ">> Loaded %u xp for level definitions in %u ms", count, GetMSTimeDiffToNow(oldMSTime));
     }
+    return true;
 }
 
 void ObjectMgr::GetPlayerClassLevelInfo(uint32 class_, uint8 level, uint32& baseHP, uint32& baseMana) const
@@ -9108,8 +9110,11 @@ void ObjectMgr::LoadTrainerSpell()
     // For reload case
     _cacheTrainerSpellStore.clear();
 
-    QueryResult result = WorldDatabase.Query("SELECT b.entry, a.spell, a.spellcost, a.reqskill, a.reqskillvalue, a.reqlevel FROM npc_trainer AS a "
-                                             "INNER JOIN npc_trainer AS b ON a.entry = -(b.spell) "
+    // A row with a negative spell takes over the list of the trainer -spell. Those few rows are read first and
+    // looked up by primary key: MariaDB otherwise compares every row with every row (minutes instead of
+    // milliseconds), as it has no table statistics right after an import.
+    QueryResult result = WorldDatabase.Query("SELECT b.entry, a.spell, a.spellcost, a.reqskill, a.reqskillvalue, a.reqlevel FROM npc_trainer AS b "
+                                             "STRAIGHT_JOIN npc_trainer AS a ON a.entry = CAST(-b.spell AS SIGNED) WHERE b.spell <= 0 "
                                              "UNION SELECT * FROM npc_trainer WHERE spell > 0");
 
     if (!result)

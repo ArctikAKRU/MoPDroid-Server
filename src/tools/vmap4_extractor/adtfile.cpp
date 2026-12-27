@@ -126,8 +126,8 @@ bool ADTFile::init(uint32 map_num, uint32 tileX, uint32 tileY)
     dirfile = fopen(dirname.c_str(), "ab");
     if(!dirfile)
     {
-        printf("Can't open dirfile!'%s'\n", dirname.c_str());
-        return false;
+        printf("Fatal error: Could not open file %s\n", dirname.c_str());
+        exit(1);
     }
 
     while (!_file.isEof())
@@ -226,7 +226,7 @@ bool ADTFile::init(uint32 map_num, uint32 tileX, uint32 tileY)
     }
 
     _file.close();
-    fclose(dirfile);
+    CloseWritten(dirfile, dirname.c_str());
     return true;
 }
 

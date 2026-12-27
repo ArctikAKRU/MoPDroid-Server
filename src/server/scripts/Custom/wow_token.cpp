@@ -49,11 +49,11 @@ public:
     {
         if (player->IsInCombat() || player->InArena() || player->InBattleground())
         {
-            ChatHandler(player->GetSession()).PSendSysMessage(player->GetSession()->GetTrinityString(BATTLEPAY_TOKEN_TRINITYSTRING_ERR_INBATTLE));  
+            ChatHandler(player->GetSession()).PSendSysMessage("%s", player->GetSession()->GetTrinityString(BATTLEPAY_TOKEN_TRINITYSTRING_ERR_INBATTLE));
         }
         else if (!sWorld->getBoolConfig(CONFIG_WOW_TOKEN))
         {
-            ChatHandler(player->GetSession()).PSendSysMessage(player->GetSession()->GetTrinityString(BATTLEPAY_TOKEN_TRINITYSTRING_ERR_DISABLED));
+            ChatHandler(player->GetSession()).PSendSysMessage("%s", player->GetSession()->GetTrinityString(BATTLEPAY_TOKEN_TRINITYSTRING_ERR_DISABLED));
             player->CastSpell(player, 27880, true);
         }
         else
@@ -68,7 +68,7 @@ public:
             }
             else
             {
-                ChatHandler(player->GetSession()).PSendSysMessage(player->GetSession()->GetTrinityString(BATTLEPAY_TOKEN_TRINITYSTRING_ERR_NOTENOUGH));
+                ChatHandler(player->GetSession()).PSendSysMessage("%s", player->GetSession()->GetTrinityString(BATTLEPAY_TOKEN_TRINITYSTRING_ERR_NOTENOUGH));
             }
         }
         return true;

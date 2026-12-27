@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#965607</color>
+    <color name="dashboard_background">#11151B</color>
+    <color name="dashboard_card">#1D252D</color>
+    <color name="dashboard_gold">#D9B978</color>
+    <color name="dashboard_header">#F0DFBD</color>
+    <color name="dashboard_healthy">#4ADE80</color>
+    <color name="dashboard_secondary">#A1A1AA</color>
+    <color name="dashboard_control">#2C3038</color>
+    <color name="dashboard_divider">#343A40</color>
+</resources>

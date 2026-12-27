@@ -331,6 +331,7 @@ public:
 class ADT_file : public FileLoader{
 public:
     bool prepareLoadedData();
+    bool validateLoadedOffsets();
     ADT_file();
     ~ADT_file();
     void free();

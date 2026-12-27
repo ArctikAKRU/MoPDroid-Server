@@ -30,6 +30,9 @@
 
 using G3D::Vector3;
 
+static_assert(TRINITY_ENDIAN == TRINITY_LITTLEENDIAN,
+    "Map and collision file loaders require a little-endian target");
+
 namespace VMAP
 {
     class MapRayCallback

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The artwork is square with round corners and has its own golden frame. It fills the visible window (18% to 82% of
+     the layer) from edge to edge; the sides differ because the picture has 14 empty lines below and 2 at the right.
+     A round launcher cuts the corners of the frame and nothing inside. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/mopdroid_server"
+    android:insetLeft="16.2%"
+    android:insetTop="16.5%"
+    android:insetRight="16.1%"
+    android:insetBottom="15.8%" />

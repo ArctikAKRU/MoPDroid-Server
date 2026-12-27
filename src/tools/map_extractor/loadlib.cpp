@@ -21,6 +21,7 @@
 
 #include "loadlib.h"
 #include <cstdio>
+#include <cstring>
 
 u_map_fcc MverMagic = { {'R','E','V','M'} };
 
@@ -28,6 +29,8 @@ FileLoader::FileLoader()
 {
     data = 0;
     data_size = 0;
+    load_error = 0;
+    load_status = FileLoadStatus::Ok;
     version = 0;
 }
 
@@ -39,27 +42,56 @@ FileLoader::~FileLoader()
 bool FileLoader::loadFile(HANDLE mpq, char* filename, bool log)
 {
     free();
+    load_error = 0;
+    load_status = FileLoadStatus::OpenError;
     HANDLE file;
     if (!SFileOpenFileEx(mpq, filename, SFILE_OPEN_PATCHED_FILE, &file))
     {
+        load_error = GetLastError();
+        load_status = ClassifyFileLoad(false,
+            load_error == ERROR_FILE_NOT_FOUND, false, false, 0, 0, false);
         if (log)
             printf("No such file %s\n", filename);
         return false;
     }
 
-    data_size = SFileGetFileSize(file, NULL);
-    data = new uint8[data_size];
-    if (data)
+    DWORD sizeHigh = 0;
+    data_size = SFileGetFileSize(file, &sizeHigh);
+    if (data_size == SFILE_INVALID_SIZE || sizeHigh != 0 ||
+        data_size > 64u * 1024u * 1024u)
     {
-        SFileReadFile(file, data, data_size, NULL/*bytesRead*/, NULL);
-        if (prepareLoadedData())
-        {
-            SFileCloseFile(file);
-            return true;
-        }
+        load_error = ERROR_FILE_CORRUPT;
+        load_status = ClassifyFileLoad(true, false, false, false, 0, 0, false);
+        if (log)
+            printf("Error loading %s\n", filename);
+        SFileCloseFile(file);
+        free();
+        return false;
     }
-
-    printf("Error loading %s\n", filename);
+    data = new uint8[data_size];
+    if (!data)
+    {
+        load_error = ERROR_NOT_ENOUGH_MEMORY;
+        load_status = ClassifyFileLoad(true, false, true, false, 0, data_size, false);
+        if (log)
+            printf("Error loading %s\n", filename);
+        SFileCloseFile(file);
+        free();
+        return false;
+    }
+    DWORD readBytes = 0;
+    bool readOk = SFileReadFile(file, data, data_size, &readBytes, NULL);
+    uint32 readError = readOk ? 0 : GetLastError();
+    bool parsed = readOk && readBytes == data_size && prepareLoadedData();
+    load_status = ClassifyFileLoad(true, false, true, readOk, readBytes, data_size, parsed);
+    if (load_status == FileLoadStatus::Ok)
+    {
+        SFileCloseFile(file);
+        return true;
+    }
+    load_error = readError ? readError : ERROR_FILE_CORRUPT;
+    if (log)
+        printf("Error loading %s\n", filename);
     SFileCloseFile(file);
     free();
     return false;
@@ -67,8 +99,10 @@ bool FileLoader::loadFile(HANDLE mpq, char* filename, bool log)
 
 bool FileLoader::prepareLoadedData()
 {
-    // Check version
-    version = reinterpret_cast<file_MVER*>(data);
+    if (!data || data_size < sizeof(file_MVER))
+        return false;
+    std::memcpy(&versionData, data, sizeof(file_MVER));
+    version = &versionData;
     if (version->fcc != MverMagic.fcc)
         return false;
     if (version->ver != FILE_FORMAT_VERSION)

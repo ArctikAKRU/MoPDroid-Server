@@ -136,6 +136,13 @@ struct map_liquidHeader
     float  liquidLevel;
 };
 
+static_assert(TRINITY_ENDIAN == TRINITY_LITTLEENDIAN,
+    "Map and collision file loaders require a little-endian target");
+static_assert(sizeof(map_fileheader) == 44, "Unexpected map_fileheader layout");
+static_assert(sizeof(map_areaHeader) == 8, "Unexpected map_areaHeader layout");
+static_assert(sizeof(map_heightHeader) == 16, "Unexpected map_heightHeader layout");
+static_assert(sizeof(map_liquidHeader) == 16, "Unexpected map_liquidHeader layout");
+
 enum ZLiquidStatus: uint32
 {
     LIQUID_MAP_NO_WATER     = 0x00000000,
@@ -263,6 +270,12 @@ struct InstanceTemplate
     bool AllowMount;
 };
 
+#if defined(__GNUC__)
+#pragma pack()
+#else
+#pragma pack(pop)
+#endif
+
 enum LevelRequirementVsMode
 {
     LEVELREQUIREMENT_HEROIC = 70
@@ -286,12 +299,6 @@ struct ZoneDynamicInfo
     };
     std::vector<LightOverride> LightOverrides;
 };
-
-#if defined(__GNUC__)
-#pragma pack()
-#else
-#pragma pack(pop)
-#endif
 
 #define MAX_HEIGHT            100000.0f                     // can be use for find ground height at surface
 #define INVALID_HEIGHT       -100000.0f                     // for check, must be equal to VMAP_INVALID_HEIGHT, real value for unknown height is VMAP_INVALID_HEIGHT_VALUE

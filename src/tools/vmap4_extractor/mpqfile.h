@@ -31,9 +31,15 @@
 #include <iostream>
 #include <deque>
 #include "StormLib.h"
+#include "../SourceProblem.h"
 #include "Define.h" 
 
 using namespace std;
+
+// What of the client could not be read. The work is not complete then.
+extern SourceProblems Problems;
+// The archives of WorldMpq in the order they were opened
+extern std::vector<std::string> WorldMpqChain;
 
 class MPQFile
 {

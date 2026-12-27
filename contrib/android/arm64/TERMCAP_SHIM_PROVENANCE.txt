@@ -1,0 +1,53 @@
+Android ARM64 Readline termcap shim provenance
+==============================================
+
+Component: GNU Readline 8.3
+Source tree: /work/build/readline-src
+Staged tree: /work/build/readline-arm64/stage
+License: GNU General Public License version 3 (staged as COPYING and
+         committed under contrib/android/arm64/licenses/Readline-COPYING)
+
+Adaptation
+----------
+Android bionic does not provide the legacy termcap API required by
+Readline. contrib/android/arm64/termcap_stub.c (copied here as
+termcap_stub.c) is an original, minimal link-compatibility shim that
+supplies the symbols Readline references:
+
+  PC, UP, BC, ospeed,
+  tgetent, tgetflag, tgetnum, tgetstr, tputs, tgoto
+
+tgetent() returns -1 so Readline selects its built-in fallback terminal
+handling instead of reading a termcap/terminfo database. tgetflag() and
+tgetnum() return "not found"; tgetstr() returns NULL; tgoto() returns an
+empty string; tputs() forwards characters to the supplied callback.
+
+The shim is not a termcap implementation and provides no terminal
+database parsing on Android.
+
+Build integration
+-----------------
+Readline was configured for aarch64-linux-android with:
+
+  --host=aarch64-linux-android --prefix=/work/build/readline-arm64/stage
+  --disable-shared --enable-static
+  CC=/ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang
+  CFLAGS="-O2 -fPIC"
+
+termcap_stub.c was compiled with the same NDK clang and flags. Its object
+member termcap_stub.o is present in the staged static archive
+libreadline.a. The staged archive also contains COPYING and this notice.
+libhistory.a is staged separately and does not require the shim.
+
+The canonical shim source is maintained in the repository at
+contrib/android/arm64/termcap_stub.c. Its SHA-256 is:
+
+  1f17f4780eb6f1fd4b0f4486b06a102200495639d04623a110f06802b5b09834
+
+Distribution notes
+------------------
+Readline is GPL-3.0. Because the worldserver links Readline statically,
+distributing a combined binary requires providing the corresponding source
+and license texts and confirming compatibility with the project's own
+licensing terms (COPYING.md is GPL-2.0; doc/GPL-3.0.txt is also present).
+See doc/ANDROID_ARM64_BUILD.md for the full dependency and license summary.

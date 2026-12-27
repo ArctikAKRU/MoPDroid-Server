@@ -95,7 +95,8 @@ public:
 
     static DB2Manager& Instance();
 
-    uint32 LoadStores(std::string const& dataPath, uint32 defaultLocale);
+    [[nodiscard]] bool LoadStores(std::string const& dataPath, uint32 defaultLocale,
+                                  uint32& availableDb2Locales);
     DB2StorageBase const* GetStorage(uint32 type) const;
 
     void LoadHotfixData();

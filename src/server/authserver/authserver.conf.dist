@@ -58,9 +58,9 @@ RealmServerPort = 3724
 #
 #    BindIP
 #        Description: Bind auth server to IP/hostname
-#        Default:     "0.0.0.0" - (Bind to all IPs on the system)
+#        Default:     "127.0.0.1" - (Bind to loopback only)
 
-BindIP = "0.0.0.0"
+BindIP = "127.0.0.1"
 
 #
 #    PidFile

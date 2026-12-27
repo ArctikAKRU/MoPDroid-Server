@@ -142,7 +142,8 @@ namespace VMAP
                 success = ModelSpawn::writeToFile(mapfile, map_iter->second->UniqueEntries[glob->second]);
             }
 
-            fclose(mapfile);
+            if (fclose(mapfile))                            // e.g. a full disk: the end of the file is missing
+                success = false;
 
             // <====
 
@@ -178,14 +179,21 @@ namespace VMAP
                         std::map<uint32, uint32>::iterator nIdx = modelNodeIdx.find(spawn2.ID);
                         if (success && fwrite(&nIdx->second, sizeof(uint32), 1, tilefile) != 1) success = false;
                     }
-                    fclose(tilefile);
+                    if (fclose(tilefile))
+                        success = false;
+                }
+                else
+                {
+                    printf("Cannot open %s\n", tilefilename.str().c_str());
+                    success = false;
                 }
             }
             // break; //test, extract only first map; TODO: remvoe this line
         }
 
         // add an object models, listed in temp_gameobject_models file
-        exportGameobjectModels();
+        if (!exportGameobjectModels())
+            success = false;
         // export objects
         std::cout << "\nConverting Model Files" << std::endl;
         for (std::string const& spawnedModelFile : spawnedModelFiles)
@@ -346,24 +354,24 @@ namespace VMAP
         return success;
     }
 
-    void TileAssembler::exportGameobjectModels()
+    bool TileAssembler::exportGameobjectModels()
     {
         FILE* model_list = fopen((iSrcDir + "/" + "temp_gameobject_models").c_str(), "rb");
-        if (!model_list)
-            return;
+        if (!model_list)                                    // the extractor was told to skip them
+            return true;
 
         char ident[8];
         if (fread(ident, 1, 8, model_list) != 8 || memcmp(ident, VMAP::RAW_VMAP_MAGIC, 8) != 0)
         {
             fclose(model_list);
-            return;
+            return false;
         }
 
         FILE* model_list_copy = fopen((iDestDir + "/" + GAMEOBJECT_MODELS).c_str(), "wb");
         if (!model_list_copy)
         {
             fclose(model_list);
-            return;
+            return false;
         }
 
         fwrite(VMAP::VMAP_MAGIC, 1, 8, model_list_copy);
@@ -431,7 +439,10 @@ namespace VMAP
         }
 
         fclose(model_list);
-        fclose(model_list_copy);
+        bool written = !ferror(model_list_copy);
+        if (fclose(model_list_copy))
+            written = false;
+        return written;
     }
 
 // temporary use defines to simplify read/check code (close file and return at fail)

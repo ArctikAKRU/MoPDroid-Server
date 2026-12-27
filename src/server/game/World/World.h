@@ -1018,7 +1018,7 @@ class TC_GAME_API World
                    lvl > 60 ? 300 + ((lvl - 60) * 75) / 10 : lvl * 5;
         }
 
-        void SetInitialWorldSettings();
+        [[nodiscard]] bool SetInitialWorldSettings();
         void LoadConfigSettings(bool reload = false);
         void LoadRates(bool loading = false);
 

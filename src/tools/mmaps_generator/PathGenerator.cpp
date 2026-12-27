@@ -23,6 +23,8 @@
 #include "Timer.h"
 #include "Util.h"
 #include <boost/filesystem.hpp>
+#include <cerrno>
+#include <system_error>
 #include <unordered_map>
 
 using namespace MMAP;
@@ -38,7 +40,7 @@ uint32 GetLiquidFlags(uint32 liquidId)
     return itr != _liquidTypes.end() ? (1 << itr->second) : 0;
 }
 
-bool checkDirectories(bool debugOutput)
+bool checkDirectories(bool debugOutput, const std::string& outputDir)
 {
     std::vector<std::string> dirFiles;
 
@@ -55,9 +57,40 @@ bool checkDirectories(bool debugOutput)
         return false;
     }
 
-    dirFiles.clear();
-    if (getDirContents(dirFiles, "mmaps") == LISTFILE_DIRECTORY_NOT_FOUND)
-        return boost::filesystem::create_directory("mmaps");
+    namespace fs = boost::filesystem;
+    const fs::path mmapsDir(outputDir);
+
+    boost::system::error_code ec;
+    fs::create_directories(mmapsDir, ec);
+    if (ec)
+    {
+        printf("output directory '%s' is unavailable: %s\n",
+            mmapsDir.string().c_str(), ec.message().c_str());
+        return false;
+    }
+    ec.clear();
+    if (!fs::is_directory(mmapsDir, ec))
+    {
+        printf("output directory '%s' is unavailable: %s\n",
+            mmapsDir.string().c_str(),
+            ec ? ec.message().c_str() : "not a directory");
+        return false;
+    }
+
+    fs::path probe = mmapsDir /
+        fs::unique_path(".mmaps-write-probe-%%%%-%%%%");
+    FILE* probeFile = fopen(probe.string().c_str(), "wb");
+    if (!probeFile)
+    {
+        const int err = errno ? errno : EIO;
+        printf("output directory '%s' is unavailable: %s\n",
+            mmapsDir.string().c_str(),
+            std::generic_category().message(err).c_str());
+        return false;
+    }
+    fclose(probeFile);
+    boost::system::error_code removeError;
+    fs::remove(probe, removeError);
 
     dirFiles.clear();
     if (debugOutput)
@@ -90,6 +123,8 @@ bool handleArgs(int argc, char** argv,
                bool &bigBaseUnit,
                char* &offMeshInputPath,
                char* &file,
+               char* &skipReportPath,
+               char* &outputDir,
                unsigned int& threads)
 {
     char* param = nullptr;
@@ -285,6 +320,22 @@ bool handleArgs(int argc, char** argv,
 
             offMeshInputPath = param;
         }
+        else if (strcmp(argv[i], "--skipReport") == 0)
+        {
+            param = argv[++i];
+            if (!param || !*param)
+                return false;
+
+            skipReportPath = param;
+        }
+        else if (strcmp(argv[i], "--output") == 0)
+        {
+            param = argv[++i];
+            if (!param || !*param)
+                return false;
+
+            outputDir = param;
+        }
         else
         {
             int map = atoi(argv[i]);
@@ -343,11 +394,13 @@ int main(int argc, char** argv)
          bigBaseUnit = false;
     char* offMeshInputPath = nullptr;
     char* file = NULL;
+    char* skipReportPath = nullptr;
+    char* outputDir = nullptr;
 
     bool validParam = handleArgs(argc, argv, mapnum,
                                  tileX, tileY, maxAngle, maxAngleNotSteep,
                                  skipLiquid, skipContinents, skipJunkMaps, skipBattlegrounds, skipArenas, skipDungeons, skipTransports,
-                                 debugOutput, silent, bigBaseUnit, offMeshInputPath, file, threads);
+                                 debugOutput, silent, bigBaseUnit, offMeshInputPath, file, skipReportPath, outputDir, threads);
 
     if (!validParam)
         return silent ? -1 : finish("You have specified invalid parameters", -1);
@@ -364,15 +417,26 @@ int main(int argc, char** argv)
             return 0;
     }
 
-    if (!checkDirectories(debugOutput))
+    const std::string resolvedOutputDir =
+        (outputDir && *outputDir) ? outputDir : "mmaps";
+
+    if (!checkDirectories(debugOutput, resolvedOutputDir))
         return silent ? -3 : finish("Press any key to close...", -3);
 
     _liquidTypes = LoadLiquid();
     if (_liquidTypes.empty())
         return silent ? -5 : finish("Failed to load LiquidType.dbc", -5);    
 
+    FILE* skipReport = nullptr;
+    if (skipReportPath)
+    {
+        skipReport = fopen(skipReportPath, "w");
+        if (!skipReport)
+            return silent ? -6 : finish("Failed to open skip report for writing", -6);
+    }
+
     MapBuilder builder(maxAngle, maxAngleNotSteep, skipLiquid, skipContinents, skipJunkMaps,
-                       skipBattlegrounds, skipArenas, skipDungeons, skipTransports, debugOutput, bigBaseUnit, mapnum, offMeshInputPath, threads);
+                       skipBattlegrounds, skipArenas, skipDungeons, skipTransports, debugOutput, bigBaseUnit, mapnum, offMeshInputPath, threads, skipReport, resolvedOutputDir);
 
     uint32 start = getMSTime();
     if (file)
@@ -383,6 +447,9 @@ int main(int argc, char** argv)
         builder.buildMaps(uint32(mapnum));
     else
         builder.buildMaps({});
+
+    if (builder.hasFailures())
+        return silent ? -7 : finish("Failed to write one or more mmap outputs", -7);
 
     if (!silent)
         printf("Finished. MMAPS were built in %u ms!\n", GetMSTimeDiffToNow(start));

@@ -1,6 +1,7 @@
-﻿# Fichier source temporaire généré
-set(MODULES_LOADER_TEMP "${CMAKE_BINARY_DIR}/ModulesLoader.cpp")
-set(MODULES_LOADER_FINAL "${CMAKE_SOURCE_DIR}/modules/ModulesLoader.cpp")
+﻿# The generated file stays in the build folder and is compiled there. It used to
+# replace modules/ModulesLoader.cpp: configuring a second folder without
+# playerbots then took them out of the servers of the first one.
+set(MODULES_LOADER_FINAL "${CMAKE_BINARY_DIR}/ModulesLoader.cpp")
 set(MODULES_LOADER_TEMPLATE "${CMAKE_SOURCE_DIR}/modules/ModulesLoader.cpp.in.cmake")
 
 # Fonction pour récupérer tous les sous-dossiers d'un répertoire donné
@@ -68,11 +69,9 @@ foreach(MODULE ${VALID_MODULES})
     set(MODULES_CALLS "${MODULES_CALLS}    AddSC_${MODULE_FUNC_NAME}();\n")
 endforeach()
 
-# Génération temporaire du fichier ModulesLoader.cpp
-configure_file(${MODULES_LOADER_TEMPLATE} ${MODULES_LOADER_TEMP} @ONLY)
-
-# Copie du fichier généré dans le dossier source réel (remplace l'ancien)
-execute_process(COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MODULES_LOADER_TEMP} ${MODULES_LOADER_FINAL})
+configure_file(${MODULES_LOADER_TEMPLATE} ${MODULES_LOADER_FINAL} @ONLY)
+set_source_files_properties(${MODULES_LOADER_FINAL} PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}")
 
 # Inclure explicitement ModulesLoader.cpp et ModulesLoader.h
 set(MODULES_LOADER_FILES

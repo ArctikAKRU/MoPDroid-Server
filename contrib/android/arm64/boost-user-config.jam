@@ -1,0 +1,7 @@
+using clang : androidarm64 :
+  /ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang++
+  :
+  <archiver>/ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
+  <ranlib>/ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
+  <compileflags>-fPIC
+;

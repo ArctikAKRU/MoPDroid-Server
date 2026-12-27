@@ -40,7 +40,8 @@ public:
     DatabaseLoader& AddDatabase(DatabaseWorkerPool<T>& pool, std::string const& name);
 
     // Load all databases
-    bool Load();
+    bool Load(bool prepareStatements = true);
+    void CloseDatabases();
 
     enum DatabaseTypeFlags
     {

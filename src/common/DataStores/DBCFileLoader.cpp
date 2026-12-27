@@ -225,26 +225,38 @@ char* DBCFileLoader::AutoProduceData(char const* format, uint32& records, char**
             switch (format[x])
             {
                 case FT_FLOAT:
-                    *((float*)(&dataTable[offset])) = getRecord(y).getFloat(x);
+                {
+                    float val = getRecord(y).getFloat(x);
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += sizeof(float);
                     break;
+                }
                 case FT_IND:
                 case FT_INT:
-                    *((uint32*)(&dataTable[offset])) = getRecord(y).getUInt(x);
+                {
+                    uint32 val = getRecord(y).getUInt(x);
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += sizeof(uint32);
                     break;
+                }
                 case FT_BYTE:
                     *((uint8*)(&dataTable[offset])) = getRecord(y).getUInt8(x);
                     offset += sizeof(uint8);
                     break;
                 case FT_STRING:
-                    *((char**)(&dataTable[offset])) = nullptr;   // will replace non-empty or "" strings in AutoProduceStrings
+                {
+                    char* val = nullptr;
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += sizeof(char*);
                     break;
+                }
                 case FT_LONG:
-                    *((uint64*)(&dataTable[offset])) = getRecord(y).getUInt64(x);
+                {
+                    uint64 val = getRecord(y).getUInt64(x);
+                    std::memcpy(&dataTable[offset], &val, sizeof(val));
                     offset += sizeof(uint64);
-                    break;                    
+                    break;
+                }
                 case FT_NA:
                 case FT_NA_BYTE:
                 case FT_SORT:
@@ -288,11 +300,13 @@ char* DBCFileLoader::AutoProduceStrings(char const* format, char* dataTable)
                 case FT_STRING:
                 {
                     // fill only not filled entries
-                    char** slot = (char**)(&dataTable[offset]);
-                    if (!*slot || !**slot)
+                    char* slot = nullptr;
+                    std::memcpy(&slot, &dataTable[offset], sizeof(slot));
+                    if (!slot || !*slot)
                     {
                         const char * st = getRecord(y).getString(x);
-                        *slot = stringPool + (st - (char const*)stringTable);
+                        slot = stringPool + (st - (char const*)stringTable);
+                        std::memcpy(&dataTable[offset], &slot, sizeof(slot));
                     }
                     offset += sizeof(char*);
                     break;

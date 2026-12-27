@@ -84,6 +84,11 @@ public:
     wdt_MPHD *mphd;
     wdt_MAIN *main;
     wdt_MWMO *wmo;
+
+private:
+    wdt_MPHD mphd_storage;
+    wdt_MAIN main_storage;
+    wdt_MWMO wmo_storage;
 };
 
 #pragma pack(pop)

@@ -20,9 +20,13 @@
 
 #include <vector>
 #include <set>
+#include <atomic>
+#include <string>
 #include <map>
 #include <list>
 #include <thread>
+#include <mutex>
+#include <cstdio>
 
 #include "TerrainBuilder.h"
 #include "IntermediateValues.h"
@@ -160,7 +164,9 @@ namespace MMAP
                 bool bigBaseUnit,
                 int mapid,
                 const char* offMeshFilePath,
-                unsigned int threads);
+                unsigned int threads,
+                FILE* skipReport,
+                const std::string& outputDir);
 
             ~MapBuilder();
 
@@ -171,6 +177,8 @@ namespace MMAP
 
             // builds list of maps, then builds all of mmap tiles (based on the skip settings)
             void buildMaps(Optional<uint32> mapID);
+
+            bool hasFailures() const { return m_failures.load() != 0; }
 
         private:
             // builds all mmap tiles for the specified map id (ignores skip settings)
@@ -186,6 +194,11 @@ namespace MMAP
                 float* bmin, float* bmax);
             void getGridBounds(uint32 mapID, uint32 &minX, uint32 &minY, uint32 &maxX, uint32 &maxY);
 
+            void recordSkip(uint32 mapID, uint32 tileX, uint32 tileY, const char* reason);
+            void resetProgress(uint32 mapID, uint32 totalTiles);
+            void recordTileOutcome(uint32 mapID, bool reused, bool generated);
+            void emitProgressLocked();
+            void recordFailure() { ++m_failures; }
             bool shouldSkipMap(uint32 mapID) const;
             bool isTransportMap(uint32 mapID) const;
             bool isContinentMap(uint32 mapID) const;
@@ -213,15 +226,26 @@ namespace MMAP
             Optional<float> m_maxWalkableAngle;
             Optional<float> m_maxWalkableAngleNotSteep;
             bool m_bigBaseUnit;
+            std::string m_outputDir;
 
             int32 m_mapid;
 
             // percentageDone - variables to calculate percentage
             std::atomic<uint32> m_totalTiles;
             std::atomic<uint32> m_totalTilesProcessed;
+            std::atomic<uint32> m_failures;
 
             // build performance - not really used for now
             rcContext* m_rcContext;
+            FILE* m_skipReport;
+            std::mutex m_skipReportLock;
+            std::mutex m_progressLock;
+            uint32 m_progressMapId;
+            uint32 m_progressMapTotal;
+            uint32 m_progressDone;
+            uint32 m_progressGenerated;
+            uint32 m_progressSkipped;
+            uint32 m_progressReused;
 
             std::vector<TileBuilder*> m_tileBuilders;
             ProducerConsumerQueue<TileInfo> _queue;
