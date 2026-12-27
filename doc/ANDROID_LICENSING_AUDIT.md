@@ -1,5 +1,13 @@
 # Android companion licensing and distribution audit
 
+> **Beta evidence update, December 27, 2026.** The [release record](../release/README.md)
+> supersedes earlier test-status statements below. On a RedMagic 11 Pro, the owner
+> verified import, in-game login and export on the signed `acd43ad` build.
+> Earlier physical runs covered native extraction and database setup, with an
+> overnight session near 2.3 GB and 34 °C with active cooling and 50 configured
+> bots. The approximate extraction planning time was 3½ hours. Earlier
+> test results below describe the individual components at the time of testing.
+
 Host-only packaging-hygiene audit of the independently distributed ARM64
 companion package. It records packaged components, attribution files,
 known-pattern content controls and release obligations. It is not a legal
@@ -50,7 +58,7 @@ or EmuCoach components are packaged.
 | bzip2 1.0.6 | BSD-style | `licenses/bzip2-LICENSE` |
 | fmt | MIT | `licenses/fmt-LICENSE.rst` |
 | Lua 5.2, G3D 9, gSOAP 2.8.117, UTF8-CPP, LLVM runtime | MIT, BSD, GPL-2.0+, BSL-1.0, Apache-2.0 with exception | `licenses/THIRD-PARTY-NOTICES.txt` |
-| StormLib 8.04 | no license text in our copy | `licenses/THIRD-PARTY-NOTICES.txt` |
+| StormLib 8.10 | upstream MIT text supplied separately, original license scope unconfirmed | `licenses/THIRD-PARTY-NOTICES.txt` |
 | NDK start files | BSD and others | `licenses/NDK-sysroot-NOTICE.txt` |
 | Component summary | notice | `licenses/COMPONENTS.txt` |
 
@@ -139,38 +147,30 @@ the source tree the packaged MariaDB was built from. The public source leaves ou
 parts of the base project that nothing here compiles or reads and whose origin is
 not clear; `UPSTREAM-BASE.txt` there lists them.
 
-## Release-blocking findings requiring final review
+## Release review status
 
-- The right to redistribute the server database content is unconfirmed. The
-  upstream project is GPL-2.0 as a whole, but the content includes quest and item
-  texts of the game's publisher. Do not distribute an APK that carries it before
-  the owner has settled this. The decision is recorded, with its basis, in
-  `contrib/android/world/world-seed.json`. The same question concerns the texts in
-  `sql/updates/world`, which are part of the source and of every APK; the audit does
-  not refuse those.
-- **MariaDB with OpenSSL 3.** MariaDB Server is GPL-2.0 only, OpenSSL 3.5.10 is
-  Apache-2.0, and they are linked statically. The Free Software Foundation
-  holds these two licenses incompatible, and the sources of MariaDB carry no
-  exception for it. Way out without another product: build MariaDB with its own
-  wolfSSL (`-DWITH_SSL=bundled`); `extra/wolfssl/wolfssl/LICENSING` allows
-  GPL-2.0 in MariaDB. The server uses its private Unix socket only, so nothing
-  changes for the owner, but it is a new database program that needs all
-  database tests again. Not done; to be decided before binaries are published.
-- **StormLib.** Our copy (from the server's upstream) has copyright lines, but no
-  license text. Get the license from its author's project before publishing.
-- **AzerothCore header.** Section 13 of the AGPL: who changes the program and lets
-  others play on it over a network has to offer them the source. Either say so
-  in the release or replace the small header.
-- **License of the new code.** Most files under `contrib/android` have no header.
-  This audit takes them as GPL-2.0 like the repository; the owner should confirm
-  that or say "or later".
-- **Icon.** Supplied by the owner. Who made it, and under which license it may be
-  passed on, is not recorded yet.
-- The static Readline link, GPL corresponding source/written offer, exact
-  toolchain/recipes/patches and LGPL-2.1 Connector/C relinking materials must
-  accompany any release distribution. QA host APKs use disposable ephemeral
-  keys and are not distributable.
-- The audit is host packaging hygiene only; it does not replace final
-  release-engineering/legal review, production signing identity/Keystore
-  control, or physical first-launch/extraction/lifecycle/account/gameplay
-  evidence tracked in `ANDROID-PENDING.md`.
+The current [decision record](../release/README.md#reproduction-and-distribution-status)
+distinguishes private acceptance from public clearance. No change to the shipped
+programs, dependencies, database or existing distribution test was made.
+
+- World data and bundled updates retain the review status above. See the
+  [database descriptor](../contrib/android/world/world-seed.json).
+- The MariaDB programs statically link OpenSSL 3.5.10. The source copies
+  document GPL v2 and Apache 2.0 respectively. An applicable linking grant
+  was not established by the previous review. The OpenSSL text in the
+  historical MariaDB VIO documentation concerns an older version.
+- The linked StormLib copy identifies itself as 8.10. The later upstream MIT
+  text and the scope question are recorded in the [license index](../LICENSES/README.md).
+- The network source obligation for the AGPL header is described in
+  [NOTICE](../contrib/android/release/NOTICE.md). Confirm the applicable project
+  license scope and the original artwork terms before public distribution.
+- [Build instructions](../contrib/android/release/BUILDING.md) cover the two
+  Connector/C versions and relinking. The seven dependency archives accompany
+  the draft. Independent recipient relinking is still an open verification item.
+- The current private draft uses the permanent signer and the existing
+  application ID. Earlier temporary-key results do not describe this APK.
+
+The 18 packaged texts and 13 additional files are indexed in
+[LICENSES](../LICENSES/README.md). See the [release record](../release/README.md)
+for measured device behavior and the exact signed APK. The 81-case audit
+fixture suite tests the scanner, not the phone or distribution rights.

@@ -1,6 +1,14 @@
 # MoPDroid Server 0.1.0 Beta
 
-The first version under this name. Earlier test builds were called WoWee Server.
+**Private draft · ARM64 · Android 11+ · December 27, 2026**
+
+The signed APK is the file tested on a RedMagic 11 Pro. It includes the initial
+world database and works offline with compatible locally supplied game files.
+Do not redistribute this draft.
+
+- Package `org.loa.companion.preview25`, version 0.1.0-beta (1), 205,290,045 bytes.
+- SHA-256 `702094503578a5f237a687953425156c032834635542bd4dd0f93b80c6159026`.
+- [Installation instructions](USER_GUIDE.md), [character migration](CHARACTER_MIGRATION.md) and [build record](../../../release/README.md).
 
 ## What it does
 
@@ -15,7 +23,7 @@ The first version under this name. Earlier test builds were called WoWee Server.
 - Import and export of a single character as a file
 - Server files that can be edited and keep what you wrote byte for byte
 
-## New since the last test build
+## Beta improvements
 
 - Damaged or incomplete client folders are refused and the archive is named. Before,
   a missing update archive could lead to older data without a word.
@@ -30,19 +38,29 @@ The first version under this name. Earlier test builds were called WoWee Server.
   section 8 of the [user guide](USER_GUIDE.md).
 - If Android ends the app while you choose a folder or a file, your choice is used for
   what it was asked for, or you are told to tap the button again.
-- Name, version and icon. License notices for every library in the app.
+- Name, version and icon. See the [packaged and supplemental notices](../../../LICENSES/README.md).
 
-## Not proven yet
+## Verified on Android
 
-- The complete way from a client folder to a running server with **this** version on a
-  real device. Earlier test builds did it.
-- Client folders other than the enUS and enGB ones that were examined
-- Devices other than the few used for testing
-- Moving a backup from one real device to another with this version
-- Several players at the same time over a long time
-- Character Management on a real device, and an imported character in the real game
-  client. On a workstation characters were imported, played by a scripted client and
-  compared after a restart; one of them came from another server.
+The owner imported an actual EmuCoach MoP character with the signed `acd43ad`
+build, logged in with it and checked it in the game. Character export also
+succeeded. The owner accepted Character Management. The same-key update
+from `a697de9` retained the installed application and existing setup.
+
+An earlier enUS test completed extraction, validation, database setup and
+server startup. Budget about 3½ hours on similar hardware. One earlier
+measurement of 3 h 27 min was at 97%, before a staging failure. It is not a
+timed successful run. A previous overnight session with 50 bots configured
+settled around 2.3 GB and 34 °C with active cooling. See [evidence by
+revision](../../../release/README.md#what-was-tested) for device and host results.
+
+## Still unverified on this build
+
+- A full fresh extraction was not repeated on this revision. The four native
+  extraction binaries match those used in the successful earlier run.
+- Client installations beyond the real enUS and enGB examples, other devices,
+  transfer of a complete realm between devices and sustained multiplayer load
+  need separate evidence. A single successful migration cannot cover all dumps.
 
 ## Known limits
 

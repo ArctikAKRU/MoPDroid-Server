@@ -3,6 +3,13 @@
 On Linux x86-64, without network access once everything below is in place. The result
 is an unsigned APK that has been checked; signing is a separate step.
 
+Use the [source snapshot and verification record](../../../release/README.md)
+for the signed beta. The app embeds the original commit. Documentation-only
+commits and the standalone export have other IDs. Use a new clean checkout of
+`4d275065062f27f8f65176e3309fe330ea7d5fd2` to reproduce the released inputs.
+The tarball has the same source files and no Git metadata. Scripts using
+`git rev-parse` need the Git checkout. Do not fabricate a commit ID.
+
 ## 1. Folders
 
 The scripts expect fixed places. A container or bind mounts are the easiest way.
@@ -31,7 +38,9 @@ Gradle.
 ## 2. Source archives
 
 `contrib/android/sources.json` names each archive with its address, SHA-256 and place.
-Check them before use:
+The dependency TAR preserves the expected directory layout. Check the
+release hashes first. In a fresh workspace unpack that TAR into
+`/packages/verified` and verify the seven files:
 
 ```sh
 python3 tools/android_sources.py --root /packages/verified
@@ -58,36 +67,37 @@ python3 tests/android_mariadb_build_check.py
 ## 4. The APK
 
 ```sh
-bash tools/android_package.sh FLAVOR
+# From the clean source checkout with the build folders above prepared.
+# Use the verified private APK as the source of the two pinned seed files.
+# APK denotes its absolute path. Use a new output directory.
+mkdir /work/build/verified-seed
+unzip -j "$APK" assets/world/world-seed.zip assets/world/seed.json -d /work/build/verified-seed
+bash tools/android_package.sh preview25 /work/build/verified-seed
 ```
 
-builds the helper programs, brings the servers and tools up to date with the commit,
-collects everything with a manifest and writes
-`/work/build/MoPDroid-Server-0.1.0-beta-FLAVOR-COMMIT-unsigned.apk`. The flavors, with
-their application IDs, are at the top of `tools/android_companion_apk.py`.
+This packages the original offline world data. The builder verifies the
+seed against [the pinned provenance](../world/PROVENANCE.md). The packaging
+script tests both the private build and the public refusal while redistribution
+remains unconfirmed. Keep that distinction. Omitting the second argument
+builds a different package without the database. It cannot stand in for this
+candidate.
 
-The APK names its commit, and the commit has to be in the repository you publish.
+## 5. Verify the signed draft
 
-Server database content: `contrib/android/world/PROVENANCE.md` explains how an APK can
-carry it. Such an APK is refused for distribution as long as the right to redistribute
-it is not confirmed there. Without it the owner of the device imports a database
-package in the app.
-
-## 5. Sign and verify
-
-Sign with your own key. Android accepts an update only with the same key, so keep it
-safe and never put it into this repository.
+No private key is needed. Use the Android build tools and the source checkout.
 
 ```sh
-source /tools/android34/env
-apksigner sign --v4-signing-enabled false --ks KEYSTORE --out SIGNED.apk UNSIGNED.apk
-python3 tools/android_companion_apk.py --payload /work/build/android-app-payload.FLAVOR-COMMIT \
-  --flavor FLAVOR --verify-only --output SIGNED.apk \
-  --expected-source-revision FULL_COMMIT --expected-cert-sha256 CERTIFICATE
+apksigner verify --verbose --print-certs "$APK"
+zipalign -c 4 "$APK"
+python3 tools/android_distribution_audit.py --apk "$APK" --private-test \
+  --expected-source-revision acd43adafa62e61b38a9be4559491fcae6397d23
 ```
 
-This checks the signature, the commit, each packed file against the build, the picture
-and the names in the manifest, and that nothing else is inside.
+Compare the certificate and file hash with the [release record](../../../release/README.md).
+Run the distribution audit again without the private flag to check publication
+eligibility. It currently stops on the world seed. For subsequent official
+updates keep the same package and signing identity and increase the version
+code. Never commit a key or password.
 
 ## 6. Same result twice
 
@@ -112,3 +122,23 @@ python3 tests/linux_baseline_check.py
 `tests/android_first_run_check.py --apk APK --flavor FLAVOR` plays the whole first run
 on the computer, with a made-up game folder: generation, database, start, account,
 login, backup, restart. It does not replace a test on a device.
+
+
+## 8. Relinking static libraries
+
+The draft includes editable application sources, native sources, CMake targets,
+build scripts, patches and the seven original inputs. To evaluate a change to
+Connector/C, verify the original archives first. In a separate work area unpack
+and modify the standalone 3.4.9 library for the game programs, or the bundled
+`libmariadb` source under MariaDB 11.8.10 for the database clients.
+Keep the headers and static archive together. Use the same NDK, ABI, API level
+and static options as the [ARM64 recipe](../../../doc/ANDROID_ARM64_BUILD.md)
+or [MariaDB recipe](../../../doc/ANDROID_MARIADB_BUILD.md), respectively.
+Reconfigure in fresh build directories and relink all affected programs,
+including the MMap tool for the standalone library. Check the link inputs,
+run the relevant tests and regenerate the runtime manifest and APK from
+the modified build. Changed inputs will not match the original hashes.
+Keep the original pins and checks intact for verification of the original.
+Use a separate test installation for modified binaries. Do not attempt an
+in-place update of an official package with another key. Independent relinking
+by an outside recipient remains unverified.

@@ -4,10 +4,10 @@ For MoPDroid Server 0.1.0 Beta. Words in **bold** are the names on the screen.
 
 ## 1. Install
 
-1. Copy the APK to the device and open it. Android asks once whether this source
-   may install apps.
-2. Compare the SHA-256 of the file with the one in the release notes before you
-   install it.
+1. Use the signed ARM64 APK on Android 11 or newer. Before opening it, compare
+   its SHA-256 with the [release notes](RELEASE_NOTES.md). Stop if they differ.
+2. Open the APK and follow the installation prompt. If updating, make an
+   off-device backup first, stop the server and install in place. Do not uninstall.
 3. Open the app and allow notifications. While the server runs or game data is
    generated, a notification shows it.
 4. Follow the advice about the battery: open the app's page in the Android
@@ -34,8 +34,10 @@ your own client files. There are two ways.
 5. When it says that the game files are verified, tap **Extract game data on phone**.
    The app does not begin with this by itself.
 
-This takes hours, and most of it is the movement maps. The estimated time ends with
-them; the final checks and the database come after it. Keep the device on its
+Plan for hours, especially for the movement maps. On a RedMagic 11 Pro,
+about 3½ hours was a useful planning figure. Actual time depends on storage,
+temperature and the files in your installation. The time estimate covers map
+generation. Final checks and database preparation follow. Keep the device on its
 charger and let it cool. You can leave the app. **Pause extraction** and
 **Resume extraction** work at any time; finished maps are kept after an interruption. If the device gets
 too hot, the app pauses by itself.
@@ -58,23 +60,11 @@ characters, no passwords.
 
 ## 3. The database
 
-The app creates its own private database after the game data is ready. If the app has
-the world content built in, it fills the database by itself; nothing has to be chosen.
-
-An app without built-in world content asks for a server database package: choose
-**Import server database package (.zip)** and select the ZIP, with the server stopped.
-
-- The one that was tested is `playerbot-ci-database.zip` of the
-  [LoA-Pandaria-Playerbots](https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots)
-  release `ci-playerbot` of 14 December 2026. That release can be replaced under the
-  same name, so compare the SHA-256 of the file:
-  `bb1ba2304f96a121a131481a0541383a9d0d611b9df9a8e5197cb5bdb2206ada`
-- The app does not know other versions. It refuses a `world.sql` it cannot read
-  safely, but a different one that it accepts may not fit the server.
-- It uses only `world.sql`. `auth.sql`, `characters.sql` and `playerbots.sql` may be in
-  the ZIP and are not read; any other file or folder in it is refused.
-- It needs about 1.6 GB of free space. After an interruption tap **Continue import**;
-  the file does not have to be chosen again. What was imported stays.
+The signed v0.1.0 Beta includes the world database. Once the game data is
+verified the app sets up MariaDB in private storage and loads the world.
+Allow about 1.6 GB free for this stage. You do not need to run SQL or download
+another ZIP. If the app asks for a separate database package on a new install,
+check that the APK matches the [tested version](RELEASE_NOTES.md) before proceeding.
 
 A new database contains no player account and no administrator.
 
@@ -149,6 +139,9 @@ attach it to a question or an error report. It does not contain game data.
 
 ## 8. Move a single character
 
+The [migration guide](CHARACTER_MIGRATION.md) covers the owner-tested
+EmuCoach import, in-game login and export on a RedMagic 11 Pro.
+
 **Character Management** brings one character from a file into one of your accounts, or
 saves one as a file. You find it under **Settings** and on the page **Accounts**. The
 server has to be stopped. For everything at once use a backup, see section 7.
@@ -199,9 +192,10 @@ editor has removed it, the app takes the file for cut off: add the empty line ag
 
 ## 9. Updates
 
-Install the newer APK over the old one; do not uninstall first. Android accepts it
-only if it is signed with the same key. Game data, accounts and settings stay.
-Make and export a backup before you update.
+Make and export a backup first and stop the server. Install in place over
+`org.loa.companion.preview25` using the same signing certificate. If Android
+reports a signature conflict, stop and check the release identity. Uninstalling
+or clearing storage erases the local data. A different package is a separate app.
 
 ## 10. If something does not work
 

@@ -1,5 +1,13 @@
 # Android ARM64 Native Server Build
 
+> **Beta evidence update, December 27, 2026.** The [release record](../release/README.md)
+> supersedes earlier test-status statements below. On a RedMagic 11 Pro, the owner
+> verified import, in-game login and export on the signed `acd43ad` build.
+> Earlier physical runs covered native extraction and database setup, with an
+> overnight session near 2.3 GB and 34 °C with active cooling and 50 configured
+> bots. The approximate extraction planning time was 3½ hours. Earlier
+> test results below describe the individual components at the time of testing.
+
 This document records the reproducible cross-build inputs, dependency
 provenance, license obligations, portability patches, and verification for
 the Android NDK ARM64 `authserver` and `worldserver`.
@@ -9,7 +17,7 @@ the Android NDK ARM64 `authserver` and `worldserver`.
 - Cross-compilation and ELF/link verification are available. Host-broker
   receipt trial 1 (snapshot `6156bdb8...c524`, matching pinned hashes) records
   native Android `authserver`/`worldserver` version and help execution only;
-  full server startup against Android MariaDB has not been performed.
+  that receipt alone did not cover full startup. See the physical results above.
 - Linux x86-64 worldserver startup with build-18414 data, auth handshake,
   character creation, gameplay steps, graceful shutdown, and restart are
   validated separately. That test uses a

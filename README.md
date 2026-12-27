@@ -1,58 +1,62 @@
 # MoPDroid Server
 
-A World of Warcraft: Mists of Pandaria 5.4.8 server (build 18414) with playerbots
-that runs entirely on an Android phone or tablet. One app contains the login
-server, the world server, the database and the tools that prepare the game data.
-It needs no root, no Termux and no computer, and after installation no internet.
+**v0.1.0 Beta · Android ARM64 · Private release candidate**
 
-**Version 0.1.0 Beta.** Expect errors, and keep backups of what you care about.
+Run a local Mists of Pandaria 5.4.8 realm on an Android phone or tablet. The
+application includes the native login and world servers, MariaDB, playerbots,
+the initial world database and the tools that turn your own build 18414 client
+files into server data. After you have the APK and the client files, setup
+works offline without root, Termux, a workstation or a separate SQL download.
 
-MoPDroid Server is not affiliated with, endorsed by or connected to Blizzard
-Entertainment. World of Warcraft and Mists of Pandaria are trademarks of Blizzard
-Entertainment, Inc. This project contains **no game client and no game files**,
-and it does not help you to get them. You need your own complete 5.4.8 client
-folder.
+[Install and play](contrib/android/release/USER_GUIDE.md) ·
+[Move a character](contrib/android/release/CHARACTER_MIGRATION.md) ·
+[Known limitations](contrib/android/release/RELEASE_NOTES.md#known-limits) ·
+[Release checks](release/README.md)
 
-## What you need
+## Before you start
 
-| | |
-| --- | --- |
-| Device | 64-bit ARM (arm64-v8a), Android 11 or newer |
-| Memory | 8 GB recommended |
-| Free space | about 30 GB while the game data is generated; the finished data takes about 6.5 GB |
-| Game files | your own complete 5.4.8 (18414) client folder with its `Data` folder |
-| Game client | a 5.4.8 (18414) client on the same device or in your local network |
+| Requirement | Recommendation |
+|---|---|
+| Device | Android 11 or later with a 64-bit ARM operating system |
+| Memory | 8 GB recommended, with room for the game client if it runs on the same device |
+| Space | Allow about 30 GB free for generation in addition to the client folder. Finished game data takes about 6.5 GB. Check the estimate in the app. |
+| Game files | Your own complete build 18414 folder containing `Data`, or compatible extracted server data |
+| Client | A compatible 5.4.8 build 18414 client on this device or your trusted LAN |
 
-Supported client languages: enUS, enGB, deDE, esES, esMX, frFR, koKR, ruRU, zhCN
-and zhTW. Real folders have been examined for enUS and enGB only.
+1. Verify the APK checksum, install it and allow notifications. Review the
+   battery settings prompt before a long import or extraction.
+2. Choose **Generate from MoP 5.4.8 folder** or **Import existing server data**.
+   Keep the phone charged and cool. The app verifies its copy and initializes
+   the private database automatically.
+3. Tap **Start server**, wait for all seven checks and create a game account.
+   The default connection is local to the phone. To move a character into the
+   account, stop the server first.
 
-## Start here
+## Tested on Android
 
-- [User guide](contrib/android/release/USER_GUIDE.md): installation, game data,
-  accounts, local network, backups, moving a character, problems
-- [Release notes](contrib/android/release/RELEASE_NOTES.md): what is in this
-  version, what is not proven yet, known limits
-- [Building](contrib/android/release/BUILDING.md): from the source to a verified APK
-- [Notice](contrib/android/release/NOTICE.md): where the code comes from, licenses,
-  what was changed
+On a RedMagic 11 Pro the owner imported a real character from an EmuCoach MoP
+dump, logged in with it and successfully exported a character on this build.
+Earlier sessions on this phone demonstrated full extraction, database setup and
+gameplay. Allow roughly 3½ hours for extraction on similar hardware. An earlier
+overnight run with 50 bots configured settled near 2.3 GB and 34 °C with active
+cooling. See [test conditions](release/README.md#what-was-tested) for which
+results belong to each build and why timing varies.
 
-## Where this comes from
+The extractor recognizes enUS, enGB, deDE, esES, esMX, frFR, koKR, ruRU, zhCN
+and zhTW. Only enUS and enGB installations have been examined on real media.
+The app does not include the original game client, archives or extracted client data.
 
-MoPDroid Server is built on
-[LoA-Pandaria-Playerbots](https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots),
-which adds playerbots to the
-[Legends of Azeroth Pandaria 5.4.8](https://github.com/Legends-of-Azeroth/Legends-of-Azeroth-Pandaria-5.4.8)
-core. That core goes back to TrinityCore, MaNGOS and Project SkyFire. Their work is
-the greater part of this repository; see [THANKS](THANKS.md) and the original
-[README of the server](UPSTREAM-README.md).
+## Release and development
 
-This project adds the Android app, the ARM64 build, the programs that run and
-protect the server on a phone, and stricter reading of the game files.
+- [Changelog](CHANGELOG.md) and [release notes](contrib/android/release/RELEASE_NOTES.md)
+- [Source verification](release/README.md#source-traceability) and [building and relinking](contrib/android/release/BUILDING.md)
+- [Third-party notices and source index](LICENSES/README.md), [credits](contrib/android/release/NOTICE.md) and [project license](COPYING.md)
 
-## License
+MoPDroid Server builds on [LoA-Pandaria-Playerbots](https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots)
+and [Legends of Azeroth Pandaria](https://github.com/Legends-of-Azeroth/Legends-of-Azeroth-Pandaria-5.4.8).
+Their work and that of TrinityCore, MaNGOS, Project SkyFire and other contributors
+are credited in [THANKS](THANKS.md) and the [upstream README](UPSTREAM-README.md).
 
-The server code is under the GNU General Public License; the compiled server
-programs are GPL-3.0-or-later as a whole. Parts have other licenses. The
-[notice](contrib/android/release/NOTICE.md) names them, the texts are in
-`contrib/android/licenses`, `contrib/android/arm64/licenses` and
-`contrib/android/mariadb/licenses`, and in every APK.
+MoPDroid Server is independent of Blizzard Entertainment and has no affiliation
+with or endorsement from it. World of Warcraft and Mists of Pandaria are
+trademarks of Blizzard Entertainment, Inc.

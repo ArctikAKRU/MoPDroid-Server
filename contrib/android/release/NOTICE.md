@@ -33,21 +33,24 @@ out, with the reason.
 | Server, extraction tools, playerbots | GPL-2.0-or-later by most file headers; map extractor GPL-3.0-or-later; `ScriptMgrMacros.h` AGPL-3.0-or-later. The compiled programs are GPL-3.0-or-later as a whole, with section 13 of the AGPL for the world server |
 | Android app, helper programs, scripts under `contrib/android` | GPL-2.0, as the repository |
 | MariaDB Server 11.8.10 and its client programs | GPL-2.0 |
-| MariaDB Connector/C | LGPL-2.1 |
+| MariaDB Connector/C 3.4.9 and the 3.4.12 copy in MariaDB utilities | LGPL-2.1 |
 | GNU Readline 8.3 | GPL-3.0-or-later |
 | OpenSSL 3.5.10 | Apache-2.0 |
 | Boost, PCRE2, zlib, bzip2, Lua, G3D, gSOAP, Recast, SFMT, fmt, UTF8-CPP, StormLib | see `contrib/android/licenses/THIRD-PARTY-NOTICES.txt` |
 
-Every APK carries these texts in `assets/runtime/licenses`, and `COMPONENTS.txt` there
-says which program contains what.
+See the [complete third-party index](../../../LICENSES/README.md) for the 18
+files in the signed APK, the separate supplemental texts, the two versions
+each of Connector/C and fmt, and the StormLib provenance note. Retain both
+sets of notices. The index includes the PHP acknowledgments for Connector/C.
 
 If you change the world server and let others play on it over a network, section 13
 of the AGPL asks you to offer them your source.
 
 ## Source of the binaries
 
-The complete source that belongs to an APK is this repository at the commit named in
-`assets/runtime/manifest.json` of the APK, together with the source archives listed in
-`contrib/android/sources.json`. Whoever passes the APK on has to pass on or offer both.
-The build recipes and all patches are part of the repository; with them each program
-can be linked again with a changed library.
+The [source record](../../../release/README.md) maps the embedded revision
+to the matching source snapshot and records omitted non-build inputs. Keep
+that source archive, the seven original archives pinned by
+[the manifest](../sources.json), the licenses, the patches and the
+[build and relink instructions](BUILDING.md) together. The bundled SQL and
+all other distribution questions remain subject to the private draft hold.

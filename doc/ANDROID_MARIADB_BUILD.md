@@ -1,11 +1,19 @@
 # Android ARM64 MariaDB Build Evidence
 
+> **Beta evidence update, December 27, 2026.** The [release record](../release/README.md)
+> supersedes earlier test-status statements below. On a RedMagic 11 Pro, the owner
+> verified import, in-game login and export on the signed `acd43ad` build.
+> Earlier physical runs covered native extraction and database setup, with an
+> overnight session near 2.3 GB and 34 °C with active cooling and 50 configured
+> bots. The approximate extraction planning time was 3½ hours. Earlier
+> test results below describe the individual components at the time of testing.
+
 This document records the cross-build of standalone MariaDB Server 11.8.10
 for Android ARM64 (`arm64-v8a`, API 30). Cross-build checks alone are not Android runtime proof. A later host-broker receipt (trial 1, snapshot
 `6156bdb8...c524`) confirms the pinned `mariadbd` hash executed native
 bootstrap, `start-stop` readiness, persistence and `restart-stop` in the
 broker's app-private disposable environment; the companion helpers, migration,
-combined auth/world runtime, APK, and lifecycle integration remain unverified.
+combined auth/world runtime, APK and lifecycle integration were outside that early test.
 
 ## Verified inputs
 
