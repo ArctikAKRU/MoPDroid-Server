@@ -8,6 +8,7 @@
 <p align="center"><kbd>v0.1.0 Beta</kbd>　◆　<kbd>Android ARM64</kbd>　◆　<kbd>MoP 5.4.8 · 18414</kbd></p>
 <p align="center">
   <a href="#getting-started">Get started</a>　·　
+  <a href="#inside-the-app">Screenshots</a>　·　
   <a href="#character-transfers">Character transfers</a>　·　
   <a href="#tested-on-android">Device testing</a>　·　
   <a href="https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots">Visit LoA ↗</a>
@@ -18,6 +19,14 @@
 The APK runs the authentication server, world server and MariaDB database natively on ARM64. It also includes the tools that prepare maps and navigation data from your own game installation. Once setup is complete, you can play locally without an internet connection or a separate computer running the server.
 
 **This is the server app.** You still need your own complete game files and a compatible game client to play. The client runs separately.
+
+<p align="center">
+  <a href="docs/images/screens/online.webp"><img src="docs/images/screens/online.webp" width="30%" alt="Local realm online with 50 active bots and 3.0 GB of memory in use"></a>
+  <a href="docs/images/screens/game-data.webp"><img src="docs/images/screens/game-data.webp" width="30%" alt="Game data generation completed in 3 hours 31 minutes and 35 seconds"></a>
+  <a href="docs/images/screens/characters.webp"><img src="docs/images/screens/characters.webp" width="30%" alt="Character Management showing a verified character export"></a>
+</p>
+
+<p align="center"><em>RedMagic 11 Pro · Live realm, completed extraction and character export</em></p>
 
 ## A heartfelt thank-you to LoA
 
@@ -37,7 +46,46 @@ The goal became simple. **Starting a realm should feel like opening an Android a
 
 That goal also shaped the backup and character transfer tools. If you change phones, you should be able to bring your realm with you. If you already have a favorite character on a compatible server, you should have a way to bring just that character.
 
-<!-- SCREENSHOTS: Insert the RedMagic gallery here. Suggested order is dashboard, first-run preparation, character transfer and gameplay. -->
+## Inside the app
+
+Select any screenshot to see it at full size.
+
+<details>
+<summary><strong>Starting a realm, creating accounts and choosing a playerbot target</strong></summary>
+
+<p align="center">
+  <a href="docs/images/screens/stopped.webp"><img src="docs/images/screens/stopped.webp" width="30%" alt="Home with the server stopped and verified game data"></a>
+  <a href="docs/images/screens/accounts.webp"><img src="docs/images/screens/accounts.webp" width="30%" alt="Accounts with optional GM privileges"></a>
+  <a href="docs/images/screens/playerbots.webp"><img src="docs/images/screens/playerbots.webp" width="30%" alt="Playerbots with the default target of 50"></a>
+</p>
+
+Start the server from **Home**, then open **Accounts** to create your login. **Playerbots** shows the configured target separately from the number of bots currently online.
+
+</details>
+
+<details>
+<summary><strong>Settings, backups and moving to another device</strong></summary>
+
+<p align="center">
+  <a href="docs/images/screens/settings.webp"><img src="docs/images/screens/settings.webp" width="37%" alt="Settings destinations and background operation"></a>
+  <a href="docs/images/screens/backups.webp"><img src="docs/images/screens/backups.webp" width="37%" alt="Offline backup, restore and transfer options"></a>
+</p>
+
+With the server stopped, open **Settings → Backups**. Tap **Backup now**, then **Export latest backup**. On the other device, use **Choose backup from another device**. Confirming replaces its accounts, characters and bots. The destination keeps its game files and settings.
+
+</details>
+
+<details>
+<summary><strong>LAN play, database access and configuration files</strong></summary>
+
+<p align="center">
+  <a href="docs/images/screens/advanced.webp"><img src="docs/images/screens/advanced.webp" width="37%" alt="Advanced settings for LAN play, database information and background operation"></a>
+  <a href="docs/images/screens/config.webp"><img src="docs/images/screens/config.webp" width="37%" alt="Configuration editor with earlier versions of both server files"></a>
+</p>
+
+Open **Settings → Advanced** for **Realm Network Settings** or **Server Config Files**. Stop the server before saving changes to `authserver.conf` or `worldserver.conf`. Use **Earlier versions** to recover a previous configuration.
+
+</details>
 
 ## What you can do
 
@@ -58,14 +106,14 @@ Use **Character Management** when you want to move one character into an existin
 
 A real EmuCoach character export was imported on a RedMagic 11 Pro and verified by logging in. Character export and reimport were also tested. Compatibility depends on the format and contents of each dump. A file ending in `.sql` can contain many different things, so use a supported single-character dump.
 
-1. Back up your destination realm and keep the original dump.
-2. Open **Character Management**, choose the import option and select the character file with Android’s file picker.
+1. Tap **Stop server safely** on Home. Back up your destination realm and keep the original dump.
+2. Open **Settings → Character Management**, tap **Import Character** and select the character file with Android’s file picker.
 3. Review the preview and any unsupported items. Choose the destination account and resolve any name conflict.
-4. Confirm the import, then log in and check your equipment, bags, spells, pets and quest log.
+4. Confirm the import, restart the server, then log in and check your equipment, bags, spells, pets and quest log.
 
 Custom items that don't exist on the destination server may be left out. Temporary buffs are cleared. Some older dumps omit individual quest counters, the active pet selection and account-wide collections. The importer cannot recover information the source server never exported.
 
-To move a character out, choose the export option, select the character and save the file somewhere private. Keep backups and character dumps out of public bug reports.
+To move a character out, stop the server, open **Character Management**, tap **Export Character**, select the character and save the file somewhere private. Keep backups and character dumps out of public bug reports.
 
 ## Tested on Android
 
@@ -73,7 +121,7 @@ The primary test device was a **RedMagic 11 Pro**. These observations come from 
 
 | Measurement | Observed on the test phone |
 | --- | --- |
-| Full game data preparation | About 3½ hours |
+| Full game data preparation | 3 hours, 31 minutes, 35 seconds |
 | Server memory after settling | About 3 GB with 50 active playerbots |
 | Continuous play test | Over an hour of stable operation |
 | Connection tests | Same-device login and local network multiplayer |
@@ -106,14 +154,16 @@ Download the APK to the device that will host the realm. Open it and follow Andr
 
 Open **MoPDroid Server** and follow the battery optimization guidance so Android can keep the setup running in the background.
 
-- **First time here?** Choose **Generate** and select the game installation folder containing the `Data` directory. The app reads your archives and builds the maps, collision files and navigation meshes that creatures and playerbots use to move around the world.
-- **Already have compatible extracted server files?** Choose **Import** and select the prepared game data folder. This saves the time needed to generate it again. A character dump belongs in Character Management later.
+- **First time here?** Choose **Generate from MoP 5.4.8 folder** and select the game installation folder containing the `Data` directory. The app reads your archives and builds the maps, collision files and navigation meshes that creatures and playerbots use to move around the world.
+- **Already have compatible extracted server files?** Choose **Import existing server data** and select the folder containing DBC/DB2 files, Maps, VMaps and MMaps. This saves the time needed to generate it again. A character dump belongs in Character Management later.
+
+Check **Settings → Game data** for free space before generating. The app needs room for a temporary copy of the game files plus working space. The RedMagic estimate was about 12 GB **in addition to the copy**.
 
 On the test phone, generation took about **3½ hours**. Starting it before bed is a good option. You can lock the screen and follow the notification. Once game data is verified, let the app initialize its database.
 
 ### 3. Start the server and create an account
 
-Tap **Start Server** and wait for **7/7 readiness**. Create a local game account in the app. Leave the GM option unchecked for ordinary play. Use a unique password for this realm.
+On **Home**, tap **Start server**. Wait for **Online** and **Readiness: Ready**. Open **Accounts**, enter a username and password, then tap **Create game account**. Leave the GM option unchecked for ordinary play. Use a unique password for this realm.
 
 ### 4. Connect and play
 
@@ -122,7 +172,7 @@ Open your compatible 5.4.8 client. For a Windows client running on the same Andr
 | Where you play | Address to use in the game client |
 | --- | --- |
 | On the device hosting the server | `127.0.0.1` |
-| On another device on the same Wi-Fi | Enable LAN mode on the host, apply the detected local address and restart the server. Use that address on the second device. |
+| On another device on the same Wi-Fi | On the host, open **Settings → Advanced → Realm Network Settings**, enable LAN mode, apply the detected local address and restart the server. Use that address on the second device. |
 
 For a client configured through `WTF/Config.wtf`, close the game first and update the existing realmlist entry. For same-device play, use the following line.
 
@@ -132,7 +182,7 @@ SET realmlist "127.0.0.1"
 
 For LAN play, replace `127.0.0.1` with the host’s local address. Log in with the account you created in MoPDroid Server, select your realm and create a character.
 
-When you finish playing, log out of the game and use **Stop Server** on the dashboard. Next time, start the server and log back in. Your prepared maps and character progress stay on the device.
+When you finish playing, log out of the game and use **Stop server safely** on the dashboard. Next time, start the server and log back in. Your prepared maps and character progress stay on the device.
 
 <details>
 <summary>Documentation, source and third-party notices</summary>
