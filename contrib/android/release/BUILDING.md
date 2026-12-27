@@ -142,3 +142,24 @@ Keep the original pins and checks intact for verification of the original.
 Use a separate test installation for modified binaries. Do not attempt an
 in-place update of an official package with another key. Independent relinking
 by an outside recipient remains unverified.
+
+### Recipient source and relinking rights
+
+Recipients may modify the LGPL-covered libraries for their own use and
+reverse engineer to debug those modifications. Retain the LGPL text and
+copyright notices. For the static-link source route in LGPL 2.1 section 6(a),
+supply both the library source and the complete source of the work using it,
+including the build scripts and other inputs needed to relink.
+
+- For the game programs, rebuild Connector/C 3.4.9 in a separate prefix.
+  Use the headers and archive from that same prefix, remove stale path
+  references from a fresh CMake configuration and relink authserver,
+  worldserver and mmaps_generator.
+- For the database clients, apply all 13 patches in the documented order
+  before modifying MariaDB 11.8.10's bundled Connector/C 3.4.12. Reconfigure
+  the Android tree and relink mariadb and mariadb-admin. Check the resulting
+  link commands for the intended library before packaging.
+- Publish or supply the precise changes and corresponding sources when passing
+  on covered modified versions. Sign personal builds with a separate key for an
+  isolated installation. The official signing key is unnecessary. Verify the
+  changed outputs using a fresh record and preserve the official checksums.

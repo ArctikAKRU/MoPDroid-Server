@@ -75,13 +75,19 @@ Each is an ELF64 AArch64 PIE executable with `LOAD` alignment `0x4000` and
 | File | Source | Applies to |
 | --- | --- | --- |
 | `licenses/MariaDB-COPYING` | `COPYING` in MariaDB 11.8.10 source | MariaDB Server (GPL-2.0) |
-| `licenses/MariaDB-Connector-C-COPYING.LIB` | `libmariadb/COPYING.LIB` in MariaDB 11.8.10 source | Connector/C embedded in `mariadbd`/`mariadb`/`mariadb-admin` (LGPL-2.1) |
+| `licenses/MariaDB-Connector-C-COPYING.LIB` | `libmariadb/COPYING.LIB` in MariaDB 11.8.10 source | Bundled Connector/C library in `mariadb` and `mariadb-admin` (LGPL-2.1) |
 | `licenses/OpenSSL-LICENSE.txt` | `LICENSE.txt` in OpenSSL 3.5.10 source | OpenSSL static libraries (Apache-2.0) |
 | `licenses/PCRE2-LICENCE.md` | PCRE2 10.49 documentation | PCRE2 static library (BSD-3-Clause with PCRE2 exception) |
 | `licenses/zlib-LICENSE` | zlib notice in verified MariaDB source; NDK `NOTICE` covers sysroot zlib | NDK sysroot zlib static library |
 
-The static `mariadb` client also links GNU Readline (GPL-3.0; license mirror
-`contrib/android/arm64/licenses/Readline-COPYING` and `doc/GPL-3.0.txt`).
+The Android client links MariaDB's bundled `extra/readline/libreadline.a`.
+Its source header permits GPL version 2 or later. Keep its COPYING text with
+the MariaDB sources. The separate Readline 8.3 archive is for game programs.
+
+The ARM64 cache resolves `WITH_SSL=system` to the separately built static
+OpenSSL 3.5.10 archives. The server, SQL client and administration client
+carry OpenSSL code. The option-file helper has neither archive on its link
+line. The bundled wolfSSL terms do not apply to these OpenSSL binaries.
 MariaDB Server is GPLv2; any distributed companion APK containing these
 binaries must satisfy the corresponding source and notice obligations,
 including relinking materials for LGPL-2.1 Connector/C and corresponding

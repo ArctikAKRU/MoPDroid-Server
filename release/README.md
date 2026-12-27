@@ -88,11 +88,10 @@ and the signed APK still records `distributable: false`. Preserve those records.
 Follow the [database policy](../contrib/android/world/PROVENANCE.md) if origin,
 licensing or distribution requirements change. This decision grants no legal clearance.
 
-The seed and related SQL uncertainty remains advisory. A separate
-[licensing review](../doc/ANDROID_LICENSING_AUDIT.md#release-review-status)
-is open for MariaDB and OpenSSL static-link terms, historical StormLib
-license scope, project license scope and artwork permission. The supplied
-sources and instructions address source availability. Independent relinking by
-an outside recipient has not been demonstrated. Network access to a modified
-AGPL-covered program must be accompanied by the applicable source offer. No
-public release or clearance is implied by this draft.
+The existing advisory remains unchanged. The [MS-06 review](MS-06.md)
+documents the two outstanding matters for publication. They concern the
+MariaDB and OpenSSL static combination and the historical StormLib grant.
+The [project declaration](../contrib/android/release/PROJECT-LICENSE.md)
+and [dated changes](MODIFICATIONS.md) complete the project and artwork
+records. Retain these with the archived source, dependency inputs and notices.
+A clean outside relink remains untested. See the [network source obligation](../contrib/android/release/NOTICE.md).

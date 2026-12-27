@@ -191,6 +191,7 @@ When you finish playing, log out of the game and use **Stop server safely** on t
 - [Character migration guide](contrib/android/release/CHARACTER_MIGRATION.md)
 - [Release notes and limitations](contrib/android/release/RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 - [Verified build, device results and SHA-256](release/README.md) · [Build and relinking instructions](contrib/android/release/BUILDING.md)
+- [Project license and artwork](contrib/android/release/PROJECT-LICENSE.md) · [Dated source changes](release/MODIFICATIONS.md)
 - [Upstream credits](THANKS.md) · [Original README](UPSTREAM-README.md) · [Licensing and attribution](contrib/android/release/NOTICE.md) · [Third-party notices](LICENSES/README.md)
 
 </details>

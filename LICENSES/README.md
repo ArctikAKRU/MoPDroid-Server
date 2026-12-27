@@ -13,9 +13,9 @@ from this directory.
 
 | Component | Texts, authors and corresponding source |
 |---|---|
-| Android application, six native helpers | [Project GPL v2](apk/Project-COPYING). See `contrib/android`, `tools` and the C/C++ sources. The project retains the upstream notices. |
+| Android application, six native helpers | [Project GPL v2](apk/Project-COPYING) and [scope and artwork authorization](../contrib/android/release/PROJECT-LICENSE.md). See `contrib/android`, `tools` and the C/C++ sources. The project retains the upstream notices. |
 | LoA server, playerbots, extractors | [Upstream credits](../THANKS.md), [GPL v2](apk/Project-COPYING), [GPL v3](apk/GPL-3.0.txt) and [AGPL v3](apk/AGPL-3.0.txt). The map extractor and the AzerothCore header in worldserver have distinct terms. See [scope](../contrib/android/release/NOTICE.md). |
-| MariaDB Server 11.8.10, client utilities, storage engines | [GPL v2](apk/MariaDB-COPYING), [third-party terms](apk/MariaDB-THIRDPARTY.txt), [copyright](supplemental/MariaDB-copyright.h), [InnoDB Google](supplemental/InnoDB-Google.txt) and [Percona](supplemental/InnoDB-Percona.txt) notices. Includes the [bundled command-line Readline](supplemental/MariaDB-internal-readline-COPYING.txt), distinct from the server's standalone Readline. Source archive includes the internal libraries. |
+| MariaDB Server 11.8.10, client utilities, storage engines | [GPL v2 only](apk/MariaDB-COPYING), [third-party terms](apk/MariaDB-THIRDPARTY.txt), [copyright](supplemental/MariaDB-copyright.h), [InnoDB Google](supplemental/InnoDB-Google.txt) and [Percona](supplemental/InnoDB-Percona.txt) notices. Includes the [bundled command-line Readline](supplemental/MariaDB-internal-readline-COPYING.txt), distinct from the server's standalone Readline. Source archive includes the internal libraries. |
 | MariaDB patches and terminal support | [Termux patch terms](supplemental/Termux-packages-LICENSE.md) apply the package's license. [Patch directory](../contrib/android/mariadb/patches/shared), [local terminal stub](../contrib/android/mariadb/curses_termcap_stub.c) and [recipe](../doc/ANDROID_MARIADB_BUILD.md) are included. |
 | MariaDB Connector/C | [LGPL 2.1](apk/MariaDB-Connector-C-COPYING.LIB). [3.4.9](supplemental/Connector-C-3.4.9-README.txt) is the separate library for the game programs. [3.4.12](supplemental/Connector-C-3.4.12-README.txt) is included under `libmariadb` in MariaDB 11.8.10 for database utilities. Both source distributions are supplied. See the PHP acknowledgments below. |
 | OpenSSL 3.5.10 | [Apache 2.0](apk/OpenSSL-LICENSE.txt), [OpenSSL authors and contributors](supplemental/OpenSSL-AUTHORS.md). Copyright The OpenSSL Project Authors and respective contributors. Retain individual copyright notices in the source archive. The older OpenSSL terms in MariaDB's historical documentation do not describe this 3.5.10 library. |
@@ -51,7 +51,8 @@ and Ladislav Zezula's compression routines. Their notices are preserved in sourc
 The MIT text comes from the [author's project](https://github.com/ladislav-zezula/StormLib/blob/a8a92ccc92f786f56c0c306152de2b7bde53cc45/LICENSE)
 at blob `2cb432d4ec85706acfb1a606bcc010a70b96ed86`. It postdates this version.
 The inherited 8.10 tree had no standalone license. Retain that qualification when
-assessing the grant for this precise copy.
+assessing the grant for this precise copy. The [MS-06 comparison](../release/MS-06.md)
+identifies the earliest MIT text, matching translation units and differing sources.
 
 ## Source, relinking and scope
 
@@ -64,4 +65,5 @@ access to the corresponding source as discussed in the AGPL notice.
 
 This is a record of materials and the observed build. It cannot grant rights in
 third-party works. The existing [release review](../release/README.md) records
-remaining scope and redistribution questions. No license terms were changed.
+remaining scope and redistribution questions. See [MS-06](../release/MS-06.md)
+for the current disposition. No third-party license terms were changed.

@@ -43,7 +43,8 @@ or EmuCoach components are packaged.
 
 | Component | License | Staged attribution |
 | --- | --- | --- |
-| Original companion/server/extraction code | GPL-2.0 | `licenses/Project-COPYING` |
+| Original Android application and companion helpers | GPL-2.0-only | `licenses/Project-COPYING` |
+| Inherited game server and extraction code | Preserve per-file GPL-2.0-or-later, GPL-3.0-or-later and AGPL terms as applicable | [Component notices](../contrib/android/release/NOTICE.md) |
 | MariaDB Server 11.8.10 and client tools | GPL-2.0 | `licenses/MariaDB-COPYING` |
 | MariaDB Connector/C | LGPL-2.1 | `licenses/MariaDB-Connector-C-COPYING.LIB` |
 | OpenSSL 3.5.10 | Apache-2.0 | `licenses/OpenSSL-LICENSE.txt` |
@@ -156,19 +157,16 @@ The host policy change preserves the tested binary and database.
 
 - World content and SQL retain the unconfirmed status above. See the
   [database descriptor](../contrib/android/world/world-seed.json).
-- The MariaDB programs statically link OpenSSL 3.5.10. The source copies
-  document GPL v2 and Apache 2.0 respectively. An applicable linking grant
-  covering the complete linked server was not established. Some inherited
-  MySQL files contain additional linking permissions of limited scope. The OpenSSL text in the
-  historical MariaDB VIO documentation concerns an older version.
-- The linked StormLib copy identifies itself as 8.10. The later upstream MIT
-  text and the scope question are recorded in the [license index](../LICENSES/README.md).
-- The network source obligation for the AGPL header is described in
-  [NOTICE](../contrib/android/release/NOTICE.md). Confirm the applicable project
-  license scope and the original artwork terms before public distribution.
-- [Build instructions](../contrib/android/release/BUILDING.md) cover the two
-  Connector/C versions and relinking. The seven dependency archives accompany
-  the draft. Independent recipient relinking is still an open verification item.
+- [MS-06](../release/MS-06.md) records the static OpenSSL combination in
+  mariadbd, mariadb and mariadb-admin and the separate historical
+  StormLib 8.10 scope question. Both need resolution before publication.
+- The [project declaration](../contrib/android/release/PROJECT-LICENSE.md)
+  covers original project code and the authorized artwork. Preserve the
+  [changes by path and date](../release/MODIFICATIONS.md).
+- [Notices](../contrib/android/release/NOTICE.md) address network source
+  access. [Build instructions](../contrib/android/release/BUILDING.md)
+  cover both Connector/C versions and relinking. The source inputs were
+  checked. An independent outside relink has not been performed.
 - The current private draft uses the permanent signer and the existing
   application ID. Earlier temporary-key results do not describe this APK.
 
