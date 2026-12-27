@@ -4,7 +4,7 @@
 
 <h1 align="center">MoPDroid Server</h1>
 
-<p align="center"><strong>Your own corner of Pandaria, running on Android.</strong></p>
+<p align="center"><strong>Your own corner of Pandaria, running natively on Android.</strong></p>
 <p align="center"><kbd>v0.1.0 Beta</kbd>　◆　<kbd>Android ARM64</kbd>　◆　<kbd>MoP 5.4.8 · 18414</kbd></p>
 <p align="center">
   <a href="#getting-started">Get started</a>　·　
