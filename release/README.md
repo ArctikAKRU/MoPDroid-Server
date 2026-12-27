@@ -35,12 +35,14 @@ preserves the contents and executable bits of every retained file, including
 code, SQL updates, patches, build recipes and tests. The top-level README was
 moved to `UPSTREAM-README.md`, the application README moved to the root and an
 [export inventory](../UPSTREAM-BASE.txt) was added. Later commits update the
-release documentation and notices only. Use the **second commit** or the pinned
-source archive for build inputs rather than a later documentation commit.
+documentation, notices, presentation and host release policy, including the
+audit tools and regression fixtures. Use the **second commit** or the pinned
+source archive to reproduce the original inputs. Run the current policy
+checks from the latest reviewed release tooling.
 
-The archived source includes the documentation as it stood at the time of the build.
-For current instructions and test results use this repository or the accompanying
-notice and guide ZIP.
+The source archive and notice ZIP preserve their original documentation, including
+the former blocking rule. The current repository documents the revised policy
+and supersedes those historical instructions for distribution review.
 
 The [revision index](provenance/history.tsv) records the 328 available revisions
 back to the upstream checkout boundary. Authors' private details and internal
@@ -77,16 +79,18 @@ archives at the paths specified in [sources.json](../contrib/android/sources.jso
 See [building and relinking](../contrib/android/release/BUILDING.md) and
 [the license index](../LICENSES/README.md).
 
-The product decision retains the bundled database for offline setup. No separate
-SQL download is needed by the user. The project verified 16 native programs and
-18 packaged notice files and reported no known prohibited patterns. The private
-package check passed. The public check returned `WORLD_SEED_RIGHTS_UNCONFIRMED`.
-The [recorded status](../contrib/android/world/world-seed.json) has no approval
-basis. Keep this gate intact. A smaller unseeded build is not the tested APK.
+The owner retained the bundled LoA database for offline setup. On December 27
+the host policy changed for this and future builds using that upstream channel.
+The original audit stopped with `WORLD_SEED_RIGHTS_UNCONFIRMED`. The current
+audit issues the same code as an advisory after technical verification.
+The [descriptor](../contrib/android/world/world-seed.json) remains unconfirmed,
+and the signed APK still records `distributable: false`. Preserve those records.
+Follow the [database policy](../contrib/android/world/PROVENANCE.md) if origin,
+licensing or distribution requirements change. This decision grants no legal clearance.
 
-The existing distribution review still distinguishes source availability from
-permission to redistribute. Carry forward the recorded world content and SQL
-rights question, MariaDB and OpenSSL static-link terms, historical StormLib
+The seed and related SQL uncertainty remains advisory. A separate
+[licensing review](../doc/ANDROID_LICENSING_AUDIT.md#release-review-status)
+is open for MariaDB and OpenSSL static-link terms, historical StormLib
 license scope, project license scope and artwork permission. The supplied
 sources and instructions address source availability. Independent relinking by
 an outside recipient has not been demonstrated. Network access to a modified

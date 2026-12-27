@@ -52,5 +52,5 @@ The [source record](../../../release/README.md) maps the embedded revision
 to the matching source snapshot and records omitted non-build inputs. Keep
 that source archive, the seven original archives pinned by
 [the manifest](../sources.json), the licenses, the patches and the
-[build and relink instructions](BUILDING.md) together. The bundled SQL and
-all other distribution questions remain subject to the private draft hold.
+[build and relink instructions](BUILDING.md) together. The [database policy](../world/PROVENANCE.md)
+records the owner's advisory decision. Separate license reviews remain open.

@@ -5,8 +5,8 @@
 # checked APK. The libraries, MariaDB and the two configured build folders have to be there, see
 # contrib/android/release/BUILDING.md.
 #
-# WORLD_CONTENT is the output of tools/android_world_seed.py. As long as contrib/android/world does not confirm the right
-# to redistribute it, the APK gets "private-test" in its name and the audit for distribution has to refuse it.
+# WORLD_CONTENT is the verified LoA seed directory for offline installations.
+# The normal audit reports unresolved rights separately from technical failures.
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 FLAVOR=${1:?flavor}
@@ -18,7 +18,7 @@ FULL=$(git rev-parse HEAD)
 VERSION=$(sed -n 's/^RELEASE = "\(.*\)"$/\1/p' tools/android_companion_apk.py)
 [ -n "$VERSION" ]
 KIND=
-[ -z "$WORLD" ] || KIND=-private-test
+[ -z "$WORLD" ] || KIND=-offline
 HELPERS=$B/android-companion.$FLAVOR-$SHORT
 STAGE=$B/android-runtime-stage.$FLAVOR-$SHORT
 PAYLOAD=$B/android-app-payload.$FLAVOR-$SHORT$KIND
@@ -60,19 +60,12 @@ set +u; source "${ANDROID34_ENV:-/tools/android34/env}"; set -u
 if [ -n "$WORLD" ]; then
   python3 tools/android_world_seed.py --check --output "$WORLD"
   python3 tools/android_app_payload.py --stage "$STAGE" --output "$PAYLOAD" --world-seed "$WORLD"
-  python3 tools/android_companion_apk.py --payload "$PAYLOAD" --flavor "$FLAVOR" --unsigned --private-test \
-    --expected-source-revision "$FULL" --output "$APK"
-  python3 tools/android_distribution_audit.py --apk "$APK" --private-test
-  if python3 tools/android_distribution_audit.py --apk "$APK"; then
-    echo "The audit for distribution did not refuse it"; false
-  fi
-  grep -q WORLD_SEED_RIGHTS_UNCONFIRMED "$LOG"
 else
   python3 tools/android_app_payload.py --stage "$STAGE" --output "$PAYLOAD"
-  python3 tools/android_companion_apk.py --payload "$PAYLOAD" --flavor "$FLAVOR" --unsigned \
-    --expected-source-revision "$FULL" --output "$APK"
-  python3 tools/android_distribution_audit.py --apk "$APK"
 fi
-grep -h "_PASS\|_FAIL" "$LOG" | cut -c1-420 >&3
+python3 tools/android_companion_apk.py --payload "$PAYLOAD" --flavor "$FLAVOR" --unsigned \
+  --expected-source-revision "$FULL" --output "$APK"
+python3 tools/android_distribution_audit.py --apk "$APK" --expected-source-revision "$FULL"
+grep -h "_PASS\|_FAIL\|_WARN" "$LOG" | cut -c1-420 >&3
 stat -c '%s bytes' "$APK" >&3
 sha256sum "$APK" >&3

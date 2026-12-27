@@ -101,11 +101,12 @@ or signed APK:
   `tools/android_world_seed.py` finds it identical to the source pinned in
   `contrib/android/world/world-seed.json`, and only as plain world tables: no
   account or character tables, no rows about players, no grants, users or other
-  databases, and nothing newer than the server source. While its redistribution is
-  not confirmed there, the audit fails with `WORLD_SEED_RIGHTS_UNCONFIRMED`.
-  `--private-test` accepts such an APK for a local test and reports
-  `world_content=private_test_only`; the APK builder refuses that option for the
-  production flavor;
+  databases, and nothing newer than the server source.
+  The [standing policy](../contrib/android/world/PROVENANCE.md)
+  reports `WORLD_SEED_RIGHTS_UNCONFIRMED` as an advisory for this verified LoA
+  channel and keeps the rights status unconfirmed. Material provenance or terms
+  changes require review. Technical failures still block the audit. Explicit
+  `--private-test` retains its private designation and production restriction.
 - APK entries are limited to runtime assets, that content, expected native libs, manifest/
   resource/dex, and signature metadata; duplicate names, encrypted entries,
   symlink entries, archive comments and unexpected top-level entries fail.
@@ -127,14 +128,14 @@ python3 tools/android_distribution_audit.py --apk /work/build/loa-companion.apk
 python3 tests/android_distribution_audit_check.py
 ```
 
-`tests/android_distribution_audit_check.py` runs 81 synthetic valid and
+`tests/android_distribution_audit_check.py` runs 92 synthetic valid and
 negative cases with specific expected failure codes: missing/stale/mismatched/
 extra licenses, pin-policy and component-notice trust regressions, revision
 pinning, native inventory/ELF/manifest hash failures, runtime manifest set/hash
 mismatches, prohibited paths/extensions/names/markers/ELF/SQL/archive material,
 account seeds, server database content and its rights, symlinks, manifest and payload schemas, APK ABI/duplicate/extra
 entries/comments and payload verification integration. Its output is host-only
-fixture evidence (`ANDROID_DISTRIBUTION_AUDIT_CHECK_PASS cases=81
+fixture evidence (`ANDROID_DISTRIBUTION_AUDIT_CHECK_PASS cases=92
 host_only=yes fixture_only=yes`).
 
 ## Corresponding source
@@ -150,14 +151,15 @@ not clear; `UPSTREAM-BASE.txt` there lists them.
 ## Release review status
 
 The current [decision record](../release/README.md#reproduction-and-distribution-status)
-distinguishes private acceptance from public clearance. No change to the shipped
-programs, dependencies, database or existing distribution test was made.
+records the technical policy and separate distribution reviews.
+The host policy change preserves the tested binary and database.
 
-- World data and bundled updates retain the review status above. See the
+- World content and SQL retain the unconfirmed status above. See the
   [database descriptor](../contrib/android/world/world-seed.json).
 - The MariaDB programs statically link OpenSSL 3.5.10. The source copies
   document GPL v2 and Apache 2.0 respectively. An applicable linking grant
-  was not established by the previous review. The OpenSSL text in the
+  covering the complete linked server was not established. Some inherited
+  MySQL files contain additional linking permissions of limited scope. The OpenSSL text in the
   historical MariaDB VIO documentation concerns an older version.
 - The linked StormLib copy identifies itself as 8.10. The later upstream MIT
   text and the scope question are recorded in the [license index](../LICENSES/README.md).

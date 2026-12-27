@@ -7,10 +7,10 @@
 <p align="center"><strong>Your own corner of Pandaria, running natively on Android.</strong></p>
 <p align="center"><kbd>v0.1.0 Beta</kbd>　◆　<kbd>Android ARM64</kbd>　◆　<kbd>MoP 5.4.8 · 18414</kbd></p>
 <p align="center">
-  <a href="#getting-started">Get started</a>　·　
-  <a href="#inside-the-app">Screenshots</a>　·　
-  <a href="#character-transfers">Character transfers</a>　·　
-  <a href="#tested-on-android">Device testing</a>　·　
+  <a href="#getting-started">Get started</a>　·&#x3000;
+  <a href="#inside-the-app">Screenshots</a>　·&#x3000;
+  <a href="#character-transfers">Character transfers</a>　·&#x3000;
+  <a href="#tested-on-android">Device testing</a>　·&#x3000;
   <a href="https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots">Visit LoA ↗</a>
 </p>
 
@@ -144,7 +144,9 @@ If you try it, the most useful feedback is **which device you used, your Android
 **[Download MoPDroid Server v0.1.0 Beta APK](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-arm64.apk)** · 195.8 MiB<br>
 *The download becomes available when the private draft is published.*
 
-You’ll need an ARM64 Android phone or tablet, a complete **Mists of Pandaria 5.4.8 installation (build 18414)** and room for the original files, generated data and database. Keep the device plugged in during the first setup.
+You’ll need an ARM64 phone or tablet running Android 11 or newer, a complete **Mists of Pandaria 5.4.8 installation (build 18414)** and room for the original files, generated data and database. Keep the device plugged in during the first setup.
+
+The app recognizes enUS, enGB, deDE, esES, esMX, frFR, koKR, ruRU, zhCN and zhTW. Physical testing covered enUS and enGB.
 
 Download the APK to the device that will host the realm. Open it and follow Android’s installation prompts. If Android asks for permission to install from your browser or file manager, allow it for the installation. You can turn that permission off afterward.
 

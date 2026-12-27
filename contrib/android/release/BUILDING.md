@@ -4,8 +4,8 @@ On Linux x86-64, without network access once everything below is in place. The r
 is an unsigned APK that has been checked; signing is a separate step.
 
 Use the [source snapshot and verification record](../../../release/README.md)
-for the signed beta. The app embeds the original commit. Documentation-only
-commits and the standalone export have other IDs. Use a new clean checkout of
+for the signed beta. The app embeds the original commit. The standalone export and
+subsequent host tooling commits have their own IDs. Use a new clean checkout of
 `4d275065062f27f8f65176e3309fe330ea7d5fd2` to reproduce the released inputs.
 The tarball has the same source files and no Git metadata. Scripts using
 `git rev-parse` need the Git checkout. Do not fabricate a commit ID.
@@ -75,12 +75,11 @@ unzip -j "$APK" assets/world/world-seed.zip assets/world/seed.json -d /work/buil
 bash tools/android_package.sh preview25 /work/build/verified-seed
 ```
 
-This packages the original offline world data. The builder verifies the
-seed against [the pinned provenance](../world/PROVENANCE.md). The packaging
-script tests both the private build and the public refusal while redistribution
-remains unconfirmed. Keep that distinction. Omitting the second argument
-builds a different package without the database. It cannot stand in for this
-candidate.
+Use the [current policy](../world/PROVENANCE.md) and current host tools for
+release verification. With a verified seed, the current unsigned output is
+`MoPDroid-Server-0.1.0-beta-FLAVOR-COMMIT-offline-unsigned.apk`. The original
+source snapshot reproduces the historical private build and its former
+distribution refusal. Do not rebuild the signed beta to change that record.
 
 ## 5. Verify the signed draft
 
@@ -89,13 +88,14 @@ No private key is needed. Use the Android build tools and the source checkout.
 ```sh
 apksigner verify --verbose --print-certs "$APK"
 zipalign -c 4 "$APK"
-python3 tools/android_distribution_audit.py --apk "$APK" --private-test \
+python3 tools/android_distribution_audit.py --apk "$APK" \
   --expected-source-revision acd43adafa62e61b38a9be4559491fcae6397d23
 ```
 
 Compare the certificate and file hash with the [release record](../../../release/README.md).
-Run the distribution audit again without the private flag to check publication
-eligibility. It currently stops on the world seed. For subsequent official
+The expected result is a technical pass with the advisory
+`WORLD_SEED_RIGHTS_UNCONFIRMED` and `world_content=rights_unconfirmed`.
+Keep the original signature and review separate release holds. For subsequent official
 updates keep the same package and signing identity and increase the version
 code. Never commit a key or password.
 

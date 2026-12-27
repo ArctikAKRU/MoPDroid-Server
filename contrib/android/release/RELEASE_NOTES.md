@@ -52,7 +52,7 @@ server startup. Budget about 3½ hours on similar hardware. One earlier
 measurement of 3 h 27 min was at 97%, before a staging failure. It is not a
 timed successful run. A previous overnight session with 50 bots configured
 settled around 2.3 GB and 34 °C with active cooling. See [evidence by
-revision](../../../release/README.md#what-was-tested) for device and host results.
+revision](https://github.com/ArctikAKRU/MoPDroid-Server/blob/main/release/README.md#what-was-tested) for device and host results.
 
 ## Still unverified on this build
 
