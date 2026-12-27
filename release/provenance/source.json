@@ -1,0 +1,130 @@
+{
+  "embedded_revision": "acd43adafa62e61b38a9be4559491fcae6397d23",
+  "original_tree": "b020754f9717e7f2359b664ba75532feec5c4ff4",
+  "source_commit": "4d275065062f27f8f65176e3309fe330ea7d5fd2",
+  "upstream": "4a7aeac2d3fe945affb8288adc1da8647e5fc417",
+  "omitted": {
+    "sql/old": [
+      "040000",
+      "tree",
+      "bc05168333632d586c259fd52c5110b827383072"
+    ],
+    "sql/archive": [
+      "040000",
+      "tree",
+      "4578a5eefbbb0b90ade62df212bd8c945e0cb226"
+    ],
+    "dep/StormLib/doc": [
+      "040000",
+      "tree",
+      "40b6e9a0d9378d077231704ded3d1c1f29e10a29"
+    ],
+    "dep/StormLib/test": [
+      "040000",
+      "tree",
+      "6537cf00f078e377b2906d816711b103463eb112"
+    ],
+    "dep/StormLib/storm_dll": [
+      "040000",
+      "tree",
+      "cedc93d7e161ced7abeb372039e91d880bbed06e"
+    ],
+    "dep/StormLib/stormlib_dll": [
+      "040000",
+      "tree",
+      "e91e2de64ac8d606cee9835ce615d337e30149c5"
+    ],
+    "contrib/SkyFire Patcher": [
+      "040000",
+      "tree",
+      "e0e53db2ddef4759f912bddd77e3640144b35886"
+    ],
+    "contrib/ScriptsConverter": [
+      "040000",
+      "tree",
+      "2474d9b01e0762fc9eedeeaf89aa4751fc51da9a"
+    ],
+    "contrib/Coverity": [
+      "040000",
+      "tree",
+      "cde2d2d1667a98215ebe0cdf0fc7ef08bbe82e2e"
+    ],
+    ".github": [
+      "040000",
+      "tree",
+      "62716a7222d0554d37d381c24f1f39c8b06eb54e"
+    ],
+    ".travis.yml": [
+      "100644",
+      "blob",
+      "2a2dfce8f7128d8f0a78299f758212aa9fe9af3e"
+    ],
+    "src/server/authserver/authserver.ico": [
+      "100644",
+      "blob",
+      "1f9ae40dce7198c7c86c58e4f71c2262e2603eda"
+    ],
+    "src/server/worldserver/worldserver.ico": [
+      "100644",
+      "blob",
+      "4b61e8a52a3223bcc5833e34c925391f9eb13fc4"
+    ],
+    "doc/design": [
+      "040000",
+      "tree",
+      "4effe633aac4208742cf14ae5524a9f0e6c05328"
+    ],
+    "doc/ANDROID-TCP-REVIEW.md": [
+      "100644",
+      "blob",
+      "031287c7422db7db8e8f83015a4aa370b0f24b85"
+    ],
+    "doc/COMPANION_HANDOVER.md": [
+      "100644",
+      "blob",
+      "dc5ba8df8a67dd820d8acb29932c934014bf452e"
+    ],
+    "doc/COMPANION_SCALING_INVESTIGATION.md": [
+      "100644",
+      "blob",
+      "3dd5507dc1089932428a6bd6c33cc4840cc368ca"
+    ],
+    "doc/DATABASE_PORTABILITY.md": [
+      "100644",
+      "blob",
+      "74149f388188cfe3d7cbfec21c34bf6901c31013"
+    ],
+    "doc/LINUX_OFFLINE_RUNTIME.md": [
+      "100644",
+      "blob",
+      "bf9db046c4dc972ceadf6c62b62a92cee1de09de"
+    ],
+    "doc/PR15-port-status.md": [
+      "100644",
+      "blob",
+      "8c1319acfe5ff2c5af305e7c1aefe9490885bdff"
+    ],
+    "doc/RMTEST_LOG_REVIEW.md": [
+      "100644",
+      "blob",
+      "584b75677007613be49e1dda92dd3f21297b234a"
+    ],
+    "tests/companion_doc_check.py": [
+      "100644",
+      "blob",
+      "677af53e9098cfbb640c412cc33abcfa7e632fe8"
+    ],
+    "tools/release_export.py": [
+      "100755",
+      "blob",
+      "9829658c481651f2caef2c4de8169d74c916141e"
+    ],
+    "tests/release_export_check.py": [
+      "100644",
+      "blob",
+      "89719e41a6a687f8074fb8c3890352d9392a688c"
+    ]
+  },
+  "archive_sha256": "7e8dc8a53964e94bb52f348d06842b0572f9df88e21038e80b3d6659d58aa87b",
+  "signed_apk_sha256": "702094503578a5f237a687953425156c032834635542bd4dd0f93b80c6159026"
+}

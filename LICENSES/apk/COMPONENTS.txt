@@ -1,0 +1,41 @@
+Android ARM64 companion runtime component notices
+
+The programs, each with its license as a whole:
+
+authserver, worldserver, vmap4extractor, vmap4assembler, mmaps_generator,
+mapextractor: GPL-3.0 or later (GPL-3.0.txt). Their own code comes from
+MaNGOS, TrinityCore, SkyFire, AzerothCore and Legends of Azeroth Pandaria and is
+GPL-2.0 or later (Project-COPYING), the map extractor GPL-3.0 or later.
+Version 3 applies to the compiled programs because of the libraries in them.
+worldserver also contains code of AzerothCore under the AGPL-3.0 or later
+(AGPL-3.0.txt): who changes it and lets others play on it over a network has to
+offer them its source.
+companion_db, companion_runtime, companion_backup, companion_data,
+companion_control, companion_backend and the Android app: GPL-2.0
+(Project-COPYING).
+mariadbd, mariadb, mariadb-admin, my_print_defaults (MariaDB Server 11.8.10 and
+client tools): GPL-2.0 (MariaDB-COPYING, MariaDB-THIRDPARTY.txt).
+
+The libraries compiled into them:
+
+MariaDB Connector/C (authserver, worldserver, mmaps_generator): LGPL-2.1
+(MariaDB-Connector-C-COPYING.LIB).
+OpenSSL 3.5.10 (server programs, map tools but mapextractor, MariaDB):
+Apache-2.0 (OpenSSL-LICENSE.txt).
+Boost 1.89.0 (as OpenSSL, but MariaDB): Boost Software License 1.0
+(Boost-LICENSE_1_0.txt).
+GNU Readline 8.3 (worldserver): GPL-3.0 (Readline-COPYING, GPL-3.0.txt).
+PCRE2 10.49 (MariaDB): BSD-3-Clause with PCRE2 exception (PCRE2-LICENCE.md).
+zlib (all): zlib license (zlib-LICENSE).
+bzip2 1.0.6 (mapextractor, vmap4extractor, mmaps_generator): bzip2-LICENSE.
+Recast and Detour (all but mapextractor): zlib license (Recast-License.txt).
+SFMT (all but mapextractor): BSD-3-Clause (SFMT-LICENSE.txt).
+fmt (all but mapextractor): MIT (fmt-LICENSE.rst).
+StormLib, Lua, G3D, gSOAP, UTF8-CPP, LLVM runtime: THIRD-PARTY-NOTICES.txt.
+Start files of the Android NDK (all): NDK-sysroot-NOTICE.txt.
+
+These binaries are statically linked against the listed dependencies. Any
+distributed companion package must include these notices, the corresponding
+source and build scripts, and the relinking materials required by the
+LGPL-2.1 components (MariaDB Connector/C) and GPL components. This file is a
+summary, not a substitute for the full license texts.
