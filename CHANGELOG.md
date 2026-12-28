@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 Beta • private draft, December 27, 2026
+## v0.1.0 Beta • December 27, 2026
 
 This is the first MoPDroid Server beta. Earlier test builds used the WoWee Server name.
 
@@ -10,11 +10,6 @@ This is the first MoPDroid Server beta. Earlier test builds used the WoWee Serve
 - Create accounts with optional GM privileges, configure bots, edit server configuration and opt into LAN play.
 - Back up the realm or move a single compatible character using the Android file picker.
 - Improve archive checks, storage queries, picker recovery, extraction feedback and configuration diagnostics.
+- Use MariaDB 11.8.10 with its bundled wolfSSL 5.9.4 provider. Version code 2 supports an in-place update signed with the same certificate.
 
-Since the previous accepted build `a697de9`, Character Management has passed
-owner testing on a RedMagic 11 Pro. The authenticated private draft contains the
-same signed `acd43ad` APK used for that test. The release preparation changes
-extend documentation and source traceability without changing the APK.
-
-[Full notes and limitations](contrib/android/release/RELEASE_NOTES.md) ·
-[Physical and host evidence](release/README.md)
+[Release notes](contrib/android/release/RELEASE_NOTES.md) · [Build and test results](release/README.md)

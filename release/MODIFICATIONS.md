@@ -1,3 +1,12 @@
+# Source changes for the provider update
+
+On 27 December 2026 the project contributors modified the MariaDB build,
+provider selection and verification, licensing and packaging scripts.
+Patch 0004 records the exact dated edits to the provider settings and
+Connector/C. No game binary or original game source was changed for this
+update. The Android manifest increments its update code. The following
+index is the original upstream change record through acd43ad.
+
 # Modified upstream source files in the signed beta
 
 MoPDroid Server contributors changed the following original files in the

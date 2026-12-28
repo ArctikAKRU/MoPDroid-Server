@@ -445,6 +445,9 @@ def main():
         target = mutate_stage(stage, tmp, "missing-license")
         (target / "licenses/PCRE2-LICENCE.md").unlink()
         cases.append(("MISSING_LICENSE_FILE", target))
+        target = mutate_stage(stage, tmp, "missing-wolfssl-exception")
+        (target / "licenses/wolfSSL-LICENSING").unlink()
+        cases.append(("MISSING_LICENSE_FILE", target))
         target = mutate_stage(stage, tmp, "components-stale")
         (target / "licenses/COMPONENTS.txt").write_text("stale\n")
         cases.append(("COMPONENTS_NOTICE_STALE", target))
@@ -675,6 +678,19 @@ def main():
             "audit_policy_fixture", AUDIT)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        # Even at the correct path, a PEM block, unknown table, or
+        # modified delimiter must trigger the original credential rule.
+        for bad in (module.PEM_TABLE_START + b"X" * 731,
+                    module.PEM_TABLE_START[:-1] + b"\nsynthetic\n",
+                    b"-----BEGIN PRIVATE KEY-----\nsynthetic\n"):
+            try:
+                module.scan_bytes(b"\x7fELF" + bad, "libmariadbd.so",
+                                  "tamper", allow_elf=True)
+            except module.AuditFailure as exc:
+                check("PRIVATE_KEY_MATERIAL" in str(exc), f"WRONG_PEM_FAILURE {exc}")
+            else:
+                raise CheckFailure("PRIVATE_KEY_IN_NATIVE_ACCEPTED")
+            note_case("pem-negative-control")
         policy_repo = tmp / "policy-repo"
         for _, source_rel in module.STAGE.LICENSE_SOURCES:
             source = REPO / source_rel

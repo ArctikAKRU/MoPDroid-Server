@@ -1,13 +1,5 @@
 # MoPDroid Server: Standalone Android ARM64 Companion
 
-> **Beta evidence update, December 27, 2026.** The [release record](../release/README.md)
-> supersedes earlier test-status statements below. On a RedMagic 11 Pro, the owner
-> verified import, in-game login and export on the signed `acd43ad` build.
-> Earlier physical runs covered native extraction and database setup, with an
-> overnight session near 2.3 GB and 34 °C with active cooling and 50 configured
-> bots. The approximate extraction planning time was 3½ hours. Earlier
-> test results below describe the individual components at the time of testing.
-
 MoPDroid Server 0.1.0 Beta (until December 2026: WoWee Server) is an optional,
 independently installable and separately updated native Android ARM64 companion
 APK. It is never bundled into WoWee and does not require Termux, Debian, PRoot,
@@ -15,7 +7,7 @@ Wine, Box64, root, KSWEB, or an external database application. WoWee (the client
 a separate project) chooses online or offline play and can ask a paired
 companion to start; all game login remains manual in the client.
 
-## Historical status and evidence boundary
+## Current status and evidence boundary
 
 Completed locally and reproducible:
 

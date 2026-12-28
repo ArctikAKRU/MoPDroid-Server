@@ -4,6 +4,8 @@ For MoPDroid Server 0.1.0 Beta. Words in **bold** are the names on the screen.
 
 ## 1. Install
 
+For the server and game client on the same device, we recommend **12 GB of RAM or more**. An 8 GB device may work, but we haven’t validated it.
+
 1. Use the signed ARM64 APK on Android 11 or newer. Before opening it, compare
    its SHA-256 with the [release notes](RELEASE_NOTES.md). Stop if they differ.
 2. Open the APK and follow the installation prompt. If updating, make an

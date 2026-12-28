@@ -49,11 +49,15 @@ CACHE_EXPECTED = {
     "ANDROID_STL": "c++_static",
     "CMAKE_BUILD_TYPE": "Release",
     "CMAKE_GENERATOR": "Ninja",
-    "WITH_SSL": "system",
+    "WITH_SSL": "bundled",
+    "CONC_WITH_SSL": "WOLFSSL",
+    "CONC_DEFAULT_SSL_VERIFY_SERVER_CERT": "ON",
+    "PLUGIN_AUTH_MYSQL_SHA2": "STATIC",
+    "PLUGIN_AUTH_PARSEC": "STATIC",
     "WITH_ZLIB": "system",
     "WITH_PCRE": "system",
     "WITH_LIBFMT": "system",
-    "OPENSSL_USE_STATIC_LIBS": "TRUE",
+    "CMAKE_DISABLE_FIND_PACKAGE_OpenSSL": "TRUE",
     "WITH_MARIABACKUP": "OFF",
     "WITH_UNIT_TESTS": "OFF",
     "WITH_EMBEDDED_SERVER": "OFF",
@@ -77,6 +81,8 @@ BINARIES = {
 }
 
 LICENSE_FILES = {
+    "wolfSSL-COPYING": ("GNU GENERAL PUBLIC LICENSE", "Version 3"),
+    "wolfSSL-LICENSING": ("MariaDB Server", "MariaDB Client Libraries", "GPLv2"),
     "MariaDB-COPYING": ("GNU GENERAL PUBLIC LICENSE", "Version 2"),
     "MariaDB-Connector-C-COPYING.LIB": (
         "GNU LESSER GENERAL PUBLIC LICENSE",
@@ -191,7 +197,6 @@ def check_cmake_metadata(build_dir, deps_root, ndk_root):
     check(toolchain == expected_toolchain,
           f"UNEXPECTED_TOOLCHAIN {toolchain!r} expected={expected_toolchain!r}")
     expected_paths = {
-        "OPENSSL_ROOT_DIR": deps_root / "ossl-arm64",
         "PCRE2_INCLUDE_DIR": deps_root / "pcre2-arm64/install/include",
         "LIBFMT_INCLUDE_DIR": deps_root / "fmt-12.2.0-src/fmt-12.2.0/include",
     }
@@ -216,14 +221,16 @@ def check_build_rules(build_dir, deps_root, ndk_root):
     check(rules_path.is_file(), f"MISSING_NINJA_RULES {rules_path}")
     text = ninja_path.read_text(errors="replace")
     rules_text = rules_path.read_text(errors="replace")
-    openssl = deps_root / "ossl-arm64/lib"
+    wolf = "extra/wolfssl/libwolfssl.a"
+    for define in ("-DHAVE_WOLFSSL", "-DWOLFSSL_USER_SETTINGS", "-DHAVE_TLS"):
+        check(define in text, f"MISSING_TLS_DEFINE {define}")
     pcre2_lib = deps_root / "pcre2-arm64/install/lib"
     ndk_zlib = (ndk_root / "toolchains/llvm/prebuilt/linux-x86_64/sysroot/"
                 "usr/lib/aarch64-linux-android/libz.a")
     clang = ndk_root / "toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
     global_markers = (
         str(clang), "-L" + str(pcre2_lib),
-        str(openssl / "libssl.a"), str(openssl / "libcrypto.a"), str(ndk_zlib),
+        wolf, str(ndk_zlib),
     )
     for marker in global_markers:
         check(marker in text or marker in rules_text,
@@ -232,21 +239,26 @@ def check_build_rules(build_dir, deps_root, ndk_root):
     block_common = (
         "-L" + str(pcre2_lib), str(ndk_zlib), "-static-libstdc++",
     )
-    openssl_markers = (str(openssl / "libssl.a"), str(openssl / "libcrypto.a"))
     expected_blocks = {
-        "sql/mariadbd": block_common + openssl_markers + (
+        "sql/mariadbd": block_common + (wolf,
             "-lpcre2-8", "sql/libsql.a", "storage/innobase/libinnobase.a"),
-        "client/mariadb": block_common + openssl_markers + (
+        "client/mariadb": block_common + (wolf,
             "libmariadb/libmariadb/libmariadb.a", "mysys/libmysys.a",
             "extra/readline/libreadline.a",
             str(deps_root / "android-stubs/lib/libcurses.a")),
-        "client/mariadb-admin": block_common + openssl_markers + (
+        "client/mariadb-admin": block_common + (wolf,
             "libmariadb/libmariadb/libmariadb.a", "mysys/libmysys.a"),
         "extra/my_print_defaults": block_common + (
             "mysys/libmysys.a", "strings/libstrings.a"),
     }
     for target, markers in expected_blocks.items():
+        graph = subprocess.check_output(["ninja", "-C", str(build_dir), "-t",
+                                         "commands", target], text=True)
+        check(not re.search(r"lib(?:ssl|crypto)\.(?:a|so)\b|ossl-arm64| -l(?:ssl|crypto)\b", graph),
+              f"OPENSSL_IN_MARIADB_BUILD {target}")
         block = ninja_block(text, target)
+        if target == "extra/my_print_defaults":
+            check(wolf not in block, "UNEXPECTED_TLS_DEPENDENCY")
         for marker in markers:
             check(marker in block, f"NINJA_TARGET_MISSING {target}: {marker!r}")
         check("/opt/mariadb" not in block, f"HOST_MARIADB_LINK_IN_TARGET {target}")
@@ -255,6 +267,11 @@ def check_build_rules(build_dir, deps_root, ndk_root):
 
 SHARED_PATCHES = 10
 PATCH_SPECS = (
+    ("0004-bundled-wolfssl-connector.patch", "libmariadb/CMakeLists.txt",
+     ("SET(SSL_LIBRARIES wolfssl)", "+#define HAVE_SNI", "+#define WOLFSSL_SYS_CA_CERTS",
+      "mysql->net.pvio->type == PVIO_TYPE_SOCKET",
+      "+#define HAVE_OPENSSL_CHECK_HOST 1", "+#define HAVE_BIO_METH_NEW 1"),
+     None),
     ("0001-get_password-include-ctype.patch", "mysys/get_password.c",
      ("--- a/mysys/get_password.c", "+++ b/mysys/get_password.c",
       "@@ -25,0 +26 @@", "+#include <ctype.h>"),
@@ -402,6 +419,8 @@ def check_elf_details(path):
 def check_licenses(deps_root, source_dir):
     repo_licenses = REPO / "contrib/android/mariadb/licenses"
     source_licenses = {
+        "wolfSSL-COPYING": source_dir / "extra/wolfssl/wolfssl/COPYING",
+        "wolfSSL-LICENSING": source_dir / "extra/wolfssl/wolfssl/LICENSING",
         "MariaDB-COPYING": source_dir / "COPYING",
         "MariaDB-Connector-C-COPYING.LIB": source_dir / "libmariadb/COPYING.LIB",
         "OpenSSL-LICENSE.txt": deps_root / "ossl-3.5.10/LICENSE.txt",
@@ -459,7 +478,7 @@ def check_docs():
     provenance_text = provenance.read_text(errors="replace")
     for marker in ("0002-client-mysql-no-curses-headers.patch",
                    "0003-readline-histlib-string-h.patch",
-                   "curses_termcap_stub.c", "Readline"):
+                   "0004-bundled-wolfssl-connector.patch", "curses_termcap_stub.c", "Readline"):
         check(marker in provenance_text,
               f"PROVENANCE_MISSING {marker!r}")
     return mariadb_doc, provenance, companion_doc
@@ -535,7 +554,7 @@ def main():
         docs = check_docs()
         emit(f"docs={','.join(map(str, docs))} runtime_claimed=no")
 
-        emit("ANDROID_MARIADB_BUILD_PASS binaries=4 licenses=5 cross_build_only=yes")
+        emit(f"ANDROID_MARIADB_BUILD_PASS binaries=4 licenses={mirrored} cross_build_only=yes")
         if args.report:
             Path(args.report).write_text("\n".join(lines) + "\n")
         return 0

@@ -18,11 +18,14 @@ client tools): GPL-2.0 (MariaDB-COPYING, MariaDB-THIRDPARTY.txt).
 
 The libraries compiled into them:
 
-MariaDB Connector/C (authserver, worldserver, mmaps_generator): LGPL-2.1
+MariaDB Connector/C (game programs and MariaDB clients): LGPL-2.1
 (MariaDB-Connector-C-COPYING.LIB).
-OpenSSL 3.5.10 (server programs, map tools but mapextractor, MariaDB):
+wolfSSL 5.9.4 (mariadbd, mariadb, mariadb-admin): GPL-2.0 elected under
+the exception for MariaDB Server and MariaDB Client Libraries
+(wolfSSL-LICENSING, wolfSSL-COPYING).
+OpenSSL 3.5.10 (authserver, worldserver and map tools except mapextractor):
 Apache-2.0 (OpenSSL-LICENSE.txt).
-Boost 1.89.0 (as OpenSSL, but MariaDB): Boost Software License 1.0
+Boost 1.89.0 (same programs as OpenSSL): Boost Software License 1.0
 (Boost-LICENSE_1_0.txt).
 GNU Readline 8.3 (worldserver): GPL-3.0 (Readline-COPYING, GPL-3.0.txt).
 PCRE2 10.49 (MariaDB): BSD-3-Clause with PCRE2 exception (PCRE2-LICENCE.md).

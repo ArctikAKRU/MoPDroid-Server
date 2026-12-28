@@ -6,7 +6,7 @@ is an unsigned APK that has been checked; signing is a separate step.
 Use the [source snapshot and verification record](../../../release/README.md)
 for the signed beta. The app embeds the original commit. The standalone export and
 subsequent host tooling commits have their own IDs. Use a new clean checkout of
-`4d275065062f27f8f65176e3309fe330ea7d5fd2` to reproduce the released inputs.
+`98ec0bc783d025c4ceaa0dda14ae153f3f1a00fe` to reproduce the released inputs.
 The tarball has the same source files and no Git metadata. Scripts using
 `git rev-parse` need the Git checkout. Do not fabricate a commit ID.
 
@@ -56,7 +56,7 @@ In this order, with the commands from the two documents:
    (`/work/build/android-arm64`) and the extraction tools
    (`/work/build/android-arm64-tools`)
 3. [ANDROID_MARIADB_BUILD.md](../../../doc/ANDROID_MARIADB_BUILD.md): patches, PCRE2,
-   host tools, MariaDB Server (`/work/build/mariadb-android-arm64`)
+   host tools, then `bash contrib/android/mariadb/configure-wolfssl.sh android` for MariaDB Server (`/work/build/mariadb-android-arm64`)
 
 ```sh
 python3 tests/android_arm64_build_check.py
@@ -68,7 +68,7 @@ python3 tests/android_mariadb_build_check.py
 
 ```sh
 # From the clean source checkout with the build folders above prepared.
-# Use the verified private APK as the source of the two pinned seed files.
+# Use the verified release APK as the source of the two pinned seed files.
 # APK denotes its absolute path. Use a new output directory.
 mkdir /work/build/verified-seed
 unzip -j "$APK" assets/world/world-seed.zip assets/world/seed.json -d /work/build/verified-seed
@@ -77,11 +77,10 @@ bash tools/android_package.sh preview25 /work/build/verified-seed
 
 Use the [current policy](../world/PROVENANCE.md) and current host tools for
 release verification. With a verified seed, the current unsigned output is
-`MoPDroid-Server-0.1.0-beta-FLAVOR-COMMIT-offline-unsigned.apk`. The original
-source snapshot reproduces the historical private build and its former
-distribution refusal. Do not rebuild the signed beta to change that record.
+`MoPDroid-Server-0.1.0-beta-FLAVOR-COMMIT-offline-unsigned.apk`. The official package uses the
+bundled wolfSSL provider for MariaDB. The separate game programs use OpenSSL.
 
-## 5. Verify the signed draft
+## 5. Verify the signed release
 
 No private key is needed. Use the Android build tools and the source checkout.
 
@@ -89,13 +88,13 @@ No private key is needed. Use the Android build tools and the source checkout.
 apksigner verify --verbose --print-certs "$APK"
 zipalign -c 4 "$APK"
 python3 tools/android_distribution_audit.py --apk "$APK" \
-  --expected-source-revision acd43adafa62e61b38a9be4559491fcae6397d23
+  --expected-source-revision 69d3b0a3e830b43ef5e097a36747614c1ba277ce
 ```
 
 Compare the certificate and file hash with the [release record](../../../release/README.md).
 The expected result is a technical pass with the advisory
 `WORLD_SEED_RIGHTS_UNCONFIRMED` and `world_content=rights_unconfirmed`.
-Keep the original signature and review separate release holds. For subsequent official
+For subsequent official
 updates keep the same package and signing identity and increase the version
 code. Never commit a key or password.
 
@@ -126,7 +125,7 @@ login, backup, restart. It does not replace a test on a device.
 
 ## 8. Relinking static libraries
 
-The draft includes editable application sources, native sources, CMake targets,
+The release includes editable application sources, native sources, CMake targets,
 build scripts, patches and the seven original inputs. To evaluate a change to
 Connector/C, verify the original archives first. In a separate work area unpack
 and modify the standalone 3.4.9 library for the game programs, or the bundled
@@ -155,7 +154,7 @@ including the build scripts and other inputs needed to relink.
   Use the headers and archive from that same prefix, remove stale path
   references from a fresh CMake configuration and relink authserver,
   worldserver and mmaps_generator.
-- For the database clients, apply all 13 patches in the documented order
+- For the database clients, apply all 14 patches in the documented order
   before modifying MariaDB 11.8.10's bundled Connector/C 3.4.12. Reconfigure
   the Android tree and relink mariadb and mariadb-admin. Check the resulting
   link commands for the intended library before packaging.
@@ -163,3 +162,21 @@ including the build scripts and other inputs needed to relink.
   on covered modified versions. Sign personal builds with a separate key for an
   isolated installation. The official signing key is unnecessary. Verify the
   changed outputs using a fresh record and preserve the official checksums.
+
+
+## Provenance of the retained native programs
+
+For this release the Android version code increases from 1 to
+2. The product version and application ID stay fixed. To reproduce the
+unchanged binaries with their original revision strings, retain the original
+ARM64 game and tools build trees from acd43adafa62e61b38a9be4559491fcae6397d23
+and its helper build directory `android-companion.preview25-acd43ad`.
+Build MariaDB from the new patched tree. Run the packaging command above with
+flavor `preview25`, the verified world directory and environment variable
+`MDS_ACD43AD_REFERENCE` pointing to the historical reference APK. This optional mode
+requires a checkout with that ancestor and the exact baseline. It verifies the
+source paths and fails if any payload bytes change beyond the three database
+executables, Android version manifest, runtime manifest and provider notices.
+Run `python3 tools/android_wolfssl_delta.py OLD.apk SIGNED.apk` after signing.
+The normal build from corresponding source needs no old APK, key or prior
+checkout. Its game binaries identify the new revision when recompiled.

@@ -1,13 +1,5 @@
 # Android companion licensing and distribution audit
 
-> **Beta evidence update, December 27, 2026.** The [release record](../release/README.md)
-> supersedes earlier test-status statements below. On a RedMagic 11 Pro, the owner
-> verified import, in-game login and export on the signed `acd43ad` build.
-> Earlier physical runs covered native extraction and database setup, with an
-> overnight session near 2.3 GB and 34 °C with active cooling and 50 configured
-> bots. The approximate extraction planning time was 3½ hours. Earlier
-> test results below describe the individual components at the time of testing.
-
 Host-only packaging-hygiene audit of the independently distributed ARM64
 companion package. It records packaged components, attribution files,
 known-pattern content controls and release obligations. It is not a legal
@@ -47,6 +39,7 @@ or EmuCoach components are packaged.
 | Inherited game server and extraction code | Preserve per-file GPL-2.0-or-later, GPL-3.0-or-later and AGPL terms as applicable | [Component notices](../contrib/android/release/NOTICE.md) |
 | MariaDB Server 11.8.10 and client tools | GPL-2.0 | `licenses/MariaDB-COPYING` |
 | MariaDB Connector/C | LGPL-2.1 | `licenses/MariaDB-Connector-C-COPYING.LIB` |
+| wolfSSL 5.9.4 | GPLv2 election for MariaDB | `licenses/wolfSSL-LICENSING` and `licenses/wolfSSL-COPYING` |
 | OpenSSL 3.5.10 | Apache-2.0 | `licenses/OpenSSL-LICENSE.txt` |
 | PCRE2 10.49 | BSD-3-Clause with PCRE2 exception | `licenses/PCRE2-LICENCE.md` |
 | zlib (NDK sysroot) | zlib license | `licenses/zlib-LICENSE` |
@@ -59,7 +52,7 @@ or EmuCoach components are packaged.
 | bzip2 1.0.6 | BSD-style | `licenses/bzip2-LICENSE` |
 | fmt | MIT | `licenses/fmt-LICENSE.rst` |
 | Lua 5.2, G3D 9, gSOAP 2.8.117, UTF8-CPP, LLVM runtime | MIT, BSD, GPL-2.0+, BSL-1.0, Apache-2.0 with exception | `licenses/THIRD-PARTY-NOTICES.txt` |
-| StormLib 8.10 | upstream MIT text supplied separately, original license scope unconfirmed | `licenses/THIRD-PARTY-NOTICES.txt` |
+| StormLib 8.10 | historical scope unconfirmed, non-blocking advisory | `licenses/THIRD-PARTY-NOTICES.txt` |
 | NDK start files | BSD and others | `licenses/NDK-sysroot-NOTICE.txt` |
 | Component summary | notice | `licenses/COMPONENTS.txt` |
 
@@ -173,32 +166,48 @@ earlier versions. Preserve the first-party statements separately from the
 
 Only the historical question has advisory status. Missing or altered notices,
 integrity failures, and other license obligations retain their existing effect.
-The remaining MS-06 work concerns MariaDB's static OpenSSL linkage and
-verification of separate game-server linking terms. A clean technical
-scan alone does not authorize publication.
+The accepted policy does not extend to missing source or other license issues.
+Verify the precise MariaDB build graph and separate game-server terms for
+each candidate. A clean technical scan alone does not authorize publication.
 
-## Release review status
+## Distribution status and independent reviews
 
-The current [decision record](../release/README.md#reproduction-and-distribution-status)
-records the technical policy and separate distribution reviews.
-The host policy change preserves the tested binary and database.
+- The owner accepts the recorded uncertainty for the bundled LoA seed and
+  associated world SQL under the standing policy. The code and database remain
+  unchanged. No legal clearance has been established.
+- **MariaDB 11.8.10.** For this release we elect GPLv2 for wolfSSL 5.9.4, only as combined
+  with MariaDB Server and MariaDB Client Libraries under the pinned
+  [exception](../contrib/android/mariadb/licenses/wolfSSL-LICENSING).
+  Distribute the unmodified archive, all patches, build scripts and notices.
+  Prove that the daemon and both CLI programs link that provider exclusively.
+  The option reader uses neither provider. Retain Connector/C relinking
+  instructions. This exception does not license unrelated use of wolfSSL.
+- **Game binaries.** Separate programs retain OpenSSL 3.5.10. The applicable
+  GPL version 2 or later grants permit GPLv3 for those combinations. Preserve
+  the AGPL network-source offer and individual file notices. Do not infer
+  new license grants for files without individual headers.
+- **StormLib.** Our copy (from the server's upstream) has copyright lines, but no
+  license text. The standalone release includes the author's later MIT text.
+  Preserve the historical qualification under the standing policy above.
+- **AzerothCore header.** The [component notices](../contrib/android/release/NOTICE.md)
+  describe the AGPL section 13 source offer for modified versions served over a network.
+- The [project license and artwork record](../contrib/android/release/PROJECT-LICENSE.md)
+  documents the original project code and owner permission to distribute
+  the emblem and project artwork on 27 December 2026. Preserve other terms.
+- The static Readline link, GPL corresponding source/written offer, exact
+  toolchain/recipes/patches and LGPL-2.1 Connector/C relinking materials must
+  accompany any release distribution. Historical disposable test keys are not suitable for release. The signed
+  beta uses the permanent certificate recorded separately.
+- The audit is host packaging hygiene only; it does not replace final
+  release-engineering/legal review, production signing identity/Keystore
+  control, or physical first-launch/extraction/lifecycle/account/gameplay
+  evidence in the [release record](../release/README.md#what-was-tested).
 
-- World content and SQL retain the unconfirmed status above. See the
-  [database descriptor](../contrib/android/world/world-seed.json).
-- [MS-06](../release/MS-06.md) records the static OpenSSL combination in
-  mariadbd, mariadb and mariadb-admin and the separate historical
-  StormLib 8.10 advisory. The MariaDB combination still blocks publication.
-- The [project declaration](../contrib/android/release/PROJECT-LICENSE.md)
-  covers original project code and the authorized artwork. Preserve the
-  [changes by path and date](../release/MODIFICATIONS.md).
-- [Notices](../contrib/android/release/NOTICE.md) address network source
-  access. [Build instructions](../contrib/android/release/BUILDING.md)
-  cover both Connector/C versions and relinking. The source inputs were
-  checked. An independent outside relink has not been performed.
-- The current private draft uses the permanent signer and the existing
-  application ID. Earlier temporary-key results do not describe this APK.
+## wolfSSL parser data
 
-The 18 packaged texts and 13 additional files are indexed in
-[LICENSES](../LICENSES/README.md). See the [release record](../release/README.md)
-for measured device behavior and the exact signed APK. The 81-case audit
-fixture suite tests the scanner, not the phone or distribution rights.
+The ARM64 provider compiles a 731-byte table of adjacent PEM boundary
+strings and cipher labels from the bundled wolfCrypt ASN parser. The
+distribution scanner recognizes that exact digest once per database TLS
+program. A change to the table requires fresh inspection. No private key
+or certificate body is in this table. Keep scanning the rest of each ELF
+and verifying every original byte against the runtime manifest and build.

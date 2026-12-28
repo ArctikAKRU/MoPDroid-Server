@@ -36,17 +36,16 @@ for the dragon emblem. Keep all upstream copyright and file-level notices.
 | --- | --- |
 | Server, extraction tools, playerbots | GPL-2.0-or-later by most file headers; map extractor GPL-3.0-or-later; `ScriptMgrMacros.h` AGPL-3.0-or-later. The packaged notices identify GPL-3.0-or-later for these game programs and AGPL section 13 for the world server |
 | Original Android code, helpers and project scripts | GPL-2.0-only, subject to the project declaration |
-| MariaDB Server 11.8.10 and client executables | GPL-2.0-only. Static OpenSSL combination under review |
-| MariaDB Connector/C 3.4.9 and the 3.4.12 copy in MariaDB utilities | LGPL-2.1 |
+| MariaDB Server 11.8.10 and client executables | GPL-2.0-only |
+| wolfSSL 5.9.4 in MariaDB | We elect GPL-2.0 under the explicit exception for MariaDB Server and MariaDB Client Libraries. See `contrib/android/mariadb/licenses/wolfSSL-LICENSING` and `wolfSSL-COPYING` |
+| MariaDB Connector/C | LGPL-2.1 |
 | GNU Readline 8.3 for the game programs | GPL-3.0-or-later |
 | MariaDB client’s bundled Readline | GPL-2.0-or-later |
-| OpenSSL 3.5.10 | Apache-2.0 |
+| OpenSSL 3.5.10 in the game programs | Apache-2.0 |
 | Boost, PCRE2, zlib, bzip2, Lua, G3D, gSOAP, Recast, SFMT, fmt, UTF8-CPP, StormLib | see `contrib/android/licenses/THIRD-PARTY-NOTICES.txt` |
 
-See the [complete third-party index](../../../LICENSES/README.md) for the 18
-files in the signed APK, the separate supplemental texts, the two versions
-each of Connector/C and fmt, and the StormLib provenance note. Retain both
-sets of notices. The index includes the PHP acknowledgments for Connector/C.
+Every APK carries these texts in `assets/runtime/licenses`, and `COMPONENTS.txt` there
+says which program contains what.
 
 The world server uses the AzerothCore AGPL component in
 `src/server/game/Scripting/ScriptMgrMacros.h`. If you run a modified covered
@@ -62,11 +61,11 @@ permission for this older copy remains unconfirmed.
 
 ## Source of the binaries
 
-The [source record](../../../release/README.md) maps the embedded revision
-to the matching source snapshot and records omitted non-build inputs. Keep
-that source archive, the seven original archives pinned by
-[the manifest](../sources.json), the licenses, the patches and the
-[build and relink instructions](BUILDING.md) together. The [database policy](../world/PROVENANCE.md)
-records the owner's advisory decision. See [MS-06](../../../release/MS-06.md)
-for the remaining MariaDB hold and the StormLib advisory, and [modifications](../../../release/MODIFICATIONS.md)
-for the changed upstream paths and dates.
+Download the [project source](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-0.1.0-beta-source-69d3b0a.tar.gz),
+[dependency sources](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-dependencies.tar) and
+[notices](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-notices.zip) for this release.
+The [release record](../../../release/README.md) maps the revision in the APK
+to the public source snapshot. Include the corresponding source, patches and
+[relinking instructions](BUILDING.md) when distributing the binaries.
+See the [license inventory](../../../LICENSES/README.md), [linking review](../../../release/MS-06.md),
+[project terms and artwork](PROJECT-LICENSE.md) and [dated changes](../../../release/MODIFICATIONS.md).

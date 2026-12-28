@@ -17,6 +17,8 @@ RUNTIME_FILES = (
     "licenses/Project-COPYING",
     "licenses/MariaDB-COPYING",
     "licenses/MariaDB-Connector-C-COPYING.LIB",
+    "licenses/wolfSSL-LICENSING",
+    "licenses/wolfSSL-COPYING",
     "licenses/OpenSSL-LICENSE.txt",
     "licenses/PCRE2-LICENCE.md",
     "licenses/zlib-LICENSE",
@@ -75,6 +77,8 @@ LICENSE_SOURCES = {
         "contrib/android/mariadb/licenses/MariaDB-COPYING",
     "licenses/MariaDB-Connector-C-COPYING.LIB":
         "contrib/android/mariadb/licenses/MariaDB-Connector-C-COPYING.LIB",
+    "licenses/wolfSSL-LICENSING": "contrib/android/mariadb/licenses/wolfSSL-LICENSING",
+    "licenses/wolfSSL-COPYING": "contrib/android/mariadb/licenses/wolfSSL-COPYING",
     "licenses/OpenSSL-LICENSE.txt":
         "contrib/android/mariadb/licenses/OpenSSL-LICENSE.txt",
     "licenses/PCRE2-LICENCE.md":

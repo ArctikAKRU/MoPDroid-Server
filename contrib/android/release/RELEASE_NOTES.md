@@ -1,13 +1,14 @@
 # MoPDroid Server 0.1.0 Beta
 
-**Private draft · ARM64 · Android 11+ · December 27, 2026**
+**Prerelease · ARM64 · Android 11+ · December 27, 2026**
 
 The signed APK is the file tested on a RedMagic 11 Pro. It includes the initial
 world database and works offline with compatible locally supplied game files.
-Do not redistribute this draft.
 
-- Package `org.loa.companion.preview25`, version 0.1.0-beta (1), 205,290,045 bytes.
-- SHA-256 `702094503578a5f237a687953425156c032834635542bd4dd0f93b80c6159026`.
+For the server and game client on the same device, we recommend **12 GB of RAM or more**. An 8 GB device may work, but we haven’t validated it.
+
+- Package `org.loa.companion.preview25`, version 0.1.0-beta (2), 199,437,033 bytes.
+- SHA-256 `b2fe8e131fea392cb661e0e4201489053018093984185e079db1ce3afb0bdc9f`.
 - [Installation instructions](USER_GUIDE.md), [character migration](CHARACTER_MIGRATION.md) and [build record](../../../release/README.md).
 
 ## What it does
@@ -40,27 +41,22 @@ Do not redistribute this draft.
   what it was asked for, or you are told to tap the button again.
 - Name, version and icon. See the [packaged and supplemental notices](../../../LICENSES/README.md).
 
-## Verified on Android
+## Tested on the RedMagic 11 Pro
 
-The owner imported an actual EmuCoach MoP character with the signed `acd43ad`
-build, logged in with it and checked it in the game. Character export also
-succeeded. The owner accepted Character Management. The same-key update
-from `a697de9` retained the installed application and existing setup.
+The signed beta uses MariaDB 11.8.10 with bundled wolfSSL 5.9.4. The
+database stays on the app's private socket. The in-place update kept the
+existing realm and game data. Five supervised restarts reached all seven
+readiness checks with 50 active playerbots. Allow time for the realm list
+to refresh during startup. It can briefly show the realm as offline.
 
-An earlier enUS test completed extraction, validation, database setup and
-server startup. Budget about 3½ hours on similar hardware. One earlier
-measurement of 3 h 27 min was at 97%, before a staging failure. It is not a
-timed successful run. A previous overnight session with 50 bots configured
-settled around 2.3 GB and 34 °C with active cooling. See [evidence by
-revision](https://github.com/ArctikAKRU/MoPDroid-Server/blob/main/release/README.md#what-was-tested) for device and host results.
+Character export, duplicate-name rejection, reimport and login were checked
+against the phone's server. The owner also imported a real EmuCoach character,
+logged in and tested export on the earlier build. The four extraction tools
+match the previously tested versions. The full extraction was not repeated.
+See the [evidence by build](../../../release/README.md#what-was-tested).
 
-## Still unverified on this build
-
-- A full fresh extraction was not repeated on this revision. The four native
-  extraction binaries match those used in the successful earlier run.
-- Client installations beyond the real enUS and enGB examples, other devices,
-  transfer of a complete realm between devices and sustained multiplayer load
-  need separate evidence. A single successful migration cannot cover all dumps.
+A larger range of hardware and locales, extended multiplayer sessions and
+cross-device restore on this build still need wider testing.
 
 ## Known limits
 

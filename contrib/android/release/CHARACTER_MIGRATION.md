@@ -47,3 +47,8 @@ RedMagic 11 Pro, logged into the game, confirmed expected behavior and verified
 export on `acd43ad`. This covers a real example. Server-specific tables, items
 and other export versions can differ. It does not establish lossless conversion
 of every field or compatibility with every server. No personal dump is included.
+
+The released build also passed an Android export and reimport using disposable
+characters. A duplicate name was rejected. A compatible headless client
+verified login and persistence on the phone's server. See the
+[device results](../../../release/README.md#what-was-tested).

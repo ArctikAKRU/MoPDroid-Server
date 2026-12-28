@@ -1,9 +1,9 @@
 # Third-party notices and source index
 
-This index covers the signed Android ARM64 package for build `acd43ad`. Keep this
+This index covers the signed Android ARM64 package for build `69d3b0a`. Keep this
 directory with the APK, the [source record](../release/README.md), both source
 archives and the credits in [NOTICE](../contrib/android/release/NOTICE.md).
-The 18 files in [apk](apk/) are byte copies from `assets/runtime/licenses/`.
+The 20 files in [apk](apk/) are byte copies from `assets/runtime/licenses/`.
 [COMPONENTS.txt](apk/COMPONENTS.txt) identifies the native programs. The 13 files
 in [supplemental](supplemental/) accompany this release separately. They were
 not inserted into the tested APK. Check both sets with `sha256sum -c SHA256SUMS`
@@ -18,7 +18,8 @@ from this directory.
 | MariaDB Server 11.8.10, client utilities, storage engines | [GPL v2 only](apk/MariaDB-COPYING), [third-party terms](apk/MariaDB-THIRDPARTY.txt), [copyright](supplemental/MariaDB-copyright.h), [InnoDB Google](supplemental/InnoDB-Google.txt) and [Percona](supplemental/InnoDB-Percona.txt) notices. Includes the [bundled command-line Readline](supplemental/MariaDB-internal-readline-COPYING.txt), distinct from the server's standalone Readline. Source archive includes the internal libraries. |
 | MariaDB patches and terminal support | [Termux patch terms](supplemental/Termux-packages-LICENSE.md) apply the package's license. [Patch directory](../contrib/android/mariadb/patches/shared), [local terminal stub](../contrib/android/mariadb/curses_termcap_stub.c) and [recipe](../doc/ANDROID_MARIADB_BUILD.md) are included. |
 | MariaDB Connector/C | [LGPL 2.1](apk/MariaDB-Connector-C-COPYING.LIB). [3.4.9](supplemental/Connector-C-3.4.9-README.txt) is the separate library for the game programs. [3.4.12](supplemental/Connector-C-3.4.12-README.txt) is included under `libmariadb` in MariaDB 11.8.10 for database utilities. Both source distributions are supplied. See the PHP acknowledgments below. |
-| OpenSSL 3.5.10 | [Apache 2.0](apk/OpenSSL-LICENSE.txt), [OpenSSL authors and contributors](supplemental/OpenSSL-AUTHORS.md). Copyright The OpenSSL Project Authors and respective contributors. Retain individual copyright notices in the source archive. The older OpenSSL terms in MariaDB's historical documentation do not describe this 3.5.10 library. |
+| wolfSSL 5.9.4 | [MariaDB exception](apk/wolfSSL-LICENSING) and [full terms](apk/wolfSSL-COPYING). GPLv2 elected for MariaDB Server and MariaDB Client Libraries only. Source under extra/wolfssl in the MariaDB 11.8.10 archive. Preserve all patches including 0004 in the project source. |
+| OpenSSL 3.5.10 (game binaries only) | [Apache 2.0](apk/OpenSSL-LICENSE.txt), [OpenSSL authors and contributors](supplemental/OpenSSL-AUTHORS.md). Copyright The OpenSSL Project Authors and respective contributors. Retain individual copyright notices in the source archive. The older OpenSSL terms in MariaDB's historical documentation do not describe this 3.5.10 library. |
 | PCRE2 10.49, fmt 12.2.0 | MariaDB build inputs. [PCRE2 license and exception](apk/PCRE2-LICENCE.md) and [fmt 12.2.0 MIT](supplemental/fmt-12.2.0-LICENSE.txt). Both source ZIPs accompany the release. |
 | Boost 1.89.0 and GNU Readline 8.3 | [Boost 1.0](apk/Boost-LICENSE_1_0.txt), [Readline GPL v3](apk/Readline-COPYING). See the external source archives. |
 | StormLib 8.10 and bundled routines | [Origin and author notices](apk/THIRD-PARTY-NOTICES.txt), [upstream MIT text](supplemental/StormLib-LICENSE), [source](../dep/StormLib). See the version note below. |

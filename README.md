@@ -7,6 +7,10 @@
 <p align="center"><strong>Your own corner of Pandaria, running natively on Android.</strong></p>
 <p align="center"><kbd>v0.1.0 Beta</kbd>　◆　<kbd>Android ARM64</kbd>　◆　<kbd>MoP 5.4.8 · 18414</kbd></p>
 <p align="center">
+  <a href="https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-arm64.apk"><strong>⬇ Download APK · ARM64 · 190.2 MiB</strong></a>　·&#x3000;
+  <a href="https://github.com/ArctikAKRU/MoPDroid-Server/releases/tag/v0.1.0-beta">Release information</a>
+</p>
+<p align="center">
   <a href="#getting-started">Get started</a>　·&#x3000;
   <a href="#inside-the-app">Screenshots</a>　·&#x3000;
   <a href="#character-transfers">Character transfers</a>　·&#x3000;
@@ -122,18 +126,18 @@ The primary test device was a **RedMagic 11 Pro**. These observations come from 
 | Measurement | Observed on the test phone |
 | --- | --- |
 | Full game data preparation | 3 hours, 31 minutes, 35 seconds |
-| Server memory after settling | About 3 GB with 50 active playerbots |
+| Server memory after settling | 3.3–3.6 GiB across native server processes with 50 active playerbots (v0.1.0 Beta) |
 | Continuous play test | Over an hour of stable operation |
 | Connection tests | Same-device login and local network multiplayer |
 | Data management | Portable backup and restore, EmuCoach import, character export and reimport |
 
-The memory figure covers the server. Allow additional memory for Android and the game client. Setup time varies with processor speed, storage and cooling. Lower-memory devices still need wider testing.
+For the server and game client on the same device, we recommend **12 GB of RAM or more**. An 8 GB device may work, but we haven’t validated it. Setup time varies with processor speed, storage and cooling. See the [test results by build](release/README.md#what-was-tested).
 
 ## Where the project goes next
 
 The first beta focuses on a dependable first launch, reliable everyday play and keeping your progress safe across sessions. Future work will be guided by reports from players and significant improvements in the upstream LoA project.
 
-If you try it, the most useful feedback is **which device you used, your Android version, your game locale, what you tried and what happened**. For performance reports, include your playerbot count and whether the client ran on the same device. Please remove personal information from screenshots and logs.
+If you try it, [tell us how it went](https://github.com/ArctikAKRU/MoPDroid-Server/issues). The most useful feedback is **which device you used, your Android version, your game locale, what you tried and what happened**. For performance reports, include your playerbot count and whether the client ran on the same device. Please remove personal information from screenshots and logs.
 
 ## Getting started
 
@@ -141,8 +145,8 @@ If you try it, the most useful feedback is **which device you used, your Android
 
 **MoPDroid Server v0.1.0 Beta · Android ARM64**
 
-**[Download MoPDroid Server v0.1.0 Beta APK](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-arm64.apk)** · 195.8 MiB<br>
-*The download becomes available when the private draft is published.*
+**[Download MoPDroid Server v0.1.0 Beta APK](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-arm64.apk)** · 190.2 MiB<br>
+[Release information](https://github.com/ArctikAKRU/MoPDroid-Server/releases/tag/v0.1.0-beta) · [APK checksum](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-arm64.apk.sha256)
 
 You’ll need an ARM64 phone or tablet running Android 11 or newer, a complete **Mists of Pandaria 5.4.8 installation (build 18414)** and room for the original files, generated data and database. Keep the device plugged in during the first setup.
 
@@ -183,6 +187,10 @@ SET realmlist "127.0.0.1"
 For LAN play, replace `127.0.0.1` with the host’s local address. Log in with the account you created in MoPDroid Server, select your realm and create a character.
 
 When you finish playing, log out of the game and use **Stop server safely** on the dashboard. Next time, start the server and log back in. Your prepared maps and character progress stay on the device.
+
+### Source and licenses
+
+[Download the corresponding source](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-0.1.0-beta-source-69d3b0a.tar.gz) · [Dependency sources](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-dependencies.tar) · [Notices and licenses](https://github.com/ArctikAKRU/MoPDroid-Server/releases/download/v0.1.0-beta/MoPDroid-Server-v0.1.0-beta-notices.zip)
 
 <details>
 <summary>Documentation, source and third-party notices</summary>

@@ -65,6 +65,8 @@ LICENSE_MARKERS = {
     "MariaDB-COPYING": (b"gnu general public license", b"version 2"),
     "MariaDB-Connector-C-COPYING.LIB": (
         b"gnu lesser general public license", b"version 2.1"),
+    "wolfSSL-COPYING": (b"gnu general public license", b"version 3"),
+    "wolfSSL-LICENSING": (b"mariadb server", b"mariadb client libraries", b"gplv2"),
     "OpenSSL-LICENSE.txt": (b"apache license", b"version 2.0"),
     "PCRE2-LICENCE.md": (b"redistribution and use", b"pcre2"),
     "zlib-LICENSE": (b"permission is granted", b"as-is"),
@@ -90,6 +92,8 @@ LICENSE_POLICY_SHA256 = {
     "Project-COPYING": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
     "MariaDB-COPYING": "240a15a1d0f34d3abca462cdb7e5fb89470967563f16b0e71169e51c1e74cf2b",
     "MariaDB-Connector-C-COPYING.LIB": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+    "wolfSSL-LICENSING": "d4952a47f020a56e6ee267e0937b5ba0580b148bc5355216dffaf33d5671b960",
+    "wolfSSL-COPYING": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
     "OpenSSL-LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
     "PCRE2-LICENCE.md": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811",
     "zlib-LICENSE": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
@@ -104,10 +108,10 @@ LICENSE_POLICY_SHA256 = {
     "SFMT-LICENSE.txt": "9d6db9b6702bf80c926b36d61f6282bf48d0a9a8044db2bd31e524aa08ccac0f",
     "bzip2-LICENSE": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204",
     "fmt-LICENSE.rst": "825c9324e70f8c839c8ba910543dd4a7daee243b86ef960594c11381a19980b8",
-    "COMPONENTS.txt": "56a752f966e3617b4c47bed5b09174fb7ac1adcab24f3227ba445f1b46fe9bd1",
+    "COMPONENTS.txt": "ce58fc7502287a2dc45910aca11f137dfa5a3faa6f6a0f9102250bb7736d754e",
 }
 COMPONENT_NOTICE_MARKERS = (
-    b"mariadb server", b"connector/c", b"openssl", b"pcre2", b"zlib",
+    b"mariadb server", b"connector/c", b"wolfssl 5.9.4", b"openssl", b"pcre2", b"zlib",
     b"boost", b"readline", b"corresponding", b"build scripts", b"relinking",
     b"gpl-2.0", b"lgpl-2.1", b"gpl-3.0", b"agpl-3.0", b"stormlib", b"lua",
     b"g3d", b"gsoap", b"utf8-cpp", b"recast", b"sfmt", b"bzip2", b"fmt",
@@ -236,7 +240,19 @@ def check_sql_line(line, rel, label):
               f"PRESET_PLAYER_DATA {label}: {rel} {table}")
 
 
+# The bundled wolfSSL 5.9.4 parser (wolfcrypt/src/asn.c) has adjacent,
+# NUL-terminated PEM delimiters and cipher labels in its read-only data.
+# Recognize exactly one reviewed table in the three TLS executables.
+# No DER/PEM body is present. Hashing, ELF validation and source comparison
+# always see the original bytes. A changed or split table fails closed.
+WOLFSSL_PROGRAMS = {"libmariadbd.so", "libmariadb_cli.so", "libmariadb_admin.so"}
+PEM_TABLE_START = b"\0-----" + b"BEGIN EC " + b"PRIVATE KEY-----\0"
+PEM_TABLE_SIZE = 731
+PEM_TABLE_SHA256 = "ddfa13147291a2864400eee9819acf988fffa28df37a9cb0b7a259a25270646c"
+
+
 def scan_stream(handle, rel, label, sql_file, allow_elf=False):
+    check_parser = allow_elf and rel in WOLFSSL_PROGRAMS
     max_marker = max(len(marker) for marker, _ in PROHIBITED_MARKERS)
     tail = b""
     first = True
@@ -250,6 +266,14 @@ def scan_stream(handle, rel, label, sql_file, allow_elf=False):
                 check(not chunk.startswith(b"\x7fELF"),
                       f"PROHIBITED_ELF_ASSET {label}: {rel}")
             first = False
+        if check_parser:
+            pos = chunk.find(PEM_TABLE_START)
+            if pos >= 0:
+                end = pos + PEM_TABLE_SIZE
+                check(hashlib.sha256(chunk[pos:end]).hexdigest() == PEM_TABLE_SHA256,
+                      f"PRIVATE_KEY_MATERIAL {label}: {rel}")
+                chunk = chunk[:pos] + bytes(PEM_TABLE_SIZE) + chunk[end:]
+                check_parser = False
         lowered = chunk.lower()
         window = tail + lowered
         for marker, code in PROHIBITED_MARKERS:

@@ -734,7 +734,7 @@ def verify_apk_contents(output, payload_dir, info, scratch_dir, res_dir,
     badging = run(["aapt", "dump", "badging", str(output)])
     check(f"package: name='{package}'" in badging,
           "BADGING_PACKAGE_MISMATCH")
-    check("versionCode='1'" in badging, "BADGING_VERSION_CODE_MISMATCH")
+    check("versionCode='2'" in badging, "BADGING_VERSION_CODE_MISMATCH")
     check(f"versionName='{cfg['version_name']}'" in badging,
           "BADGING_VERSION_NAME_MISMATCH")
     check(f"sdkVersion:'{MIN_SDK}'" in badging, "BADGING_MIN_SDK_MISMATCH")

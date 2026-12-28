@@ -225,6 +225,7 @@ def verify_manifest(output):
           "MISSING_PLAYERBOTS_SQL")
     for notice in ("COMPONENTS.txt", "Project-COPYING", "MariaDB-COPYING",
                    "MariaDB-Connector-C-COPYING.LIB", "OpenSSL-LICENSE.txt",
+                   "wolfSSL-COPYING", "wolfSSL-LICENSING",
                    "PCRE2-LICENCE.md", "zlib-LICENSE", "Boost-LICENSE_1_0.txt",
                    "Readline-COPYING", "GPL-3.0.txt", "AGPL-3.0.txt",
                    "MariaDB-THIRDPARTY.txt", "NDK-sysroot-NOTICE.txt",
