@@ -39,12 +39,17 @@ been performed.
   `ospeed`, with terminal initialization returning failure. It is an original
   build/link compatibility shim, not an Android runtime terminal component.
 
+- Also apply `patches/0004-bundled-wolfssl-connector.patch`. The stock recipe
+  selects a different TLS library for Connector/C. The patch binds the
+  bundled connector to MariaDB's own wolfSSL target, including its BIO,
+  SNI and X.509 host checking APIs. Keep `NO_WOLFSSL_STUB` enabled.
+
 ## External build inputs
 
 | Component | Verified archive | SHA-256 | Use |
 | --- | --- | --- | --- |
 | MariaDB Server | `sources/mariadb-11.8.10.tar.gz` | `77d62a86477d5b836da960f5228eb4e13458692ab775f2ad95d55fd4a4d3b117` | Server source |
-| OpenSSL | `sources/openssl-3.5.10.tar.gz` | `809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03` | Static TLS/crypto linked into `mariadbd`, `mariadb`, and `mariadb-admin` |
+| OpenSSL | `sources/openssl-3.5.10.tar.gz` | `809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03` | Game targets only, never an input to these four programs |
 | PCRE2 | `mariadb/extras/pcre2-10.49.zip` | `40fa9173e167648fb872beaaeab667c8778eb37fabeefffa99a7753edb1a9479` | Static `libpcre2-8.a` linked into `mariadbd` |
 | fmt | `mariadb/extras/fmt-12.2.0.zip` | `a2f4a8d51178f954e4c339007f77edd76ba0cb2e36f87a48e5a5403d9be5878f` | Local headers resolved for configure; no fmt library is linked into the four artifacts |
 | zlib | NDK r28c sysroot | NDK NOTICE | Static sysroot `libz.a` linked into the artifacts |
@@ -75,13 +80,20 @@ Each is an ELF64 AArch64 PIE executable with `LOAD` alignment `0x4000` and
 | File | Source | Applies to |
 | --- | --- | --- |
 | `licenses/MariaDB-COPYING` | `COPYING` in MariaDB 11.8.10 source | MariaDB Server (GPL-2.0) |
-| `licenses/MariaDB-Connector-C-COPYING.LIB` | `libmariadb/COPYING.LIB` in MariaDB 11.8.10 source | Connector/C embedded in `mariadbd`/`mariadb`/`mariadb-admin` (LGPL-2.1) |
-| `licenses/OpenSSL-LICENSE.txt` | `LICENSE.txt` in OpenSSL 3.5.10 source | OpenSSL static libraries (Apache-2.0) |
+| `licenses/MariaDB-Connector-C-COPYING.LIB` | `libmariadb/COPYING.LIB` in MariaDB 11.8.10 source | Bundled Connector/C library in `mariadb` and `mariadb-admin` (LGPL-2.1) |
+| `licenses/OpenSSL-LICENSE.txt` | `LICENSE.txt` in OpenSSL 3.5.10 source | Game targets only (Apache-2.0) |
+| `licenses/wolfSSL-LICENSING`, `licenses/wolfSSL-COPYING` | `extra/wolfssl/wolfssl/{LICENSING,COPYING}` | Bundled 5.9.4, elect GPLv2 for MariaDB Server and MariaDB Client Libraries |
 | `licenses/PCRE2-LICENCE.md` | PCRE2 10.49 documentation | PCRE2 static library (BSD-3-Clause with PCRE2 exception) |
 | `licenses/zlib-LICENSE` | zlib notice in verified MariaDB source; NDK `NOTICE` covers sysroot zlib | NDK sysroot zlib static library |
 
-The static `mariadb` client also links GNU Readline (GPL-3.0; license mirror
-`contrib/android/arm64/licenses/Readline-COPYING` and `doc/GPL-3.0.txt`).
+The Android client links MariaDB's bundled `extra/readline/libreadline.a`.
+Its source header permits GPL version 2 or later. Keep its COPYING text with
+the MariaDB sources. The separate Readline 8.3 archive is for game programs.
+
+Use `configure-wolfssl.sh android` on an empty target directory. Both
+`WITH_SSL=bundled` and `CONC_WITH_SSL=WOLFSSL` are required. The CLI tools
+use the compatibility headers inside the MariaDB archive. All three TLS
+targets link `extra/wolfssl/libwolfssl.a`. The option helper needs no TLS.
 MariaDB Server is GPLv2; any distributed companion APK containing these
 binaries must satisfy the corresponding source and notice obligations,
 including relinking materials for LGPL-2.1 Connector/C and corresponding

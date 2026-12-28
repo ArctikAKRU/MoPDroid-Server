@@ -6,7 +6,7 @@
       "url": "https://archive.mariadb.org/mariadb-11.8.10/source/mariadb-11.8.10.tar.gz",
       "sha256": "77d62a86477d5b836da960f5228eb4e13458692ab775f2ad95d55fd4a4d3b117",
       "license": "GPL-2.0",
-      "used_in": "mariadbd, mariadb, mariadb-admin, my_print_defaults"
+      "used_in": "mariadbd, mariadb, mariadb-admin, my_print_defaults (includes bundled wolfSSL 5.9.4 source)"
     },
     {
       "path": "sources/mariadb-connector-c-3.4.9-src.tar.gz",
@@ -27,7 +27,7 @@
       "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
       "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
       "license": "Apache-2.0",
-      "used_in": "authserver, worldserver, extraction tools, MariaDB programs"
+      "used_in": "authserver, worldserver, extraction tools"
     },
     {
       "path": "sources/boost_1_89_0.tar.bz2",

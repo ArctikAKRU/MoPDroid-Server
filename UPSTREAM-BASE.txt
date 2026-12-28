@@ -87,7 +87,7 @@ Changed files (81):
   src/tools/vmap4_extractor/vmapexport.h
   src/tools/vmap4_extractor/wdtfile.cpp
 
-Added files (317):
+Added files (324):
   cmake/compiler/android/settings.cmake
   contrib/android/app/src/firstrun24/java/org/loa/companion/core/AppFlavor.java
   contrib/android/app/src/main/AndroidManifest.xml
@@ -242,15 +242,19 @@ Added files (317):
   contrib/android/licenses/NDK-sysroot-NOTICE.txt
   contrib/android/licenses/THIRD-PARTY-NOTICES.txt
   contrib/android/mariadb/PROVENANCE.md
+  contrib/android/mariadb/configure-wolfssl.sh
   contrib/android/mariadb/curses_termcap_stub.c
   contrib/android/mariadb/licenses/MariaDB-COPYING
   contrib/android/mariadb/licenses/MariaDB-Connector-C-COPYING.LIB
   contrib/android/mariadb/licenses/OpenSSL-LICENSE.txt
   contrib/android/mariadb/licenses/PCRE2-LICENCE.md
+  contrib/android/mariadb/licenses/wolfSSL-COPYING
+  contrib/android/mariadb/licenses/wolfSSL-LICENSING
   contrib/android/mariadb/licenses/zlib-LICENSE
   contrib/android/mariadb/patches/0001-get_password-include-ctype.patch
   contrib/android/mariadb/patches/0002-client-mysql-no-curses-headers.patch
   contrib/android/mariadb/patches/0003-readline-histlib-string-h.patch
+  contrib/android/mariadb/patches/0004-bundled-wolfssl-connector.patch
   contrib/android/mariadb/patches/shared/CMakeLists.txt.patch
   contrib/android/mariadb/patches/shared/client-CMakeLists.txt.patch
   contrib/android/mariadb/patches/shared/cmake-install_layout.cmake.patch
@@ -263,6 +267,7 @@ Added files (317):
   contrib/android/mariadb/patches/shared/tpool-tpool_generic.cc.patch
   contrib/android/release/BUILDING.md
   contrib/android/release/NOTICE.md
+  contrib/android/release/PROJECT-LICENSE.md
   contrib/android/release/README.md
   contrib/android/release/RELEASE_NOTES.md
   contrib/android/release/USER_GUIDE.md
@@ -352,6 +357,7 @@ Added files (317):
   tests/map_extractor_mpq_fixture.cpp
   tests/map_extractor_source_fixture.cpp
   tests/map_extractor_source_probe_check.py
+  tests/mariadb_wolfssl_check.sh
   tests/mmap_audit_check.py
   tests/mmap_coverage_check.py
   tests/mmap_coverage_receipt_check.py
@@ -385,6 +391,7 @@ Added files (317):
   tools/android_package.sh
   tools/android_runtime_stage.py
   tools/android_sources.py
+  tools/android_wolfssl_delta.py
   tools/android_world_seed.py
   tools/companion_scaling_receipt.py
   tools/control_server.py

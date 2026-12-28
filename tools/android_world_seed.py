@@ -6,8 +6,8 @@ contrib/android/world/world-seed.json, never a dump of an installed database.
 Only its world.sql is used. The result is a directory with seed.json, which the
 app reads, and world-seed.zip. Nothing is downloaded.
 
-The world content may only be distributed once the right to do so is confirmed
-in that file. Until then the distribution audit refuses an APK that has it.
+The embedded rights flag records evidence at build time. Host distribution
+policy is separate. See contrib/android/world/PROVENANCE.md.
 """
 import argparse
 import hashlib
@@ -95,6 +95,18 @@ def load_descriptor():
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         raise SeedFailure(f"WORLD_SEED_SOURCE_INVALID {exc!r}") from exc
     check(ok, "WORLD_SEED_SOURCE_INVALID")
+    # Only the established upstream channel is covered by the owner decision.
+    # Revisions and hashes still follow the reviewed, versioned descriptor.
+    check(source["project"] == "LoA-Pandaria-Playerbots" and
+          source["release"] == ("https://github.com/1LineAtaTime/"
+                                "LoA-Pandaria-Playerbots/releases/tag/ci-playerbot") and
+          source["package"] == "playerbot-ci-database.zip" and
+          data["license"] == "GPL-2.0" and
+          set(source) == {"project", "release", "revision", "package", "package_sha256"} and
+          set(rights) == {"status", "basis"} and
+          set(data) == {"schema", "id", "source", "world_sql", "database_bytes",
+                        "license", "redistribution"},
+          "WORLD_SEED_POLICY_REVIEW_REQUIRED: review upstream origin, license or terms")
     return data
 
 

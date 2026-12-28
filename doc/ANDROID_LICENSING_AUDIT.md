@@ -35,9 +35,11 @@ or EmuCoach components are packaged.
 
 | Component | License | Staged attribution |
 | --- | --- | --- |
-| Original companion/server/extraction code | GPL-2.0 | `licenses/Project-COPYING` |
+| Original Android application and companion helpers | GPL-2.0-only | `licenses/Project-COPYING` |
+| Inherited game server and extraction code | Preserve per-file GPL-2.0-or-later, GPL-3.0-or-later and AGPL terms as applicable | [Component notices](../contrib/android/release/NOTICE.md) |
 | MariaDB Server 11.8.10 and client tools | GPL-2.0 | `licenses/MariaDB-COPYING` |
 | MariaDB Connector/C | LGPL-2.1 | `licenses/MariaDB-Connector-C-COPYING.LIB` |
+| wolfSSL 5.9.4 | GPLv2 election for MariaDB | `licenses/wolfSSL-LICENSING` and `licenses/wolfSSL-COPYING` |
 | OpenSSL 3.5.10 | Apache-2.0 | `licenses/OpenSSL-LICENSE.txt` |
 | PCRE2 10.49 | BSD-3-Clause with PCRE2 exception | `licenses/PCRE2-LICENCE.md` |
 | zlib (NDK sysroot) | zlib license | `licenses/zlib-LICENSE` |
@@ -50,7 +52,7 @@ or EmuCoach components are packaged.
 | bzip2 1.0.6 | BSD-style | `licenses/bzip2-LICENSE` |
 | fmt | MIT | `licenses/fmt-LICENSE.rst` |
 | Lua 5.2, G3D 9, gSOAP 2.8.117, UTF8-CPP, LLVM runtime | MIT, BSD, GPL-2.0+, BSL-1.0, Apache-2.0 with exception | `licenses/THIRD-PARTY-NOTICES.txt` |
-| StormLib 8.04 | no license text in our copy | `licenses/THIRD-PARTY-NOTICES.txt` |
+| StormLib 8.10 | historical scope unconfirmed, non-blocking advisory | `licenses/THIRD-PARTY-NOTICES.txt` |
 | NDK start files | BSD and others | `licenses/NDK-sysroot-NOTICE.txt` |
 | Component summary | notice | `licenses/COMPONENTS.txt` |
 
@@ -93,11 +95,12 @@ or signed APK:
   `tools/android_world_seed.py` finds it identical to the source pinned in
   `contrib/android/world/world-seed.json`, and only as plain world tables: no
   account or character tables, no rows about players, no grants, users or other
-  databases, and nothing newer than the server source. While its redistribution is
-  not confirmed there, the audit fails with `WORLD_SEED_RIGHTS_UNCONFIRMED`.
-  `--private-test` accepts such an APK for a local test and reports
-  `world_content=private_test_only`; the APK builder refuses that option for the
-  production flavor;
+  databases, and nothing newer than the server source.
+  The [standing policy](../contrib/android/world/PROVENANCE.md)
+  reports `WORLD_SEED_RIGHTS_UNCONFIRMED` as an advisory for this verified LoA
+  channel and keeps the rights status unconfirmed. Material provenance or terms
+  changes require review. Technical failures still block the audit. Explicit
+  `--private-test` retains its private designation and production restriction.
 - APK entries are limited to runtime assets, that content, expected native libs, manifest/
   resource/dex, and signature metadata; duplicate names, encrypted entries,
   symlink entries, archive comments and unexpected top-level entries fail.
@@ -119,14 +122,14 @@ python3 tools/android_distribution_audit.py --apk /work/build/loa-companion.apk
 python3 tests/android_distribution_audit_check.py
 ```
 
-`tests/android_distribution_audit_check.py` runs 81 synthetic valid and
+`tests/android_distribution_audit_check.py` runs 92 synthetic valid and
 negative cases with specific expected failure codes: missing/stale/mismatched/
 extra licenses, pin-policy and component-notice trust regressions, revision
 pinning, native inventory/ELF/manifest hash failures, runtime manifest set/hash
 mismatches, prohibited paths/extensions/names/markers/ELF/SQL/archive material,
 account seeds, server database content and its rights, symlinks, manifest and payload schemas, APK ABI/duplicate/extra
 entries/comments and payload verification integration. Its output is host-only
-fixture evidence (`ANDROID_DISTRIBUTION_AUDIT_CHECK_PASS cases=81
+fixture evidence (`ANDROID_DISTRIBUTION_AUDIT_CHECK_PASS cases=92
 host_only=yes fixture_only=yes`).
 
 ## Corresponding source
@@ -139,38 +142,73 @@ the source tree the packaged MariaDB was built from. The public source leaves ou
 parts of the base project that nothing here compiles or reads and whose origin is
 not clear; `UPSTREAM-BASE.txt` there lists them.
 
-## Release-blocking findings requiring final review
+## Standing StormLib 8.10 policy
 
-- The right to redistribute the server database content is unconfirmed. The
-  upstream project is GPL-2.0 as a whole, but the content includes quest and item
-  texts of the game's publisher. Do not distribute an APK that carries it before
-  the owner has settled this. The decision is recorded, with its basis, in
-  `contrib/android/world/world-seed.json`. The same question concerns the texts in
-  `sql/updates/world`, which are part of the source and of every APK; the audit does
-  not refuse those.
-- **MariaDB with OpenSSL 3.** MariaDB Server is GPL-2.0 only, OpenSSL 3.5.10 is
-  Apache-2.0, and they are linked statically. The Free Software Foundation
-  holds these two licenses incompatible, and the sources of MariaDB carry no
-  exception for it. Way out without another product: build MariaDB with its own
-  wolfSSL (`-DWITH_SSL=bundled`); `extra/wolfssl/wolfssl/LICENSING` allows
-  GPL-2.0 in MariaDB. The server uses its private Unix socket only, so nothing
-  changes for the owner, but it is a new database program that needs all
-  database tests again. Not done; to be decided before binaries are published.
+On 27 December 2026 the project owner accepted the residual historical
+license uncertainty for the existing vendored StormLib 8.10 copy. This is a
+**non-blocking advisory** for this and future releases using that copy.
+Explicit redistribution permission for this precise historical revision
+has not been independently established. The decision does not confer rights.
+
+Retain the full historical evidence, original copyright and attribution,
+all license texts and the separate MIT notice with its date qualification.
+In routine reviews check their presence and integrity. Do not reopen the
+historical permission question unless material new evidence emerges or
+there is an actual rights-holder objection. If either occurs, preserve the
+evidence and escalate for fresh review. Do not change StormLib or the
+validated extraction tools to address this advisory.
+
+The [author's packaging discussion](https://github.com/ladislav-zezula/StormLib/issues/9)
+and [2013 MIT notice](https://github.com/ladislav-zezula/StormLib/blob/1f2305cc35734a8f3198be4ce6145de1710308b5/LICENSE)
+support permissive intent. The discussion does not expressly cover all
+earlier versions. Preserve the first-party statements separately from the
+[earlier packaging correspondence](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=633931).
+
+Only the historical question has advisory status. Missing or altered notices,
+integrity failures, and other license obligations retain their existing effect.
+The accepted policy does not extend to missing source or other license issues.
+Verify the precise MariaDB build graph and separate game-server terms for
+each candidate. A clean technical scan alone does not authorize publication.
+
+## Distribution status and independent reviews
+
+- The owner accepts the recorded uncertainty for the bundled LoA seed and
+  associated world SQL under the standing policy. The code and database remain
+  unchanged. No legal clearance has been established.
+- **MariaDB 11.8.10.** Keep the previous OpenSSL-linked candidate private.
+  For the replacement we elect GPLv2 for wolfSSL 5.9.4, only as combined
+  with MariaDB Server and MariaDB Client Libraries under the pinned
+  [exception](../contrib/android/mariadb/licenses/wolfSSL-LICENSING).
+  Distribute the unmodified archive, all patches, build scripts and notices.
+  Prove that the daemon and both CLI programs link that provider exclusively.
+  The option reader uses neither provider. Retain Connector/C relinking
+  instructions. This exception does not license unrelated use of wolfSSL.
+- **Game binaries.** Separate programs retain OpenSSL 3.5.10. The applicable
+  GPL version 2 or later grants permit GPLv3 for those combinations. Preserve
+  the AGPL network-source offer and individual file notices. Do not infer
+  new license grants for files without individual headers.
 - **StormLib.** Our copy (from the server's upstream) has copyright lines, but no
-  license text. Get the license from its author's project before publishing.
-- **AzerothCore header.** Section 13 of the AGPL: who changes the program and lets
-  others play on it over a network has to offer them the source. Either say so
-  in the release or replace the small header.
-- **License of the new code.** Most files under `contrib/android` have no header.
-  This audit takes them as GPL-2.0 like the repository; the owner should confirm
-  that or say "or later".
-- **Icon.** Supplied by the owner. Who made it, and under which license it may be
-  passed on, is not recorded yet.
+  license text. The standalone release includes the author's later MIT text.
+  Preserve the historical qualification under the standing policy above.
+- **AzerothCore header.** The [component notices](../contrib/android/release/NOTICE.md)
+  describe the AGPL section 13 source offer for modified versions served over a network.
+- The [project license and artwork record](../contrib/android/release/PROJECT-LICENSE.md)
+  documents the original project code and owner permission to distribute
+  the emblem and project artwork on 27 December 2026. Preserve other terms.
 - The static Readline link, GPL corresponding source/written offer, exact
   toolchain/recipes/patches and LGPL-2.1 Connector/C relinking materials must
-  accompany any release distribution. QA host APKs use disposable ephemeral
-  keys and are not distributable.
+  accompany any release distribution. Historical disposable test keys are not suitable for release. The signed
+  beta uses the permanent certificate recorded separately.
 - The audit is host packaging hygiene only; it does not replace final
   release-engineering/legal review, production signing identity/Keystore
   control, or physical first-launch/extraction/lifecycle/account/gameplay
   evidence tracked in `ANDROID-PENDING.md`.
+
+## wolfSSL parser data
+
+The ARM64 provider compiles a 731-byte table of adjacent PEM boundary
+strings and cipher labels from the bundled wolfCrypt ASN parser. The
+distribution scanner recognizes that exact digest once per database TLS
+program. A change to the table requires fresh inspection. No private key
+or certificate body is in this table. Keep scanning the rest of each ELF
+and verifying every original byte against the runtime manifest and build.

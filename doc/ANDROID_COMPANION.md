@@ -1227,10 +1227,9 @@ opens with `MainActivity`, exactly like the released app; only the constants in
 its notification IDs 9241-9244, so it can be installed next to production, `qa`
 and `stageqa23` without sharing folders or database with them.
 
-It is built with the server database content (`--world-seed` for the payload)
-and `--private-test` for the APK. The rights to pass on that content are not
-settled: such an APK is for private tests, never for distribution, and
-`tools/android_distribution_audit.py` refuses it without `--private-test`.
+This QA flavor uses `--world-seed` and may be explicitly marked
+`--private-test`. For release verification use the normal audit and the
+[standing database policy](../contrib/android/world/PROVENANCE.md).
 
 `tests/android_first_run_check.py --apk APK --flavor firstrun24` runs the files
 inside that APK on the workstation, with the app's own Java code and x86-64

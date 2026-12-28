@@ -28,21 +28,36 @@ out, with the reason.
 
 ## Licenses
 
+The [project license and artwork declaration](PROJECT-LICENSE.md) specifies
+which original work the project licenses and records the owner's authorization
+for the dragon emblem. Keep all upstream copyright and file-level notices.
+
 | Part | License |
 | --- | --- |
-| Server, extraction tools, playerbots | GPL-2.0-or-later by most file headers; map extractor GPL-3.0-or-later; `ScriptMgrMacros.h` AGPL-3.0-or-later. The compiled programs are GPL-3.0-or-later as a whole, with section 13 of the AGPL for the world server |
-| Android app, helper programs, scripts under `contrib/android` | GPL-2.0, as the repository |
-| MariaDB Server 11.8.10 and its client programs | GPL-2.0 |
+| Server, extraction tools, playerbots | GPL-2.0-or-later by most file headers; map extractor GPL-3.0-or-later; `ScriptMgrMacros.h` AGPL-3.0-or-later. The packaged notices identify GPL-3.0-or-later for these game programs and AGPL section 13 for the world server |
+| Original Android code, helpers and project scripts | GPL-2.0-only, subject to the project declaration |
+| MariaDB Server 11.8.10 and client executables | GPL-2.0-only |
+| wolfSSL 5.9.4 in MariaDB | We elect GPL-2.0 under the explicit exception for MariaDB Server and MariaDB Client Libraries. See `contrib/android/mariadb/licenses/wolfSSL-LICENSING` and `wolfSSL-COPYING` |
 | MariaDB Connector/C | LGPL-2.1 |
-| GNU Readline 8.3 | GPL-3.0-or-later |
-| OpenSSL 3.5.10 | Apache-2.0 |
+| GNU Readline 8.3 for the game programs | GPL-3.0-or-later |
+| MariaDB client’s bundled Readline | GPL-2.0-or-later |
+| OpenSSL 3.5.10 in the game programs | Apache-2.0 |
 | Boost, PCRE2, zlib, bzip2, Lua, G3D, gSOAP, Recast, SFMT, fmt, UTF8-CPP, StormLib | see `contrib/android/licenses/THIRD-PARTY-NOTICES.txt` |
 
 Every APK carries these texts in `assets/runtime/licenses`, and `COMPONENTS.txt` there
 says which program contains what.
 
-If you change the world server and let others play on it over a network, section 13
-of the AGPL asks you to offer them your source.
+The world server uses the AzerothCore AGPL component in
+`src/server/game/Scripting/ScriptMgrMacros.h`. If you run a modified covered
+version, prominently offer everyone who interacts with it over a network the
+corresponding source for the deployed version, without charge, through a
+standard download method. Include your changes and build materials. Keep that
+offer visible to players. See section 13 of the [AGPL](../licenses/AGPL-3.0.txt).
+
+The historical StormLib 8.10 question is a non-blocking advisory under
+the [standing distribution policy](../../../doc/ANDROID_LICENSING_AUDIT.md).
+Retain all associated notices and attribution. Explicit redistribution
+permission for this older copy remains unconfirmed.
 
 ## Source of the binaries
 

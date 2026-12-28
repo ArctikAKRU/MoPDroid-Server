@@ -1,0 +1,87 @@
+MoPDroid Server contributors, 2026-12-27. MariaDB 11.8.10 and Connector/C
+3.4.12. Use the in-tree wolfSSL provider for both ends of the connection.
+The compatibility API needs real BIO callbacks and SNI. Do not substitute
+stubs or disable host checking. Retain the licenses on the original files.
+
+--- a/extra/wolfssl/user_settings.h.in
++++ b/extra/wolfssl/user_settings.h.in
+@@ -39,5 +39,8 @@
+ #define WOLFSSL_AES_COUNTER
+ #define NO_WOLFSSL_STUB
+-// #define OPENSSL_ALL
++/* MoPDroid Server, 2026-12-27: Connector/C BIO retry flags and real SNI. */
++#define OPENSSL_ALL
++#define HAVE_SNI
++#define WOLFSSL_SYS_CA_CERTS
+ #define OPENSSL_EXTRA
+ #define WOLFSSL_ALLOW_TLSV10
+--- a/libmariadb/CMakeLists.txt
++++ b/libmariadb/CMakeLists.txt
+@@ -384,5 +384,16 @@
+ ENDIF()
+ 
+-IF(WITH_SSL STREQUAL "OPENSSL")
++IF(WITH_SSL STREQUAL "WOLFSSL")
++  # MoPDroid Server, 2026-12-27. Only the MariaDB in-tree target is supported.
++  IF(NOT TARGET wolfssl OR NOT SSL_DEFINES MATCHES "HAVE_WOLFSSL")
++    MESSAGE(FATAL_ERROR "Connector/C requires MariaDB bundled wolfSSL")
++  ENDIF()
++  SET(SSL_LIBRARIES wolfssl)
++  SET(SSL_SOURCES "${CC_SOURCE_DIR}/libmariadb/secure/openssl.c"
++                  "${CC_SOURCE_DIR}/libmariadb/secure/openssl_crypt.c")
++  INCLUDE_DIRECTORIES(BEFORE ${SSL_INCLUDE_DIRS})
++  ADD_COMPILE_DEFINITIONS(HAVE_OPENSSL HAVE_WOLFSSL WOLFSSL_USER_SETTINGS HAVE_TLS)
++  SET(TLS_LIBRARY_VERSION "bundled wolfSSL")
++ELSEIF(WITH_SSL STREQUAL "OPENSSL")
+   IF (NOT OPENSSL_FOUND)
+     FIND_PACKAGE(OpenSSL)
+--- a/libmariadb/libmariadb/secure/openssl.c
++++ b/libmariadb/libmariadb/secure/openssl.c
+@@ -26,4 +26,13 @@
+ #include <mysql/client_plugin.h>
+ #include <string.h>
++/* MoPDroid Server, 2026-12-27. wolfSSL reports an older API number
++   despite supporting opaque BIOs, initialization and X509 host checks. */
++#ifdef HAVE_WOLFSSL
++#include <wolfssl/wolfcrypt/error-crypt.h>
++#include <openssl/pem.h>
++#define HAVE_OPENSSL_1_1_API 1
++#define HAVE_BIO_METH_NEW 1
++#define HAVE_OPENSSL_CHECK_HOST 1
++#endif
+ #include <openssl/ssl.h> /* SSL and SSL_CTX */
+ #include <openssl/err.h> /* error reporting */
+@@ -809,4 +818,16 @@
+     int x509_err= X509_STORE_CTX_get_error(ctx);
+     my_bool verify_status= MARIADB_TLS_VERIFY_OK;
++#if defined(HAVE_WOLFSSL) && !defined(OPENSSL_COMPATIBLE_DEFAULTS)
++    /* MoPDroid Server, 2026-12-27. wolfSSL 5.9.4 passes native ASN
++       status codes to this callback. Match the provider's GetX509Error
++       mapping so Connector/C applies its own transport and CA policy.
++       Do not accept a peer here or mask any unrecognized failure. */
++    switch (x509_err) {
++    case ASN_SELF_SIGNED_E: x509_err= X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT; break;
++    case ASN_NO_SIGNER_E: x509_err= X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY; break;
++    case ASN_BEFORE_DATE_E: x509_err= X509_V_ERR_CERT_NOT_YET_VALID; break;
++    case ASN_AFTER_DATE_E: x509_err= X509_V_ERR_CERT_HAS_EXPIRED; break;
++    }
++#endif
+ 
+     if ((x509_err == X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT ||
+--- a/libmariadb/plugins/auth/my_auth.c
++++ b/libmariadb/plugins/auth/my_auth.c
+@@ -474,5 +474,13 @@
+         For local connections, only check CA if CA is given.
+       */
+-      if (!is_local_connection(mysql->net.pvio))
++      /* MoPDroid Server, 2026-12-27: with a configured CA verify
++         the peer name on TCP loopback too. A private Unix socket
++         still has no remote host identity to verify. */
++      if (!is_local_connection(mysql->net.pvio)
++#ifdef HAVE_WOLFSSL
++          || (mysql->net.pvio->type == PVIO_TYPE_SOCKET &&
++              (mysql->options.ssl_ca || mysql->options.ssl_capath))
++#endif
++         )
+         verify_flags |= MARIADB_TLS_VERIFY_HOST|MARIADB_TLS_VERIFY_TRUST;
+       else if (mysql->options.ssl_ca || mysql->options.ssl_capath)

@@ -1,11 +1,8 @@
 # Android ARM64 MariaDB Build Evidence
 
 This document records the cross-build of standalone MariaDB Server 11.8.10
-for Android ARM64 (`arm64-v8a`, API 30). Cross-build checks alone are not Android runtime proof. A later host-broker receipt (trial 1, snapshot
-`6156bdb8...c524`) confirms the pinned `mariadbd` hash executed native
-bootstrap, `start-stop` readiness, persistence and `restart-stop` in the
-broker's app-private disposable environment; the companion helpers, migration,
-combined auth/world runtime, APK, and lifecycle integration remain unverified.
+for Android ARM64 (`arm64-v8a`, API 30). Cross-build checks alone are not Android runtime proof. Evidence
+for a prior OpenSSL build cannot establish Android compatibility of this build.
 
 ## Verified inputs
 
@@ -45,6 +42,10 @@ root, KSWEB, or external database application is used.
      `histlib.h` when `<string.h>` is already included; Bionic's attributed
      declaration rejects the redundant prototype under Clang 19.
 
+   - `contrib/android/mariadb/patches/0004-bundled-wolfssl-connector.patch`:
+     route the bundled Connector/C through the same in-tree wolfSSL provider
+     as the engine. Keep certificate and hostname checking enabled.
+
 As commands:
 
 ```sh
@@ -67,8 +68,8 @@ Full source, patch, external dependency, and license provenance is recorded in
 
 ## Local dependencies and build stubs
 
-- OpenSSL ARM64 static install: `/work/build/ossl-arm64` (`libssl.a`,
-  `libcrypto.a`, headers; configured `android-arm64`, `no-shared`).
+- wolfSSL from the MariaDB archive. The separate OpenSSL archive is for
+  game programs and its notice is checked separately.
 - PCRE2 ARM64 static install: `/work/build/pcre2-arm64/install` (10.49).
 - fmt source headers: `/work/build/fmt-12.2.0-src/fmt-12.2.0`.
 - zlib: NDK r28c sysroot `libz.a`.
@@ -112,7 +113,7 @@ cd /work/build/android-stubs
 export BISON_PKGDATADIR=/work/build/mariadb-host-tools/usr/share/bison
 export M4=/work/build/mariadb-host-tools/usr/bin/m4
 cmake -S /work/build/mariadb-11.8.10-src -B /work/build/mariadb-host-build -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release -DWITH_SSL=bundled \
+  -DCMAKE_BUILD_TYPE=Release -DWITH_SSL=bundled -DCONC_WITH_SSL=WOLFSSL \
   -DBISON_EXECUTABLE=/work/build/mariadb-host-tools/usr/bin/bison
 ninja -C /work/build/mariadb-host-build import_executables
 ```
@@ -122,62 +123,25 @@ build computer; an installed Bison 3.8 does as well, with its own paths.
 
 ## Configure and build
 
-The effective configure options in `/work/build/mariadb-android-arm64` are
-reproducible with:
+Start with an empty build tree per target. Do not reuse a system TLS cache.
+After the host generators and Android stubs above, from the project root run
 
 ```sh
-export PKG_CONFIG_LIBDIR=/work/build/pcre2-arm64/install/lib/pkgconfig
-cmake -S /work/build/mariadb-11.8.10-src \
-  -B /work/build/mariadb-android-arm64 -G Ninja \
-  -DCMAKE_TOOLCHAIN_FILE=/ndk/build/cmake/android.toolchain.cmake \
-  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 \
-  -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS=-Dushort=u_short \
-  '-DCMAKE_CXX_FLAGS=-Dushort=u_short -Wno-register' \
-  -DCMAKE_EXE_LINKER_FLAGS=-L/work/build/pcre2-arm64/install/lib \
-  -DCMAKE_SHARED_LINKER_FLAGS=-L/work/build/pcre2-arm64/install/lib \
-  -DCMAKE_MODULE_LINKER_FLAGS=-L/work/build/pcre2-arm64/install/lib \
-  -DIMPORT_EXECUTABLES=/work/build/mariadb-host-build/import_executables.cmake \
-  -DBISON_EXECUTABLE=/work/build/mariadb-host-tools/usr/bin/bison \
-  -DM4_EXECUTABLE=/work/build/mariadb-host-tools/usr/bin/m4 \
-  -DOPENSSL_ROOT_DIR=/work/build/ossl-arm64 \
-  -DOPENSSL_USE_STATIC_LIBS=TRUE \
-  -DOPENSSL_INCLUDE_DIR=/work/build/ossl-arm64/include \
-  -DOPENSSL_SSL_LIBRARY=/work/build/ossl-arm64/lib/libssl.a \
-  -DOPENSSL_CRYPTO_LIBRARY=/work/build/ossl-arm64/lib/libcrypto.a \
-  -DWITH_SSL=system -DWITH_ZLIB=system \
-  -DZLIB_INCLUDE_DIR=/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include \
-  -DZLIB_LIBRARY=/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libz.a \
-  -DWITH_PCRE=system \
-  -DPCRE2_INCLUDE_DIR=/work/build/pcre2-arm64/install/include \
-  -DWITH_LIBFMT=system \
-  -DLIBFMT_INCLUDE_DIR=/work/build/fmt-12.2.0-src/fmt-12.2.0/include \
-  -DCURSES_INCLUDE_PATH=/work/build/android-stubs/include \
-  -DCURSES_LIBRARY=/work/build/android-stubs/lib/libcurses.a \
-  -DHAVE_UCONTEXT_H=False -DIGNORE_AIO_CHECK=YES \
-  -DSTACK_DIRECTION=-1 -DMASK_LONGDOUBLE=1 \
-  -DHAVE_SYSTEM_LIBFMT_EXITCODE=0 \
-  -DLSTAT_FOLLOWS_SLASHED_SYMLINK_EXITCODE=0 \
-  -DSTAT_EMPTY_STRING_BUG_EXITCODE=0 -DMASK_LONGDOUBLE_EXITCODE=1 \
-  -DPLUGIN_TOKUDB=NO -DPLUGIN_ROCKSDB=NO -DPLUGIN_CONNECT=NO \
-  -DPLUGIN_COLUMNSTORE=NO -DPLUGIN_GSSAPI=OFF \
-  -DPLUGIN_AUTH_GSSAPI=NO -DPLUGIN_AUTH_GSSAPI_CLIENT=OFF \
-  -DWITH_WSREP=False -DWITH_MARIABACKUP=OFF -DWITH_UNIT_TESTS=OFF \
-  -DWITH_EMBEDDED_SERVER=OFF -DWITH_READLINE=OFF \
-  -DWITH_INNODB_BZIP2=OFF -DWITH_INNODB_LZ4=OFF \
-  -DWITH_INNODB_LZMA=OFF -DWITH_INNODB_LZO=OFF \
-  -DWITH_ZSTD=OFF -DWITH_DTRACE=OFF
-
-ninja -C /work/build/mariadb-android-arm64 -j24 \
-  mariadbd mariadb mariadb-admin my_print_defaults
+bash contrib/android/mariadb/configure-wolfssl.sh android
+ninja -C /work/build/mariadb-android-arm64 -j4 mariadbd mariadb mariadb-admin my_print_defaults
+python3 tests/android_mariadb_build_check.py
 ```
 
-Configure notes: `PCRE2regcomp` is not detected (`PCRE2_DEBIAN_HACK` remains
-unset), and `NEW_READLINE_INTERFACE`/`READLINE_V5` are unavailable; the
-configure and build still complete. After the two client/readline Bionic
-patches and the termcap shim, the `mariadb` SQL client also builds; it must be
-used non-interactively (for example for database updater SQL imports and the
-companion's post-init SQL). It is not an interactive terminal client.
+The script is the definitive cache input. The server and both clients
+use the wolfSSL target. The build check rejects OpenSSL libraries even if
+statically linked. Connector/C compiles its existing `secure/openssl.c`
+adapter against wolfSSL compatibility headers. Keep real BIO callbacks,
+SNI, chain and peer name validation. Enable wolfSSL system CA discovery
+(`WOLFSSL_SYS_CA_CERTS`, including Android's system certificate directory).
+When a CA is supplied, verify the peer name on TCP loopback too. Exercise
+a DNS-only test certificate with both clients and reject the wrong IP and
+an unrelated CA. A private Unix socket has no remote hostname. Both authentication plugins are static.
+The Android application continues to use only its private database socket.
 
 ## Built artifacts
 
@@ -188,11 +152,11 @@ companion's post-init SQL). It is not an interactive terminal client.
 | `mariadb-admin` | `/work/build/mariadb-android-arm64/client/mariadb-admin` | 11 MiB unstripped, same ELF/Android metadata, only Android system `NEEDED` libraries |
 | `my_print_defaults` | `/work/build/mariadb-android-arm64/extra/my_print_defaults` | 2.6 MiB unstripped, same ELF/Android metadata, only Android system `NEEDED` libraries |
 
-Static linkage observed in `build.ninja`: OpenSSL 3.5.10 `libssl.a`/`libcrypto.a`,
+Static linkage in the three TLS targets includes wolfSSL 5.9.4. Other inputs include
 PCRE2 10.49 `-lpcre2-8` (from the verified ARM64 install), NDK sysroot
 `libz.a`, and static libc++. No `libssl.so`, `libcrypto.so`, `libz.so`, or host
 library is in `DT_NEEDED`; no `RPATH`/`RUNPATH` is present. License mirrors for
-MariaDB Server (GPLv2), Connector/C (LGPL-2.1), OpenSSL (Apache-2.0), PCRE2
+MariaDB Server (GPLv2), Connector/C (LGPL-2.1), wolfSSL (MariaDB GPLv2 election), PCRE2
 (BSD-3-Clause with PCRE2 exception), and zlib are under
 `contrib/android/mariadb/licenses`.
 
@@ -204,12 +168,12 @@ Run the cross-build verifier:
 python3 tests/android_mariadb_build_check.py
 ```
 
-It checks verified archive hashes, the added Bionic patch (including a reverse
+It checks verified archive hashes, the provider patch (including a reverse
 dry-run against the patched source tree), NDK/CMake/compiler metadata, Ninja
 link rules, ELF/API/alignment/dependency metadata for all four binaries,
 all three Bionic patches, the curses/termcap shim source, license mirrors, and
 these documentation caveats. Expected marker:
-`ANDROID_MARIADB_BUILD_PASS binaries=4 licenses=5 cross_build_only=yes`.
+`ANDROID_MARIADB_BUILD_PASS binaries=4 licenses=7 cross_build_only=yes`.
 
 ## Runtime payload staging
 
@@ -281,24 +245,20 @@ and `COMPANION_BACKUP_BUILD_PASS`).
 
 ## Linux engine validation
 
-A native Linux x86-64 build of the same patched 11.8.10 source was also built
-in `/work/build/mariadb-linux-x64` against a local static OpenSSL 3.5.10 build
-(`/work/build/ossl-host`), because the bundled-wolfSSL configure path left
-Connector/C without `HAVE_OPENSSL`/`MA_HASH_CTX`. The resulting
-`/work/build/mariadb-linux-x64/sql/mariadbd` reports
-`11.8.10-MariaDB for Linux on x86_64`.
+Prepare the host PCRE2 static library under `/work/build/pcre2-host/install/lib64`
+and the same patched tree, then run
 
-With `tools/db-ensure-running.sh` pointing at that server binary and a
-disposable state directory, the authserver and worldserver update/lifecycle
-suites passed against the 11.8.10 engine:
+```sh
+bash contrib/android/mariadb/configure-wolfssl.sh linux
+ninja -C /work/build/mariadb-linux-x64 -j4 mariadbd mariadb mariadb-admin my_print_defaults
+bash tests/mariadb_wolfssl_check.sh
+python3 tests/linux_baseline_check.py
+```
 
-- `tests/authserver_update_only_check.py` -> `AUTHSERVER_UPDATE_ONLY_PASS`
-- `tests/authserver_db_update_check.py` -> `AUTHSERVER_DB_UPDATE_PASS`
-- `tests/authserver_lifecycle_check.py` -> `AUTHSERVER_LIFECYCLE_PASS`
-- `tests/worldserver_db_update_check.py` -> `WORLDSERVER_DB_UPDATE_PASS`
-
-This verifies Linux 11.8.10 database compatibility only; it is not Android
-execution evidence.
+Use an isolated network namespace for the TLS test with local loopback only.
+The OpenSSL utility there creates disposable test certificates. It is never
+linked to MariaDB. Use the matching Linux build for the host tests. Repeat
+the socket-only startup, upgrade and recovery checks on ARM64 before release.
 
 ## Remaining gaps
 

@@ -129,7 +129,7 @@ class Phone:
                 source / f"contrib/android/companion/companion_{name}.cpp",
                 self.libs / f"libcompanion_{name}.so")
         for program, name in ((db_init.DEFAULT_ENGINE, "mariadbd"),
-                              (db_init.DEFAULT_CLIENT, "mariadb_cli"),
+                              (db_init.DEFAULT_LINUX_BUILD / "client/mariadb", "mariadb_cli"),
                               *((BUILD / "src" / path, Path(path).name)
                                 for path in PROGRAMS)):
             shutil.copy2(program, self.libs / f"lib{name}.so")

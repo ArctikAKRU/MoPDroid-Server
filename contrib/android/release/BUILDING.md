@@ -47,7 +47,7 @@ In this order, with the commands from the two documents:
    (`/work/build/android-arm64`) and the extraction tools
    (`/work/build/android-arm64-tools`)
 3. [ANDROID_MARIADB_BUILD.md](../../../doc/ANDROID_MARIADB_BUILD.md): patches, PCRE2,
-   host tools, MariaDB Server (`/work/build/mariadb-android-arm64`)
+   host tools, then `bash contrib/android/mariadb/configure-wolfssl.sh android` for MariaDB Server (`/work/build/mariadb-android-arm64`)
 
 ```sh
 python3 tests/android_arm64_build_check.py
@@ -58,20 +58,20 @@ python3 tests/android_mariadb_build_check.py
 ## 4. The APK
 
 ```sh
-bash tools/android_package.sh FLAVOR
+bash tools/android_package.sh FLAVOR VERIFIED_SEED_DIRECTORY
 ```
 
 builds the helper programs, brings the servers and tools up to date with the commit,
 collects everything with a manifest and writes
-`/work/build/MoPDroid-Server-0.1.0-beta-FLAVOR-COMMIT-unsigned.apk`. The flavors, with
+`/work/build/MoPDroid-Server-0.1.0-beta-FLAVOR-COMMIT-offline-unsigned.apk`. The flavors, with
 their application IDs, are at the top of `tools/android_companion_apk.py`.
 
 The APK names its commit, and the commit has to be in the repository you publish.
 
-Server database content: `contrib/android/world/PROVENANCE.md` explains how an APK can
-carry it. Such an APK is refused for distribution as long as the right to redistribute
-it is not confirmed there. Without it the owner of the device imports a database
-package in the app.
+Prepare the verified seed directory using the [database policy](../world/PROVENANCE.md).
+The normal audit reports unconfirmed rights as an advisory for the approved
+upstream channel. Keep the database for offline setup. Review changed terms
+and independent distribution requirements separately.
 
 ## 5. Sign and verify
 
@@ -81,7 +81,7 @@ safe and never put it into this repository.
 ```sh
 source /tools/android34/env
 apksigner sign --v4-signing-enabled false --ks KEYSTORE --out SIGNED.apk UNSIGNED.apk
-python3 tools/android_companion_apk.py --payload /work/build/android-app-payload.FLAVOR-COMMIT \
+python3 tools/android_companion_apk.py --payload /work/build/android-app-payload.FLAVOR-COMMIT-offline \
   --flavor FLAVOR --verify-only --output SIGNED.apk \
   --expected-source-revision FULL_COMMIT --expected-cert-sha256 CERTIFICATE
 ```
@@ -112,3 +112,41 @@ python3 tests/linux_baseline_check.py
 `tests/android_first_run_check.py --apk APK --flavor FLAVOR` plays the whole first run
 on the computer, with a made-up game folder: generation, database, start, account,
 login, backup, restart. It does not replace a test on a device.
+
+### Recipient source and relinking rights
+
+Recipients may modify the LGPL-covered libraries for their own use and
+reverse engineer to debug those modifications. Retain the LGPL text and
+copyright notices. For the static-link source route in LGPL 2.1 section 6(a),
+supply both the library source and the complete source of the work using it,
+including the build scripts and other inputs needed to relink.
+
+- For the game programs, rebuild Connector/C 3.4.9 in a separate prefix.
+  Use the headers and archive from that same prefix, remove stale path
+  references from a fresh CMake configuration and relink authserver,
+  worldserver and mmaps_generator.
+- For the database clients, apply all 14 patches in the documented order
+  before modifying MariaDB 11.8.10's bundled Connector/C 3.4.12. Reconfigure
+  the Android tree and relink mariadb and mariadb-admin. Check the resulting
+  link commands for the intended library before packaging.
+- Publish or supply the precise changes and corresponding sources when passing
+  on covered modified versions. Sign personal builds with a separate key for an
+  isolated installation. The official signing key is unnecessary. Verify the
+  changed outputs using a fresh record and preserve the official checksums.
+
+## Provider-only update from acd43ad
+
+For the first wolfSSL candidate the Android version code increases from 1 to
+2. The product version and application ID stay fixed. To reproduce the
+unchanged binaries with their original revision strings, retain the original
+ARM64 game and tools build trees from acd43adafa62e61b38a9be4559491fcae6397d23
+and its helper build directory `android-companion.preview25-acd43ad`.
+Build MariaDB from the new patched tree. Run the packaging command above with
+flavor `preview25`, the verified world directory and environment variable
+`MDS_ACD43AD_REFERENCE` pointing to the original signed APK. This optional mode
+requires a checkout with that ancestor and the exact baseline. It verifies the
+source paths and fails if any payload bytes change beyond the three database
+executables, Android version manifest, runtime manifest and provider notices.
+Run `python3 tools/android_wolfssl_delta.py OLD.apk SIGNED.apk` after signing.
+The normal build from corresponding source needs no old APK, key or prior
+checkout. Its game binaries identify the new revision when recompiled.

@@ -5,7 +5,9 @@ Synthetic fixture targets only; no device, signing, owner data or proprietary
 assets are involved. Runs the audit CLI against valid stage/payload/APK fixtures
 and named negative mutations.
 """
+import contextlib
 import hashlib
+import io
 import importlib.util
 import json
 import os
@@ -224,6 +226,18 @@ def expect_failure(module_error, expected, call, *args, **kwargs):
     raise CheckFailure(f"EXPECTED_FAILURE {expected}")
 
 
+def expect_seed_advisory(label, call, *args):
+    warnings_out = io.StringIO()
+    with contextlib.redirect_stderr(warnings_out):
+        result = call(*args)
+    message = warnings_out.getvalue()
+    check(result[4] == "rights_unconfirmed" and
+          message.count("WORLD_SEED_RIGHTS_UNCONFIRMED") == 1 and
+          f"_WARN WORLD_SEED_RIGHTS_UNCONFIRMED {label}:" in message,
+          f"SEED_ADVISORY {label} {message}")
+    note_case(f"seed-advisory-{label}")
+
+
 def check_world_seed(tmp, stage):
     """Server database content: what it may contain, who may ship it."""
     seed = load_module(REPO / "tools/android_world_seed.py", "seed_fixture")
@@ -309,8 +323,7 @@ def check_world_seed(tmp, stage):
     check(tool.verify_payload(payload)["world_seed"].keys() ==
           {"seed.json", "world-seed.zip"}, "PAYLOAD_SEED_RECORD")
     note_case("payload-seed")
-    expect_failure(audit.AuditFailure, "WORLD_SEED_RIGHTS_UNCONFIRMED",
-                   audit.audit_filesystem_target, payload, "payload")
+    expect_seed_advisory("payload", audit.audit_filesystem_target, payload, "payload")
     target = tmp / "payload-seed-changed"
     shutil.copytree(payload, target)
     (target / "assets/world/seed.json").write_text("{}")
@@ -334,8 +347,26 @@ def check_world_seed(tmp, stage):
     check(audit.audit_apk(plain)[4] == "none" and
           audit.audit_apk(apk, True)[4] == "private_test_only", "APK_SEED")
     note_case("apk-seed-private-test")
-    expect_failure(audit.AuditFailure, "WORLD_SEED_RIGHTS_UNCONFIRMED",
-                   audit.audit_apk, apk)
+    expect_seed_advisory("apk", audit.audit_apk, apk)
+
+    # A different origin or changed licensing terms need review. No flag,
+    # including private evaluation, waives the provenance or integrity checks.
+    changed = tmp / "changed-source.json"
+    for section, key, value in (
+            ("source", "project", "DifferentProject"),
+            ("source", "release", "https://example.org/other"),
+            ("source", "package", "different.zip"),
+            (None, "license", "different-license"),
+            ("redistribution", "requirements", "new terms")):
+        descriptor = json.loads(source.read_text())
+        fields = descriptor if section is None else descriptor[section]
+        fields[key] = value
+        changed.write_text(json.dumps(descriptor))
+        audit.SEED.DESCRIPTOR = changed
+        for private in (False, True):
+            expect_failure(audit.AuditFailure, "WORLD_SEED_POLICY_REVIEW_REQUIRED",
+                           audit.audit_apk, apk, private)
+    audit.SEED.DESCRIPTOR = source
     # The command line knows the real content only, so it refuses this too.
     expect_audit_fail("WORLD_SEED_", "--apk", apk)
     note_case("apk-seed-cli")
@@ -365,11 +396,20 @@ def check_world_seed(tmp, stage):
     builder = load_module(REPO / "tools/android_companion_apk.py",
                           "apk_seed_fixture")
     recorded = {"world_seed": {}}
-    check(builder.world_label({}, {"name": "production"}, False) == "none" and
-          builder.world_label(recorded, {"name": "stageqa23"}, True) ==
-          "private_test_only", "APK_WORLD_LABEL")
+    builder.check_world_mode({}, {"name": "production"}, False)
+    builder.check_world_mode(recorded, {"name": "stageqa23"}, True)
+    builder.check_world_mode(recorded, {"name": "production"}, False)
     expect_failure(builder.ApkFailure, "PRIVATE_TEST_WITH_PRODUCTION_FLAVOR",
-                   builder.world_label, recorded, {"name": "production"}, True)
+                   builder.check_world_mode, recorded, {"name": "production"}, True)
+
+    # Read the builder's label from the audit, never infer clearance from flavor.
+    audit.SEED.DESCRIPTOR = source
+    builder.load_distribution_audit = lambda: audit
+    with contextlib.redirect_stderr(io.StringIO()):
+        check(builder.audit_companion_apk(apk, False) == "rights_unconfirmed" and
+              builder.audit_companion_apk(apk, True) == "private_test_only",
+              "APK_WORLD_LABEL")
+    note_case("seed-builder-label")
 
 
 def main():
@@ -404,6 +444,9 @@ def main():
 
         target = mutate_stage(stage, tmp, "missing-license")
         (target / "licenses/PCRE2-LICENCE.md").unlink()
+        cases.append(("MISSING_LICENSE_FILE", target))
+        target = mutate_stage(stage, tmp, "missing-wolfssl-exception")
+        (target / "licenses/wolfSSL-LICENSING").unlink()
         cases.append(("MISSING_LICENSE_FILE", target))
         target = mutate_stage(stage, tmp, "components-stale")
         (target / "licenses/COMPONENTS.txt").write_text("stale\n")
@@ -635,6 +678,19 @@ def main():
             "audit_policy_fixture", AUDIT)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        # Even at the correct path, a PEM block, unknown table, or
+        # modified delimiter must trigger the original credential rule.
+        for bad in (module.PEM_TABLE_START + b"X" * 731,
+                    module.PEM_TABLE_START[:-1] + b"\nsynthetic\n",
+                    b"-----BEGIN PRIVATE KEY-----\nsynthetic\n"):
+            try:
+                module.scan_bytes(b"\x7fELF" + bad, "libmariadbd.so",
+                                  "tamper", allow_elf=True)
+            except module.AuditFailure as exc:
+                check("PRIVATE_KEY_MATERIAL" in str(exc), f"WRONG_PEM_FAILURE {exc}")
+            else:
+                raise CheckFailure("PRIVATE_KEY_IN_NATIVE_ACCEPTED")
+            note_case("pem-negative-control")
         policy_repo = tmp / "policy-repo"
         for _, source_rel in module.STAGE.LICENSE_SOURCES:
             source = REPO / source_rel

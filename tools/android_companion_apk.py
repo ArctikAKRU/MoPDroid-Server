@@ -734,7 +734,7 @@ def verify_apk_contents(output, payload_dir, info, scratch_dir, res_dir,
     badging = run(["aapt", "dump", "badging", str(output)])
     check(f"package: name='{package}'" in badging,
           "BADGING_PACKAGE_MISMATCH")
-    check("versionCode='1'" in badging, "BADGING_VERSION_CODE_MISMATCH")
+    check("versionCode='2'" in badging, "BADGING_VERSION_CODE_MISMATCH")
     check(f"versionName='{cfg['version_name']}'" in badging,
           "BADGING_VERSION_NAME_MISMATCH")
     check(f"sdkVersion:'{MIN_SDK}'" in badging, "BADGING_MIN_SDK_MISMATCH")
@@ -899,24 +899,24 @@ def verify_apk_contents(output, payload_dir, info, scratch_dir, res_dir,
 
 
 
-def world_label(info, cfg, private_test):
-    """The production app never carries content that may not be distributed."""
-    if "world_seed" not in info:
-        return "none"
-    if not private_test:
-        return "distributable"
-    check(cfg["name"] != "production", "PRIVATE_TEST_WITH_PRODUCTION_FLAVOR")
-    return "private_test_only"
+def check_world_mode(info, cfg, private_test):
+    if "world_seed" in info and private_test:
+        check(cfg["name"] != "production", "PRIVATE_TEST_WITH_PRODUCTION_FLAVOR")
 
 
-def audit_companion_apk(path, private_test):
+def load_distribution_audit():
     audit_path = REPO / "tools/android_distribution_audit.py"
     spec = importlib.util.spec_from_file_location(
         "android_distribution_audit_for_apk", audit_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def audit_companion_apk(path, private_test):
+    module = load_distribution_audit()
     try:
-        module.audit_apk(path, private_test)
+        return module.audit_apk(path, private_test)[4]
     except module.AuditFailure as exc:
         fail(str(exc))
 
@@ -966,8 +966,7 @@ def main():
     parser.add_argument("--expected-source-revision",
                         help="optional source commit pin for payload provenance")
     parser.add_argument("--private-test", action="store_true",
-                        help="allow a test flavor to carry server database "
-                             "content that must not be distributed")
+                        help="mark a seeded test flavor as private evaluation only")
     parser.add_argument("--verify-only", action="store_true",
                         help="verify an existing signed APK against the payload")
     args = parser.parse_args()
@@ -992,7 +991,7 @@ def main():
         cfg = flavor_config(args.flavor if args.flavor is not None
                             else "production")
 
-        world = world_label(info, cfg, args.private_test)
+        check_world_mode(info, cfg, args.private_test)
 
         if args.verify_only:
             check(output.is_file(), f"MISSING_APK {output}")
@@ -1002,7 +1001,7 @@ def main():
                 verify_signed(output, expected_cert)
                 verify_apk_contents(output, payload_dir, info, workdir,
                                     args.res_dir, cfg)
-                audit_companion_apk(output, args.private_test)
+                world = audit_companion_apk(output, args.private_test)
                 verify_tamper_rejected(output, workdir)
             finally:
                 shutil.rmtree(workdir, ignore_errors=True)
@@ -1066,7 +1065,7 @@ def main():
             if args.unsigned:
                 verify_apk_contents(aligned, payload_dir, info, workdir,
                                     args.res_dir, cfg)
-                audit_companion_apk(aligned, args.private_test)
+                world = audit_companion_apk(aligned, args.private_test)
                 publish_output(aligned, output)
                 print(f"ANDROID_COMPANION_APK_UNSIGNED_PASS output={output} "
                       f"flavor={cfg['name']} package={cfg['package']} "
@@ -1094,7 +1093,7 @@ def main():
             verify_signed(signed, expected_cert)
             verify_apk_contents(signed, payload_dir, info, workdir,
                                 args.res_dir, cfg)
-            audit_companion_apk(signed, args.private_test)
+            world = audit_companion_apk(signed, args.private_test)
             verify_tamper_rejected(signed, workdir)
             publish_output(signed, output)
             sha = sha256_file(output)
